@@ -86,6 +86,7 @@ class ReservationGraceSweepJob < ApplicationJob
           payload: { reservation_id: reservation.id }
         )
       end
+      GroupCoGiftService.dissolve_for_reservation!(reservation)
       transitioned += 1
     end
   end

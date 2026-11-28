@@ -89,6 +89,7 @@ class ReservationService
       if reservation.item.wishlist&.activity_scoped?
         ActivityNotifier.reservation_released!(reservation: reservation)
       end
+      GroupCoGiftService.dissolve_for_reservation!(reservation)
       reservation
     end
   end

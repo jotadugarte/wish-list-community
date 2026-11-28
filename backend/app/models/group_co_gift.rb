@@ -56,3 +56,8 @@ class GroupCoGift < ApplicationRecord
     end
   end
 end
+
+UserBlock.register_cleanup_hook(:group_co_gift_cleanup) do |blocker, blocked|
+  GroupCoGift
+  GroupCoGiftService.cleanup_for_block!(blocker, blocked)
+end

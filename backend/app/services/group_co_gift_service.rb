@@ -108,6 +108,42 @@ class GroupCoGiftService
     pool.dissolve!
   end
 
+
+  # [REQ-COGIFT-003] Dissolve open pool attached to reservation if any.
+  def self.dissolve_for_reservation!(reservation)
+    return if reservation.nil?
+
+    pool = GroupCoGift.open_pools.find_by(reservation_id: reservation.id)
+    dissolve!(pool: pool)
+  end
+
+  # [REQ-COGIFT-003] [REQ-BLOCK-001] Block Wins: dissolve if reserver↔owner; else remove memberships for blocked pair.
+  def self.cleanup_for_block!(user_a, user_b)
+    raise ArgumentError, "users required" if user_a.nil? || user_b.nil?
+
+    ids = [user_a.id, user_b.id]
+    GroupCoGift.open_pools.includes(reservation: { item: :wishlist }, memberships: []).limit(200).find_each do |pool|
+      reservation = pool.reservation
+      next if reservation.nil?
+
+      owner_id = reservation.item.wishlist.owner_id
+      reserver_id = reservation.user_id
+      if ids.include?(reserver_id) && ids.include?(owner_id)
+        dissolve!(pool: pool)
+        next
+      end
+
+      pool.memberships.where(user_id: ids, status: %w[pending accepted]).limit(20).find_each do |membership|
+        other_id = membership.user_id
+        pair_touches = (ids.include?(reserver_id) && ids.include?(other_id)) ||
+                       (ids.include?(owner_id) && ids.include?(other_id))
+        next unless pair_touches
+
+        membership.update!(status: "removed", can_invite: false)
+      end
+    end
+  end
+
   def self.assert_invite_window!(reservation)
     raise Error, "reservation required" if reservation.nil?
     unless ReservationStatus::ACTIVE_HOLD.include?(reservation.status)
