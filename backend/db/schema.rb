@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_28_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -171,6 +171,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_160000) do
     t.index ["gifter_id"], name: "index_gift_records_on_gifter_id"
     t.index ["item_id"], name: "index_gift_records_on_item_id"
     t.index ["item_id"], name: "index_gift_records_one_open_gift_per_item", unique: true, where: "((status)::text = ANY (ARRAY[('purchased_secret'::character varying)::text, ('delivered_pending_confirmation'::character varying)::text]))"
+  end
+
+  create_table "group_co_gift_memberships", force: :cascade do |t|
+    t.bigint "group_co_gift_id", null: false
+    t.bigint "user_id", null: false
+    t.string "status", default: "pending", null: false
+    t.boolean "can_invite", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["group_co_gift_id", "user_id"], name: "index_group_co_gift_memberships_on_pool_and_user", unique: true
+    t.index ["group_co_gift_id"], name: "index_group_co_gift_memberships_on_group_co_gift_id"
+    t.index ["user_id"], name: "index_group_co_gift_memberships_on_user_id"
+  end
+
+  create_table "group_co_gifts", force: :cascade do |t|
+    t.bigint "reservation_id", null: false
+    t.string "status", default: "open", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["reservation_id"], name: "index_group_co_gifts_on_reservation_id"
+    t.index ["reservation_id"], name: "index_group_co_gifts_one_open_per_reservation", unique: true, where: "((status)::text = 'open'::text)"
   end
 
   create_table "item_links", force: :cascade do |t|
@@ -351,6 +372,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_160000) do
   add_foreign_key "friendships", "users", column: "requester_id", on_delete: :cascade
   add_foreign_key "gift_records", "items"
   add_foreign_key "gift_records", "users", column: "gifter_id"
+  add_foreign_key "group_co_gift_memberships", "group_co_gifts"
+  add_foreign_key "group_co_gift_memberships", "users"
+  add_foreign_key "group_co_gifts", "reservations"
   add_foreign_key "item_links", "items"
   add_foreign_key "items", "wishlists"
   add_foreign_key "notification_preferences", "users"

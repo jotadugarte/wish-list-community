@@ -5,6 +5,7 @@
 class Reservation < ApplicationRecord
   belongs_to :item
   belongs_to :user
+  has_one :group_co_gift, dependent: :nullify
 
   validates :status, presence: true
   validates :estimated_date, presence: true
