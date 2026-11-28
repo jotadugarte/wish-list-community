@@ -44,10 +44,10 @@ RSpec.describe GroupCoGiftNotifier, "[REQ-COGIFT-006]" do
 
     expect {
       described_class.notify!(
-        users: [owner, member],
+        users: [ owner, member ],
         event_key: "group_co_gift.left",
         title: "left",
-        exclude_user_ids: [owner.id]
+        exclude_user_ids: [ owner.id ]
       )
     }.to change(Notification, :count).by(1)
 

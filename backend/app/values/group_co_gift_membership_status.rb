@@ -8,9 +8,9 @@ class GroupCoGiftMembershipStatus
   DECLINED = "declined"
   REMOVED = "removed"
   LEFT = "left"
-  ALLOWED = [PENDING, ACCEPTED, DECLINED, REMOVED, LEFT].freeze
-  COUNTED_ACCEPTED = [ACCEPTED].freeze
-  ACTIVE_FOR_ROSTER = [PENDING, ACCEPTED].freeze
+  ALLOWED = [ PENDING, ACCEPTED, DECLINED, REMOVED, LEFT ].freeze
+  COUNTED_ACCEPTED = [ ACCEPTED ].freeze
+  ACTIVE_FOR_ROSTER = [ PENDING, ACCEPTED ].freeze
 
   attr_reader :value
 

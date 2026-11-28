@@ -70,7 +70,7 @@ class GiftService
       title: I18n.t("notifications.group_co_gift.purchased.title", default: "Gift purchased"),
       body: I18n.t("notifications.group_co_gift.purchased.body", default: "The shared gift was marked purchased."),
       payload: { gift_id: gift.id, group_co_gift_id: pool.id },
-      exclude_user_ids: [owner_id]
+      exclude_user_ids: [ owner_id ]
     )
   end
   private_class_method :notify_group_co_gift_purchased!
@@ -200,12 +200,12 @@ class GiftService
     owner_id = gift.item.wishlist.owner_id
     members = GroupCoGiftNotifier.thank_you_recipients(pool)
     GroupCoGiftNotifier.notify!(
-      users: members + [gift.gifter].compact,
+      users: members + [ gift.gifter ].compact,
       event_key: "group_co_gift.received",
       title: I18n.t("notifications.group_co_gift.received.title", default: "Gift received"),
       body: I18n.t("notifications.group_co_gift.received.body", default: "The gift was confirmed received."),
       payload: { gift_id: gift.id, group_co_gift_id: pool.id },
-      exclude_user_ids: [owner_id]
+      exclude_user_ids: [ owner_id ]
     )
     if note_value.present?
       GroupCoGiftNotifier.notify!(
@@ -214,7 +214,7 @@ class GiftService
         title: I18n.t("notifications.group_co_gift.thank_you.title", default: "Thank you"),
         body: note_value,
         payload: { gift_id: gift.id, group_co_gift_id: pool.id },
-        exclude_user_ids: [owner_id, gift.gifter_id]
+        exclude_user_ids: [ owner_id, gift.gifter_id ]
       )
     end
     GroupCoGiftService.dissolve!(pool: pool)

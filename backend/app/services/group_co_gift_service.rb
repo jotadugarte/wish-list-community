@@ -41,12 +41,12 @@ class GroupCoGiftService
 
       owner_id = pool.reservation.item.wishlist.owner_id
       GroupCoGiftNotifier.notify!(
-        users: [invitee],
+        users: [ invitee ],
         event_key: "group_co_gift.invited",
         title: I18n.t("notifications.group_co_gift.invited.title", default: "Shared gift invite"),
         body: I18n.t("notifications.group_co_gift.invited.body", default: "You were invited to a shared gift."),
         payload: { group_co_gift_id: pool.id, membership_id: membership.id },
-        exclude_user_ids: [owner_id]
+        exclude_user_ids: [ owner_id ]
       )
       membership
     end
@@ -132,12 +132,12 @@ class GroupCoGiftService
 
     membership.update!(status: GroupCoGiftMembershipStatus::REMOVED, can_invite: false)
     GroupCoGiftNotifier.notify!(
-      users: [member, pool.reservation.user],
+      users: [ member, pool.reservation.user ],
       event_key: "group_co_gift.removed",
       title: I18n.t("notifications.group_co_gift.removed.title", default: "Removed from shared gift"),
       body: I18n.t("notifications.group_co_gift.removed.body", default: ""),
       payload: { group_co_gift_id: pool.id, membership_id: membership.id },
-      exclude_user_ids: [pool.reservation.item.wishlist.owner_id, actor.id]
+      exclude_user_ids: [ pool.reservation.item.wishlist.owner_id, actor.id ]
     )
     membership
   end
@@ -163,7 +163,7 @@ class GroupCoGiftService
   def self.cleanup_for_block!(user_a, user_b)
     raise ArgumentError, "users required" if user_a.nil? || user_b.nil?
 
-    ids = [user_a.id, user_b.id]
+    ids = [ user_a.id, user_b.id ]
     GroupCoGift.open_pools.includes(reservation: { item: :wishlist }, memberships: []).limit(200).find_each do |pool|
       reservation = pool.reservation
       next if reservation.nil?

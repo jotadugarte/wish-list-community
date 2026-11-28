@@ -49,8 +49,8 @@ class GroupCoGiftNotifier
     return if reservation.nil?
 
     owner_id = reservation.item.wishlist.owner_id
-    recipients = pool_members(pool) + [reservation.user] + Array(extra_users)
-    exclude = [owner_id]
+    recipients = pool_members(pool) + [ reservation.user ] + Array(extra_users)
+    exclude = [ owner_id ]
     exclude << actor.id if actor && !include_actor
     key = event_key.to_s.sub(/\Agroup_co_gift\./, "")
     notify!(
