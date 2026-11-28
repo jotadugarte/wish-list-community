@@ -149,3 +149,38 @@
     <step id="10" status="complete">Run full backend RSpec + flutter analyze / flutter test; fix until green. End of start-task implementation scope.</step>
   </implementation_plan>
 </task_session>
+
+
+## QA reviewer record — 2026-11-28 Validate price against link (America/Costa_Rica)
+
+**Delivery:** not posted
+
+```
+Wish List Community — Validate price against link QA reviewer record
+Branch: cursor/v1-validate-price-against-link-3e48
+When: 2026-11-28 America/Costa_Rica
+Environment: cloud headless (Ruby 3.4.13, Flutter stable, Postgres test DB)
+Profile: docs/ai/qa_profile.md
+
+Prerequisites: Flutter ready; Ruby/bundle ready; Postgres test DB ready; WebMock for OG (no live storefronts).
+
+Results:
+- QA-VP-01 flutter analyze: PASSED
+- QA-VP-02 smoke OpenGraph + API + Hotwire link_previews: PASSED (18 examples)
+- QA-VP-03..06 service/API/Hotwire price preview + form fields: PASSED (covered by same specs)
+- QA-VP-07 Flutter link_preview_price_test: PASSED (6 tests)
+- QA-VP-08 Full RSpec: PASSED (631 examples, 0 failures)
+- QA-VP-09 Full Flutter test: PASSED (120 tests)
+- QA-VP-10 es locale form strings in widget tests: PASSED
+- QA-VP-11 real Share sheet / live store: NOT RUN (owner-device deferred per prefs)
+- QA-VP-12 real-browser Stimulus click: NOT RUN (owner-device deferred per prefs)
+
+Product bugs: none.
+```
+
+
+## Review disposition
+
+- **Code review pass 1 (2026-11-28 America/Costa_Rica):** Finding 1 CRC whole-number ×100 — **ACCEPT**. SCHEMA + Hotwire label treat `price_cents` as integer cents/centavos; Open Graph `price:amount` is major units, so `2500` CRC → `250000` cents is correct. Activity fixtures using small CRC integers are pre-existing toy scale, not a preview bug.
+- Code review CLOSED with CONTINUE (owner: continue finish-branch through Draft+ROADMAP).
+
