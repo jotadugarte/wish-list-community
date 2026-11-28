@@ -125,3 +125,42 @@ Opt-out **only at join**. No post-join flip in this delivery.
   <step status="complete" id="11">Update living docs for start-task truth: SPEC (+ glossary if needed), API_CONTRACT, SYSTEM_ARCHITECTURE, SCHEMA_REFERENCE, BEHAVIOUR_MATRIX planned/automated rows — with [REQ-ACT-006] tags. Do not mark ROADMAP Done in this plan.</step>
   <step status="complete" id="12">Run full backend RSpec + flutter analyze / flutter test; fix until green. End of start-task implementation scope.</step>
 </implementation_plan>
+
+## QA reviewer record — 2026-11-28 (America/Costa_Rica)
+
+**Delivery:** not posted  
+**Branch:** `cursor/v1-dont-repeat-last-year-gift-759d` / PR #24  
+**Scope:** REQ-ACT-006 don't-repeat last-year gift tip  
+**Environment:** Cloud headless — Rails RSpec + Flutter `flutter test` / `flutter analyze`. No browser/simulator.
+
+### Prerequisites
+- Postgres test DB: ready
+- Ruby/Flutter toolchains: ready
+- Seed/factories: ready (no staging API)
+
+### Matrix results
+| ID | Tenant | Role | Surface | Type | Result |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| QA-S01 | default | member peer | API tip query + request specs | smoke | passed |
+| QA-S02 | default | member | Hotwire tip request specs | smoke | passed |
+| QA-S03 | default | member | Flutter tip unit tests | smoke | passed |
+| QA-F01 | default | Carlos peer | API wishlist show tip titles only | functional | passed |
+| QA-F02 | default | Ana invitee | Accept opt-out persists; tip omitted | persistence | passed |
+| QA-F03 | default | Flutter client | Parse tip titles / empty omit | functional | passed |
+| QA-L01 | default | Hotwire | es+en tip i18n keys | locale | passed |
+| QA-L02 | default | Flutter | es+en AppStrings tip labels | locale | passed |
+| QA-O01 | default | member | Real device board walk | functional | owner to run (deferred per prefs) |
+
+### Not run
+- Simulator / real-device Flutter board UX (owner-deferred)
+- Live browser Hotwire walk (no computerUse; headless request specs covered)
+
+### Verdict
+No product bugs found in cloud-runnable rows. Temporary QA files removed after pass.
+
+## Review disposition
+
+### Code review pass 1 — FIX all (owner 2026-11-28 America/Costa_Rica)
+1. Flutter create opt-out UI — **fixed**
+2. API tip for owner — **fixed** (query omits when viewer == owner)
+3. Long title crash — **fixed** (truncate to MAX_LENGTH)

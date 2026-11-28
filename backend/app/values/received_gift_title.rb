@@ -3,7 +3,8 @@
 # Display title for a prior activity-scoped received gift (tip payload).
 # Traceability: [REQ-ACT-006]
 class ReceivedGiftTitle
-  MAX_LENGTH = 200
+  # Matches practical Item title storage width; tip truncates before wrap.
+  MAX_LENGTH = 255
 
   attr_reader :value
 

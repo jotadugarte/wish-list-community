@@ -1,6 +1,10 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:wish_list_mobile/core/i18n/app_strings.dart';
 import 'package:wish_list_mobile/core/network/api_client.dart';
 import 'package:wish_list_mobile/core/network/token_storage.dart';
+import 'package:wish_list_mobile/core/theme/design_tokens.dart';
+import 'package:wish_list_mobile/features/activities/activities_list_screen.dart';
 import 'package:wish_list_mobile/features/activities/activity_repository.dart';
 
 void main() {
@@ -106,6 +110,97 @@ void main() {
       final repo = ActivityRepository(apiClient: client);
       final lists = await repo.fetchActivityWishlists(activityId: 7);
       expect(lists.first.receivedGiftTipTitles, ['Auriculares']);
+    });
+  });
+
+  group('ActivitiesListScreen create opt-out [REQ-ACT-006] [FC2A]', () {
+    testWidgets('create dialog exposes tip opt-out and sends flag [REQ-ACT-006]', (
+      tester,
+    ) async {
+      final tokenStorage = InMemoryTokenStorage();
+      await tokenStorage.saveToken('tok');
+      Map<String, dynamic>? createBody;
+      final client = ApiClient(
+        baseUrl: 'https://api.wishlist.test',
+        tokenStorage: tokenStorage,
+        transport: (req) async {
+          if (req.path == '/api/v1/activities' && req.method == 'GET') {
+            return const ApiResponse(statusCode: 200, body: {'activities': []});
+          }
+          if (req.path == '/api/v1/activities' && req.method == 'POST') {
+            createBody = req.body;
+            return const ApiResponse(
+              statusCode: 201,
+              body: {
+                'activity': {
+                  'id': 42,
+                  'name': 'Crear actividad',
+                  'currency': 'CRC',
+                  'assignment_mode': 'secret_santa',
+                  'visibility_mode': 'recipient_only',
+                  'reservation_visibility': 'hidden_from_recipient',
+                  'budget_mode': 'none',
+                  'status': 'open',
+                  'needs_dropout_recovery': false,
+                  'viewer_status': 'accepted',
+                  'viewer_can_manage': true,
+                },
+              },
+            );
+          }
+          if (req.path == '/api/v1/activities/42') {
+            return const ApiResponse(
+              statusCode: 200,
+              body: {
+                'activity': {
+                  'id': 42,
+                  'name': 'Crear actividad',
+                  'currency': 'CRC',
+                  'assignment_mode': 'secret_santa',
+                  'visibility_mode': 'recipient_only',
+                  'reservation_visibility': 'hidden_from_recipient',
+                  'budget_mode': 'none',
+                  'status': 'open',
+                  'needs_dropout_recovery': false,
+                  'viewer_status': 'accepted',
+                  'viewer_can_manage': true,
+                },
+              },
+            );
+          }
+          if (req.path.endsWith('/my_assignment')) {
+            return const ApiResponse(statusCode: 200, body: {'assignment': null});
+          }
+          if (req.path.endsWith('/wishlists')) {
+            return const ApiResponse(statusCode: 200, body: {'wishlists': []});
+          }
+          return const ApiResponse(statusCode: 200, body: {});
+        },
+      );
+      final repo = ActivityRepository(apiClient: client);
+      final strings = AppStrings.forLocale('es');
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ActivitiesListScreen(
+            activityRepository: repo,
+            strings: strings,
+            tokens: DesignTokens.forConfiguration(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pumpAndSettle();
+      expect(find.text(strings.activityHideReceivedGiftTipLabel), findsOneWidget);
+
+      await tester.tap(find.byType(CheckboxListTile));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(TextButton, strings.createActivityButton));
+      await tester.pumpAndSettle();
+
+      final activity = createBody?['activity'] as Map<String, dynamic>?;
+      expect(activity?['hide_received_gift_tip'], isTrue);
     });
   });
 }

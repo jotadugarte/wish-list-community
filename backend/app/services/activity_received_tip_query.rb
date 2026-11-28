@@ -12,6 +12,8 @@ class ActivityReceivedTipQuery
       raise ArgumentError, "Pre-condition failed: viewer required" if viewer.nil?
       raise ArgumentError, "Pre-condition failed: owner_wishlist required" if owner_wishlist.nil?
       return nil unless owner_wishlist.activity_scoped?
+      # [REQ-ACT-006] Tip is for peers opening the list — omit for the owner.
+      return nil if viewer.id == owner_wishlist.owner_id
       return nil unless ActivityVisibilityGate.can_view_list?(viewer: viewer, owner_wishlist: owner_wishlist)
       return nil if target_opted_out?(owner_wishlist)
 
@@ -48,9 +50,12 @@ class ActivityReceivedTipQuery
       raise "Post-condition failed: title scan exceeded cap" if rows.size > TITLE_CAP
 
       rows.filter_map do |title|
-        next if title.blank?
+        text = title.to_s.strip
+        next if text.empty?
 
-        ReceivedGiftTitle.new(title)
+        # Truncate to VO max so long Item titles never crash tip load (FC3/FC4).
+        text = text[0, ReceivedGiftTitle::MAX_LENGTH]
+        ReceivedGiftTitle.new(text)
       end.first(TITLE_CAP)
     end
   end

@@ -130,5 +130,31 @@ RSpec.describe ActivityReceivedTipQuery do
       )
       expect(tip.titles.map(&:value)).to include("Borrado")
     end
+
+    it "omits tip when viewer is the list owner [REQ-ACT-006]" do
+      past = open_activity!(name: "Past")
+      current = open_activity!(name: "Current")
+      receive!(activity_item!(past, ana, title: "Own"), gifter: creator)
+
+      tip = described_class.call(
+        viewer: ana,
+        owner_wishlist: Wishlist.find_by!(activity_id: current.id, owner_id: ana.id)
+      )
+      expect(tip).to be_nil
+    end
+
+    it "truncates overlong titles instead of raising [REQ-ACT-006]" do
+      past = open_activity!(name: "Past")
+      current = open_activity!(name: "Current")
+      long_title = "A" * 260
+      receive!(activity_item!(past, ana, title: long_title), gifter: creator)
+
+      tip = described_class.call(
+        viewer: carlos,
+        owner_wishlist: Wishlist.find_by!(activity_id: current.id, owner_id: ana.id)
+      )
+      expect(tip).to be_a(ActivityReceivedGiftTip)
+      expect(tip.titles.first.value.length).to eq(ReceivedGiftTitle::MAX_LENGTH)
+    end
   end
 end

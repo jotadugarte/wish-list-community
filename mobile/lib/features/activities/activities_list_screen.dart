@@ -44,11 +44,46 @@ class _ActivitiesListScreenState extends State<ActivitiesListScreen> {
     await _future;
   }
 
+  // [REQ-ACT-006] [FC2A] Creator join-time tip opt-out before create.
   Future<void> _create() async {
+    final s = widget.strings;
+    var hideTip = false;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (ctx, setLocal) {
+            return AlertDialog(
+              title: Text(s.createActivityButton),
+              content: CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: hideTip,
+                onChanged: (value) => setLocal(() => hideTip = value == true),
+                title: Text(s.activityHideReceivedGiftTipLabel),
+                controlAffinity: ListTileControlAffinity.leading,
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx, false),
+                  child: Text(s.dialogCancelLabel),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx, true),
+                  child: Text(s.createActivityButton),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+    if (confirmed != true || !mounted) return;
+
     final created = await widget.activityRepository.createActivity(
-      name: widget.strings.createActivityButton,
+      name: s.createActivityButton,
       currency: 'CRC',
       assignmentMode: ActivityAssignmentMode.secretSanta,
+      hideReceivedGiftTip: hideTip,
     );
     if (!mounted) return;
     await Navigator.of(context).push(
