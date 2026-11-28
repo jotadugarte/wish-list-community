@@ -43,6 +43,9 @@ module Api
         payload[:activity_id] = wishlist.activity_id
         payload[:viewer_is_owner] = wishlist.owner_id == current_user.id
         payload.delete(:share_token)
+        # [REQ-ACT-006] Soft tip when opening a peer activity list (O2A); omit when nil.
+        tip = ActivityReceivedTipQuery.call(viewer: current_user, owner_wishlist: wishlist)
+        payload[:received_gift_tip] = tip.as_json if tip.present?
         payload
       end
     end
