@@ -5,7 +5,7 @@
 **Repo:** jotadugarte/wish-list-community  
 **Base:** `origin/main` @ `d753cd7` (Merge PR #22 — Group Co-Gifting)  
 **Started:** 2026-11-28 (America/Costa_Rica)  
-**Status:** start-task Phase **3** hands-off — Domain Model confirmed; executing TDD plan. Branch `cursor/v1-dont-repeat-last-year-gift-759d`.  
+**Status:** start-task **Phase 3 COMPLETE** (hands-off). All 12 plan steps green. Branch `cursor/v1-dont-repeat-last-year-gift-759d`. Awaiting QA / finish-branch from owner. No finish-branch started.  
 **Durable explore doc:** `/cursor/stores/bc-32a5179f-cc50-4940-94d7-70abc32641c4/docs/explore-v1-dont-repeat-last-year-gift.md`  
 **Owner language:** español cotidiano (“en cristiano”); teléfono vs web primero; una carta O* a la vez; A/B/C cortos.  
 **Out of band:** Ñata visual / DesignTokens — no bloquean. Confirmación de email es otro ítem de backlog (no absorber salvo O1).
@@ -123,5 +123,5 @@ Opt-out **only at join**. No post-join flip in this delivery.
   <step status="complete" id="9">Write failing Flutter tests: same tip on open person/list; create/accept opt-out; titles only; parity with API. Trace [REQ-MOB-001], [REQ-ACT-006].</step>
   <step status="complete" id="10">Implement Flutter until step 9 green (headless/fakes; no Ñata retokenize).</step>
   <step status="complete" id="11">Update living docs for start-task truth: SPEC (+ glossary if needed), API_CONTRACT, SYSTEM_ARCHITECTURE, SCHEMA_REFERENCE, BEHAVIOUR_MATRIX planned/automated rows — with [REQ-ACT-006] tags. Do not mark ROADMAP Done in this plan.</step>
-  <step status="pending" id="12">Run full backend RSpec + flutter analyze / flutter test; fix until green. End of start-task implementation scope.</step>
+  <step status="complete" id="12">Run full backend RSpec + flutter analyze / flutter test; fix until green. End of start-task implementation scope.</step>
 </implementation_plan>

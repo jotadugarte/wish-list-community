@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wish_list_mobile/core/network/api_client.dart';
 import 'package:wish_list_mobile/core/network/token_storage.dart';
-import 'package:wish_list_mobile/features/activities/activity_models.dart';
 import 'package:wish_list_mobile/features/activities/activity_repository.dart';
 
 void main() {

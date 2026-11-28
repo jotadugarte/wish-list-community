@@ -85,9 +85,9 @@ module Member
     def hide_received_gift_tip_param
       raw = if params[:activity].present?
               params[:activity][:hide_received_gift_tip]
-            else
+      else
               params[:hide_received_gift_tip]
-            end
+      end
       ActiveModel::Type::Boolean.new.cast(raw) || false
     end
 
