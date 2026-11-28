@@ -10,6 +10,7 @@ Rails.application.routes.draw do
 
   namespace :member, path: "app" do
     root to: "home#show"
+    resources :link_previews, only: %i[create]
     resources :activities, only: %i[index show new create] do
       member do
         post :accept
