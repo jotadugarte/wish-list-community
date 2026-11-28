@@ -302,6 +302,9 @@ Per-user channel toggles. Missing row = defaults all-on for Sprint 5 events.
 * **Indexes:** unique `index_notification_preferences_on_user_id`.
 * **Why/when:** Push preference is stored in Sprint 5; FCM send remains a no-op until Sprint 9.
 
+## `activity_participants.hide_received_gift_tip` (`[REQ-ACT-006]`)
+Boolean `NOT NULL DEFAULT false` on `activity_participants`. `false` = tip ON (default for existing and new rows). Settable only at activity create (creator) or invite accept; immutable afterward. Used by `ActivityReceivedTipQuery` when deciding whether peers see the target’s activity-received gift titles.
+
 ## `group_co_gifts` (`[REQ-COGIFT-001]`)
 Pool sharing one personal reservation. Columns: `reservation_id`, `status` (`open`/`dissolved`). Partial unique one open pool per reservation.
 

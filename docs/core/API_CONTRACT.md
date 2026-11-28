@@ -383,10 +383,10 @@ Group gift exchange: Sprint A shell (participants, exclusions, draw/Arrancar, Bl
 
 ### Activity API (shell)
 - `GET /api/v1/activities` — activities where the viewer is creator or accepted participant
-- `POST /api/v1/activities` — create shell; mints opaque `share_token`; creator auto-accepted as co-org
+- `POST /api/v1/activities` — create shell; mints opaque `share_token`; creator auto-accepted as co-org; optional `activity.hide_received_gift_tip` (boolean, default false) for creator join-time tip opt-out (`[REQ-ACT-006]`)
 - `GET /api/v1/activities/:id` — board payload; `share_token` only for creator
 - `POST /api/v1/activities/:id/participants` — invite (`user_id`); creator/co-org
-- `POST /api/v1/activities/:id/participants/accept` — invitee accepts (O2B money freeze on first invitee accept; ensures activity wishlist)
+- `POST /api/v1/activities/:id/participants/accept` — invitee accepts (O2B money freeze on first invitee accept; ensures activity wishlist); optional `hide_received_gift_tip` (boolean, default false; join-time only, no later PATCH) (`[REQ-ACT-006]`)
 - `DELETE /api/v1/activities/:id/participants/me` — leave (free pre-seal; post-draw forces cure; post-Arrancar no bridge; FC2A cleanup)
 - `POST /api/v1/activities/:id/exclusions` — pair exclusion (`giver_id`, `forbidden_recipient_id`)
 - `POST /api/v1/activities/:id/draw` — secret_santa Hamiltonian draw (≥3 accepted); optional `seed`; freezes reservation N
@@ -401,8 +401,8 @@ Group gift exchange: Sprint A shell (participants, exclusions, draw/Arrancar, Bl
 ### Activity wishlists, items, open_gifting N (Sprint B) `[REQ-ACT-005]`, `[REQ-RES-005]`, `[REQ-ARCH-002]`
 One `Wishlist` per accepted participant (`activity_id` set). Excluded from personal `GET /api/v1/wishlists`. No `share_token` / Secret Link / personal privacy switch. Access only via accepted participation + `visibility_mode` / assignment rules.
 
-- `GET /api/v1/activities/:id/wishlists` — policy-scoped activity wishlists visible to the viewer
-- `GET /api/v1/activities/:id/wishlists/:wishlist_id` — show; payload includes `activity_id`; omits `share_token`
+- `GET /api/v1/activities/:id/wishlists` — policy-scoped activity wishlists visible to the viewer; may include `received_gift_tip: { titles: [...] }` when tip applies (`[REQ-ACT-006]`; omitted when empty/opted-out/unauthorized)
+- `GET /api/v1/activities/:id/wishlists/:wishlist_id` — show; payload includes `activity_id`; omits `share_token`; same optional `received_gift_tip` (`[REQ-ACT-006]`)
 - `GET|POST /api/v1/activities/:id/wishlists/:wishlist_id/items` — index / create (owner); manual `price_cents` + `currency` (must equal activity currency); budget modes block invalid/missing price when required (`422` `{ "errors": [...] }`)
 - `PATCH|DELETE /api/v1/activities/:id/items/:id` — owner update / soft-delete (budget re-check on update)
 - `PATCH /api/v1/activities/:id/reservation_limit` — creator/co-org sets open_gifting N (`max_reservations_per_user`, default 1) on all activity wishlists **pre-seal only**; **422** after Arrancar/draw (`secret_santa` stays fixed at 1)

@@ -122,6 +122,6 @@ Opt-out **only at join**. No post-join flip in this delivery.
   <step status="complete" id="8">Implement Hotwire surfaces until step 7 green.</step>
   <step status="complete" id="9">Write failing Flutter tests: same tip on open person/list; create/accept opt-out; titles only; parity with API. Trace [REQ-MOB-001], [REQ-ACT-006].</step>
   <step status="complete" id="10">Implement Flutter until step 9 green (headless/fakes; no Ñata retokenize).</step>
-  <step status="pending" id="11">Update living docs for start-task truth: SPEC (+ glossary if needed), API_CONTRACT, SYSTEM_ARCHITECTURE, SCHEMA_REFERENCE, BEHAVIOUR_MATRIX planned/automated rows — with [REQ-ACT-006] tags. Do not mark ROADMAP Done in this plan.</step>
+  <step status="complete" id="11">Update living docs for start-task truth: SPEC (+ glossary if needed), API_CONTRACT, SYSTEM_ARCHITECTURE, SCHEMA_REFERENCE, BEHAVIOUR_MATRIX planned/automated rows — with [REQ-ACT-006] tags. Do not mark ROADMAP Done in this plan.</step>
   <step status="pending" id="12">Run full backend RSpec + flutter analyze / flutter test; fix until green. End of start-task implementation scope.</step>
 </implementation_plan>
