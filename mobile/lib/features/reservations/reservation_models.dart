@@ -3,6 +3,7 @@
 class ReservationModel {
   final int id;
   final int itemId;
+  final int? userId;
   final int? wishlistId;
   final int? activityId;
   final String status;
@@ -11,6 +12,7 @@ class ReservationModel {
   final String? itemTitle;
   final String? wishlistTitle;
   final bool warnEventDateExceeded;
+  final bool isReserver;
   final GroupCoGiftModel? groupCoGift;
 
   const ReservationModel({
@@ -18,12 +20,14 @@ class ReservationModel {
     required this.itemId,
     required this.status,
     required this.estimatedDate,
+    this.userId,
     this.wishlistId,
     this.activityId,
     this.privateNote,
     this.itemTitle,
     this.wishlistTitle,
     this.warnEventDateExceeded = false,
+    this.isReserver = true,
     this.groupCoGift,
   });
 
@@ -35,6 +39,7 @@ class ReservationModel {
     return ReservationModel(
       id: rawId,
       itemId: json['item_id'] as int? ?? 0,
+      userId: json['user_id'] as int?,
       wishlistId: json['wishlist_id'] as int?,
       activityId: json['activity_id'] as int?,
       status: json['status'] as String? ?? 'active',
@@ -43,6 +48,7 @@ class ReservationModel {
       itemTitle: json['item_title'] as String?,
       wishlistTitle: json['wishlist_title'] as String?,
       warnEventDateExceeded: json['warn_event_date_exceeded'] == true,
+      isReserver: json['is_reserver'] != false,
       groupCoGift: json['group_co_gift'] is Map<String, dynamic>
           ? GroupCoGiftModel.fromJson(
               json['group_co_gift'] as Map<String, dynamic>,

@@ -189,3 +189,43 @@ Invitar en `active` y `expired_grace`. Cierra al auto-liberar / cancelar / compl
   <step id="19" status="complete">Update living docs for start-task truth only: SPEC `REQ-COGIFT-*` (+ thank-you/notif notes), API_CONTRACT, SYSTEM_ARCHITECTURE services, SCHEMA_REFERENCE, BEHAVIOUR_MATRIX planned rows — REQ-ID tags. Do not mark ROADMAP Group Co-Gifting Done in this plan.</step>
   <step id="20" status="complete">Run full backend RSpec + `flutter analyze` / `flutter test`; fix until green. End of start-task implementation scope.</step>
 </implementation_plan>
+
+## QA reviewer record — 2026-11-28 Group Co-Gifting (America/Costa_Rica)
+
+**Delivery:** not posted
+
+```
+Wish List Community — Group Co-Gifting QA reviewer record
+Branch: cursor/v1-group-co-gifting-de3c
+When: 2026-11-28 America/Costa_Rica
+Environment: cloud headless (Ruby via mise, Flutter 3.x, Postgres test DB, libvips)
+Profile: docs/ai/qa_profile.md
+
+Prerequisites: Flutter ready; Ruby/bundle ready; Postgres test DB ready; libvips ready; no staging seed needed.
+
+Matrix:
+| ID | tenant | role | surface | type | result |
+| QA-CG-01 | default | reserver member | POST /api/v1/.../group_co_gifts + invite/accept | smoke | PASSED |
+| QA-CG-02 | default | reserver member | Hotwire My Reservations create pool | smoke | PASSED |
+| QA-CG-03 | default | reserver/member/owner/outsider | domain models + payloads O3B | functional | PASSED |
+| QA-CG-04 | default | reserver + friends | invite/authorize FC1B O2 | functional | PASSED |
+| QA-CG-05 | default | members | leave/remove/Block Wins dissolve O5A | functional | PASSED |
+| QA-CG-06 | default | reserver + owner Path2 | Path1-only + thank-you fan-out O4A O7B | functional | PASSED |
+| QA-CG-07 | default | pool members | notifier catalog excludes recipient O6A | functional | PASSED |
+| QA-CG-08 | default | Flutter member | createGroupCoGift + parse roster [REQ-COGIFT-002/004] | functional | PASSED |
+| QA-CG-09 | default | Flutter | flutter analyze + full flutter test | regression | PASSED (114, analyze clean) |
+| QA-CG-10 | default | API/domain | full RSpec | regression | PASSED (609/0) |
+| QA-CG-11 | default | es+en | placeholder locales; no Cooperacha in product strings | locale | PASSED |
+| QA-CG-12 | owner device | member | real device / simulator UX | smoke | NOT RUN (deferred per prefs) |
+| QA-CG-13 | live | n/a | live email/FCM | functional | NOT RUN (forbidden / deferred) |
+
+Product bugs: none.
+```
+
+
+
+## Review disposition
+
+- Code review pass 1 findings 1–10: FIXED (owner FIX all, 2026-11-28 America/Costa_Rica).
+
+- Compliance pass 1 findings 1–4: FIXED (owner continue finish-branch, 2026-11-28 America/Costa_Rica).

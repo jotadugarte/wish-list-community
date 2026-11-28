@@ -36,7 +36,10 @@ RSpec.describe "GroupCoGift payloads [REQ-COGIFT-004]" do
     expect(reserver_json[:private_note]).to eq("secret")
 
     expect(item.availability_for(outsider)).to eq("unavailable")
-    expect(item.availability_for(friend)).to eq("reserved_by_me")
+    expect(item.availability_for(friend)).to eq("shared_gift")
+    expect(item.availability_for(reserver)).to eq("reserved_by_me")
+    friend_item = item.as_api_json(viewer: friend)
+    expect(friend_item[:group_co_gift_label_key]).to eq("group_co_gifting.label")
     expect(item.as_api_json(viewer: owner)).not_to have_key(:availability)
   end
 end

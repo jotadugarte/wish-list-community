@@ -3,8 +3,14 @@
 # Value Object for group co-gifting membership lifecycle.
 # Traceability: [REQ-COGIFT-001]
 class GroupCoGiftMembershipStatus
-  ALLOWED = %w[pending accepted declined removed left].freeze
-  COUNTED_ACCEPTED = %w[accepted].freeze
+  PENDING = "pending"
+  ACCEPTED = "accepted"
+  DECLINED = "declined"
+  REMOVED = "removed"
+  LEFT = "left"
+  ALLOWED = [PENDING, ACCEPTED, DECLINED, REMOVED, LEFT].freeze
+  COUNTED_ACCEPTED = [ACCEPTED].freeze
+  ACTIVE_FOR_ROSTER = [PENDING, ACCEPTED].freeze
 
   attr_reader :value
 

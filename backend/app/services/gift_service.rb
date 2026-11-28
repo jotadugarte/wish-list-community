@@ -61,7 +61,7 @@ class GiftService
 
   def self.notify_group_co_gift_purchased!(reservation:, gift:)
     pool = reservation.group_co_gift
-    return if pool.nil? || pool.status != "open"
+    return if pool.nil? || pool.status != GroupCoGiftStatus::OPEN
 
     owner_id = gift.item.wishlist.owner_id
     GroupCoGiftNotifier.notify!(
@@ -74,6 +74,20 @@ class GiftService
     )
   end
   private_class_method :notify_group_co_gift_purchased!
+
+  def self.notify_group_co_gift_delivered!(gift)
+    reservation = Reservation.find_by(item_id: gift.item_id, user_id: gift.gifter_id)
+    pool = reservation&.group_co_gift
+    return if pool.nil? || pool.status != GroupCoGiftStatus::OPEN
+
+    GroupCoGiftNotifier.notify_pool_event!(
+      pool: pool,
+      event_key: "group_co_gift.delivered",
+      actor: gift.gifter,
+      include_actor: false
+    )
+  end
+  private_class_method :notify_group_co_gift_delivered!
 
   def self.mark_purchased_allowed?(reservation, actor)
     reservation.user_id == actor.id && ReservationStatus::ACTIVE_HOLD.include?(reservation.status)
@@ -109,6 +123,7 @@ class GiftService
         metadata: { item_id: gift.item_id }
       )
       notify_owner_delivered!(gift)
+      notify_group_co_gift_delivered!(gift)
       raise "Post-condition failed: gift must be delivered_pending_confirmation" unless gift.status == "delivered_pending_confirmation"
 
       gift
@@ -180,7 +195,7 @@ class GiftService
     reservation = Reservation.find_by(item_id: gift.item_id, user_id: gift.gifter_id, status: "completed_by_gift")
     reservation ||= Reservation.where(item_id: gift.item_id, user_id: gift.gifter_id).order(updated_at: :desc).limit(1).first
     pool = reservation&.group_co_gift
-    return if pool.nil? || pool.status != "open"
+    return if pool.nil? || pool.status != GroupCoGiftStatus::OPEN
 
     owner_id = gift.item.wishlist.owner_id
     members = GroupCoGiftNotifier.thank_you_recipients(pool)

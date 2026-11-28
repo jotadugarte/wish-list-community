@@ -37,20 +37,29 @@ class ReservationPolicy < ApplicationPolicy
     reserver_active_hold?
   end
 
-  # [REQ-RES-004] Show own reservation rows.
+  # [REQ-RES-004] [REQ-COGIFT-004] Show own holds or open pools the viewer belongs to.
   def show?
-    user.present? && !user.discarded? && record.user_id == user.id
+    return false if user.nil? || user.discarded? || record.nil?
+    return true if record.user_id == user.id
+
+    record.group_co_gift&.viewer_may_see_pool?(user)
   end
 
 
   class Scope < ApplicationPolicy::Scope
     MAX_SCOPE_ROWS = 500
 
-    # [REQ-RES-004] Current user's active/grace reservations only.
+    # [REQ-RES-004] [REQ-COGIFT-004] Own active/grace holds plus open pools where accepted.
     def resolve
       return scope.none if user.nil? || user.discarded?
 
-      scope.where(user_id: user.id, status: ReservationStatus::ACTIVE_HOLD).limit(MAX_SCOPE_ROWS)
+      own = scope.where(user_id: user.id, status: ReservationStatus::ACTIVE_HOLD)
+      pooled = scope.joins(:group_co_gift)
+                    .joins("INNER JOIN group_co_gift_memberships ON group_co_gift_memberships.group_co_gift_id = group_co_gifts.id")
+                    .where(group_co_gifts: { status: GroupCoGiftStatus::OPEN })
+                    .where(group_co_gift_memberships: { user_id: user.id, status: GroupCoGiftMembershipStatus::ACCEPTED })
+                    .where(status: ReservationStatus::ACTIVE_HOLD)
+      scope.where(id: own.select(:id)).or(scope.where(id: pooled.select(:id))).limit(MAX_SCOPE_ROWS)
     end
   end
 

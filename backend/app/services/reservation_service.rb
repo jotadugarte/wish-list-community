@@ -67,6 +67,15 @@ class ReservationService
         raise "Post-condition failed: extend must leave reservation active with nil grace"
       end
 
+      pool = reservation.group_co_gift
+      if pool&.status == GroupCoGiftStatus::OPEN
+        GroupCoGiftNotifier.notify_pool_event!(
+          pool: pool,
+          event_key: "group_co_gift.extended",
+          actor: reservation.user,
+          include_actor: false
+        )
+      end
       reservation
     end
   end
@@ -89,7 +98,7 @@ class ReservationService
       if reservation.item.wishlist&.activity_scoped?
         ActivityNotifier.reservation_released!(reservation: reservation)
       end
-      GroupCoGiftService.dissolve_for_reservation!(reservation)
+      GroupCoGiftService.dissolve_for_reservation!(reservation, event_key: "group_co_gift.canceled")
       reservation
     end
   end

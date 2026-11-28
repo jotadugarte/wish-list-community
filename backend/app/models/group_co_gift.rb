@@ -21,7 +21,7 @@ class GroupCoGift < ApplicationRecord
 
   # [REQ-COGIFT-001]
   def accepted_memberships
-    memberships.where(status: "accepted").limit(MAX_ACCEPTED_MEMBERS)
+    memberships.where(status: GroupCoGiftMembershipStatus::ACCEPTED).limit(MAX_ACCEPTED_MEMBERS)
   end
 
   # [REQ-COGIFT-001] Pre-condition: pool open. Post-condition: status dissolved.
@@ -29,8 +29,8 @@ class GroupCoGift < ApplicationRecord
     raise ArgumentError, "Pre-condition failed: pool must be open" unless status == GroupCoGiftStatus::OPEN
 
     transaction do
-      memberships.where(status: "pending").limit(50).find_each do |membership|
-        membership.update!(status: "removed", can_invite: false)
+      memberships.where(status: GroupCoGiftMembershipStatus::PENDING).limit(50).find_each do |membership|
+        membership.update!(status: GroupCoGiftMembershipStatus::REMOVED, can_invite: false)
       end
       update!(status: GroupCoGiftStatus::DISSOLVED)
       raise "Post-condition failed: pool must be dissolved" unless status == GroupCoGiftStatus::DISSOLVED
@@ -48,7 +48,7 @@ class GroupCoGift < ApplicationRecord
       reservation_id: reservation_id,
       status: status,
       label_key: "group_co_gifting.label",
-      memberships: memberships.where(status: %w[pending accepted]).limit(GroupCoGift::MAX_ACCEPTED_MEMBERS + 20).map { |m|
+      memberships: memberships.where(status: GroupCoGiftMembershipStatus::ACTIVE_FOR_ROSTER).limit(GroupCoGift::MAX_ACCEPTED_MEMBERS + 20).map { |m|
         {
           id: m.id,
           user_id: m.user_id,
@@ -65,12 +65,12 @@ class GroupCoGift < ApplicationRecord
     return false if viewer.nil? || status != GroupCoGiftStatus::OPEN
     return true if reservation.user_id == viewer.id
 
-    memberships.where(user_id: viewer.id, status: "accepted").limit(1).exists?
+    memberships.where(user_id: viewer.id, status: GroupCoGiftMembershipStatus::ACCEPTED).limit(1).exists?
   end
 
   # [REQ-COGIFT-004] Accepted members still in pool (for thank-you snapshot).
   def accepted_member_users
-    memberships.where(status: "accepted").includes(:user).limit(MAX_ACCEPTED_MEMBERS).filter_map(&:user)
+    memberships.where(status: GroupCoGiftMembershipStatus::ACCEPTED).includes(:user).limit(MAX_ACCEPTED_MEMBERS).filter_map(&:user)
   end
 
   private

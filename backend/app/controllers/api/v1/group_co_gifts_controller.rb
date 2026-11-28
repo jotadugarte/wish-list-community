@@ -41,19 +41,21 @@ module Api
 
       def accept
         membership = GroupCoGiftMembership.find(params[:membership_id])
-        authorize membership.group_co_gift, :accept?
+        authorize membership, :accept?, policy_class: GroupCoGiftMembershipPolicy
         GroupCoGiftService.accept!(membership: membership, actor: current_user)
         render json: { membership: membership_json(membership.reload) }
       rescue GroupCoGiftService::Error => e
+        skip_authorization unless @_pundit_policy_authorized
         render json: { errors: [ e.message ] }, status: :unprocessable_content
       end
 
       def decline
         membership = GroupCoGiftMembership.find(params[:membership_id])
-        authorize membership.group_co_gift, :decline?
+        authorize membership, :decline?, policy_class: GroupCoGiftMembershipPolicy
         GroupCoGiftService.decline!(membership: membership, actor: current_user)
         render json: { membership: membership_json(membership.reload) }
       rescue GroupCoGiftService::Error => e
+        skip_authorization unless @_pundit_policy_authorized
         render json: { errors: [ e.message ] }, status: :unprocessable_content
       end
 

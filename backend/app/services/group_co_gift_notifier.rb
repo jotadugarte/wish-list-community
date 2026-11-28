@@ -41,6 +41,28 @@ class GroupCoGiftNotifier
     end
   end
 
+  # [REQ-COGIFT-006] Fan-out to reserver + accepted members; always exclude recipient.
+  def self.notify_pool_event!(pool:, event_key:, actor: nil, include_actor: true, extra_users: [])
+    return if pool.nil?
+
+    reservation = pool.reservation
+    return if reservation.nil?
+
+    owner_id = reservation.item.wishlist.owner_id
+    recipients = pool_members(pool) + [reservation.user] + Array(extra_users)
+    exclude = [owner_id]
+    exclude << actor.id if actor && !include_actor
+    key = event_key.to_s.sub(/\Agroup_co_gift\./, "")
+    notify!(
+      users: recipients,
+      event_key: event_key,
+      title: I18n.t("notifications.group_co_gift.#{key}.title", default: event_key),
+      body: I18n.t("notifications.group_co_gift.#{key}.body", default: ""),
+      payload: { group_co_gift_id: pool.id, reservation_id: reservation.id },
+      exclude_user_ids: exclude
+    )
+  end
+
   def self.pool_members(pool)
     return [] if pool.nil?
 

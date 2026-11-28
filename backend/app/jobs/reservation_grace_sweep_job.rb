@@ -53,6 +53,10 @@ class ReservationGraceSweepJob < ApplicationJob
           payload: { reservation_id: reservation.id }
         )
       end
+      pool = reservation.group_co_gift
+      if pool&.status == "open"
+        GroupCoGiftNotifier.notify_pool_event!(pool: pool, event_key: "group_co_gift.grace_started")
+      end
       transitioned += 1
     end
   end
@@ -86,7 +90,7 @@ class ReservationGraceSweepJob < ApplicationJob
           payload: { reservation_id: reservation.id }
         )
       end
-      GroupCoGiftService.dissolve_for_reservation!(reservation)
+      GroupCoGiftService.dissolve_for_reservation!(reservation, event_key: "group_co_gift.auto_released")
       transitioned += 1
     end
   end

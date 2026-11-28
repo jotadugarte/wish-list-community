@@ -148,5 +148,16 @@ class ReservationRepository {
       path: '/api/v1/group_co_gift_memberships/$membershipId/accept',
     );
   }
+
+  // [REQ-COGIFT-003] Leaves an accepted shared-gift membership.
+  Future<void> leaveGroupCoGift({required int groupCoGiftId}) async {
+    if (groupCoGiftId <= 0) {
+      throw ArgumentError('Pre-condition failed: groupCoGiftId must be > 0');
+    }
+    await apiClient.request(
+      method: 'POST',
+      path: '/api/v1/group_co_gifts/$groupCoGiftId/leave',
+    );
+  }
 }
 

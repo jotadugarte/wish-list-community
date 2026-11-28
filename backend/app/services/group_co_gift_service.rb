@@ -16,7 +16,7 @@ class GroupCoGiftService
 
     GroupCoGift.transaction do
       pool = GroupCoGift.create!(reservation: reservation, status: GroupCoGiftStatus::OPEN)
-      raise "Post-condition failed: pool must be open" unless pool.persisted? && pool.status == "open"
+      raise "Post-condition failed: pool must be open" unless pool.persisted? && pool.status == GroupCoGiftStatus::OPEN
 
       pool
     end
@@ -24,7 +24,7 @@ class GroupCoGiftService
 
   # [REQ-COGIFT-002] O2 hybrid invite.
   def self.invite!(pool:, actor:, invitee:)
-    raise Error, "pool required" if pool.nil? || pool.status != "open"
+    raise Error, "pool required" if pool.nil? || pool.status != GroupCoGiftStatus::OPEN
     raise Error, "invitee required" if invitee.nil? || invitee.discarded?
     assert_invite_window!(pool.reservation)
     assert_can_invite!(pool: pool, actor: actor)
@@ -32,12 +32,12 @@ class GroupCoGiftService
 
     GroupCoGiftMembership.transaction do
       membership = pool.memberships.find_or_initialize_by(user_id: invitee.id)
-      raise Error, "already a member" if membership.persisted? && %w[pending accepted].include?(membership.status)
+      raise Error, "already a member" if membership.persisted? && GroupCoGiftMembershipStatus::ACTIVE_FOR_ROSTER.include?(membership.status)
 
-      membership.status = "pending"
+      membership.status = GroupCoGiftMembershipStatus::PENDING
       membership.can_invite = false
       membership.save!
-      raise "Post-condition failed: membership pending" unless membership.status == "pending"
+      raise "Post-condition failed: membership pending" unless membership.status == GroupCoGiftMembershipStatus::PENDING
 
       owner_id = pool.reservation.item.wishlist.owner_id
       GroupCoGiftNotifier.notify!(
@@ -56,12 +56,24 @@ class GroupCoGiftService
   def self.accept!(membership:, actor:)
     raise Error, "membership required" if membership.nil?
     raise Error, "only invitee may accept" unless membership.user_id == actor&.id
-    raise Error, "not pending" unless membership.status == "pending"
+    raise Error, "not pending" unless membership.status == GroupCoGiftMembershipStatus::PENDING
     assert_invite_window!(membership.group_co_gift.reservation)
 
-    membership.update!(status: "accepted")
-    raise "Post-condition failed: accepted" unless membership.status == "accepted"
+    membership.update!(status: GroupCoGiftMembershipStatus::ACCEPTED)
+    raise "Post-condition failed: accepted" unless membership.status == GroupCoGiftMembershipStatus::ACCEPTED
 
+    GroupCoGiftNotifier.notify_pool_event!(
+      pool: membership.group_co_gift,
+      event_key: "group_co_gift.accepted",
+      actor: actor,
+      include_actor: false
+    )
+    GroupCoGiftNotifier.notify_pool_event!(
+      pool: membership.group_co_gift,
+      event_key: "group_co_gift.joined",
+      actor: actor,
+      include_actor: false
+    )
     membership
   end
 
@@ -69,11 +81,17 @@ class GroupCoGiftService
   def self.decline!(membership:, actor:)
     raise Error, "membership required" if membership.nil?
     raise Error, "only invitee may decline" unless membership.user_id == actor&.id
-    raise Error, "not pending" unless membership.status == "pending"
+    raise Error, "not pending" unless membership.status == GroupCoGiftMembershipStatus::PENDING
 
-    membership.update!(status: "declined", can_invite: false)
-    raise "Post-condition failed: declined" unless membership.status == "declined"
+    membership.update!(status: GroupCoGiftMembershipStatus::DECLINED, can_invite: false)
+    raise "Post-condition failed: declined" unless membership.status == GroupCoGiftMembershipStatus::DECLINED
 
+    GroupCoGiftNotifier.notify_pool_event!(
+      pool: membership.group_co_gift,
+      event_key: "group_co_gift.declined",
+      actor: actor,
+      include_actor: false
+    )
     membership
   end
 
@@ -83,7 +101,7 @@ class GroupCoGiftService
     raise Error, "only reserver may authorize invite" unless pool.reservation.user_id == actor&.id
 
     membership = pool.memberships.find_by!(user_id: member.id)
-    raise Error, "member must be accepted" unless membership.status == "accepted"
+    raise Error, "member must be accepted" unless membership.status == GroupCoGiftMembershipStatus::ACCEPTED
 
     membership.update!(can_invite: !!can_invite)
     membership
@@ -91,11 +109,17 @@ class GroupCoGiftService
 
   # [REQ-COGIFT-003] O5A member leave.
   def self.leave!(pool:, actor:)
-    raise Error, "pool required" if pool.nil? || pool.status != "open"
-    membership = pool.memberships.find_by(user_id: actor&.id, status: "accepted")
+    raise Error, "pool required" if pool.nil? || pool.status != GroupCoGiftStatus::OPEN
+    membership = pool.memberships.find_by(user_id: actor&.id, status: GroupCoGiftMembershipStatus::ACCEPTED)
     raise Error, "not an accepted member" if membership.nil?
 
-    membership.update!(status: "left", can_invite: false)
+    membership.update!(status: GroupCoGiftMembershipStatus::LEFT, can_invite: false)
+    GroupCoGiftNotifier.notify_pool_event!(
+      pool: pool,
+      event_key: "group_co_gift.left",
+      actor: actor,
+      include_actor: false
+    )
     membership
   end
 
@@ -104,26 +128,35 @@ class GroupCoGiftService
     raise Error, "only reserver may remove" unless pool&.reservation&.user_id == actor&.id
 
     membership = pool.memberships.find_by!(user_id: member.id)
-    raise Error, "cannot remove this status" unless %w[pending accepted].include?(membership.status)
+    raise Error, "cannot remove this status" unless GroupCoGiftMembershipStatus::ACTIVE_FOR_ROSTER.include?(membership.status)
 
-    membership.update!(status: "removed", can_invite: false)
+    membership.update!(status: GroupCoGiftMembershipStatus::REMOVED, can_invite: false)
+    GroupCoGiftNotifier.notify!(
+      users: [member, pool.reservation.user],
+      event_key: "group_co_gift.removed",
+      title: I18n.t("notifications.group_co_gift.removed.title", default: "Removed from shared gift"),
+      body: I18n.t("notifications.group_co_gift.removed.body", default: ""),
+      payload: { group_co_gift_id: pool.id, membership_id: membership.id },
+      exclude_user_ids: [pool.reservation.item.wishlist.owner_id, actor.id]
+    )
     membership
   end
 
   # [REQ-COGIFT-003] Dissolve open pool (hold ended / María↔Ana).
-  def self.dissolve!(pool:)
-    return if pool.nil? || pool.status != "open"
+  def self.dissolve!(pool:, event_key: nil)
+    return if pool.nil? || pool.status != GroupCoGiftStatus::OPEN
 
+    GroupCoGiftNotifier.notify_pool_event!(pool: pool, event_key: event_key) if event_key.present?
     pool.dissolve!
   end
 
 
   # [REQ-COGIFT-003] Dissolve open pool attached to reservation if any.
-  def self.dissolve_for_reservation!(reservation)
+  def self.dissolve_for_reservation!(reservation, event_key: nil)
     return if reservation.nil?
 
     pool = GroupCoGift.open_pools.find_by(reservation_id: reservation.id)
-    dissolve!(pool: pool)
+    dissolve!(pool: pool, event_key: event_key)
   end
 
   # [REQ-COGIFT-003] [REQ-BLOCK-001] Block Wins: dissolve if reserver↔owner; else remove memberships for blocked pair.
@@ -142,13 +175,13 @@ class GroupCoGiftService
         next
       end
 
-      pool.memberships.where(user_id: ids, status: %w[pending accepted]).limit(20).find_each do |membership|
+      pool.memberships.where(user_id: ids, status: GroupCoGiftMembershipStatus::ACTIVE_FOR_ROSTER).limit(20).find_each do |membership|
         other_id = membership.user_id
         pair_touches = (ids.include?(reserver_id) && ids.include?(other_id)) ||
                        (ids.include?(owner_id) && ids.include?(other_id))
         next unless pair_touches
 
-        membership.update!(status: "removed", can_invite: false)
+        membership.update!(status: GroupCoGiftMembershipStatus::REMOVED, can_invite: false)
       end
     end
   end
@@ -171,7 +204,7 @@ class GroupCoGiftService
   def self.assert_can_invite!(pool:, actor:)
     return if pool.reservation.user_id == actor.id
 
-    membership = pool.memberships.find_by(user_id: actor.id, status: "accepted", can_invite: true)
+    membership = pool.memberships.find_by(user_id: actor.id, status: GroupCoGiftMembershipStatus::ACCEPTED, can_invite: true)
     raise Error, "actor cannot invite" if membership.nil?
   end
   private_class_method :assert_can_invite!

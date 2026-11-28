@@ -25,10 +25,10 @@ class GroupCoGiftMembership < ApplicationRecord
   end
 
   def accepted_soft_max
-    return unless status == "accepted"
+    return unless status == GroupCoGiftMembershipStatus::ACCEPTED
     return if group_co_gift.nil?
 
-    count = group_co_gift.memberships.where(status: "accepted").where.not(id: id).limit(GroupCoGift::MAX_ACCEPTED_MEMBERS + 1).count
+    count = group_co_gift.memberships.where(status: GroupCoGiftMembershipStatus::ACCEPTED).where.not(id: id).limit(GroupCoGift::MAX_ACCEPTED_MEMBERS + 1).count
     return if count < GroupCoGift::MAX_ACCEPTED_MEMBERS
 
     errors.add(:base, "accepted membership soft max exceeded")

@@ -63,4 +63,24 @@ RSpec.describe GroupCoGiftService, "cleanup [REQ-COGIFT-003]" do
     expect(reservation.reload.status).to eq("auto_released")
     expect(pool.reload.status).to eq("dissolved")
   end
+
+  it "removes membership on unfriend between reserver and member [REQ-COGIFT-003] O5A" do
+    friendship = Friendship.find_by(requester: reserver, addressee: friend) ||
+                 Friendship.find_by!(requester: friend, addressee: reserver)
+    friendship.remove!(actor: reserver)
+    expect(membership.reload.status).to eq("removed")
+    expect(pool.reload.status).to eq("open")
+  end
+
+  it "dissolves pool when item soft-delete cancels holds [REQ-COGIFT-003]" do
+    Reservation.cancel_active_holds_for_item!(item.id)
+    expect(reservation.reload.status).to eq("canceled")
+    expect(pool.reload.status).to eq("dissolved")
+  end
+
+  it "dissolves pool when reserver account cancel_for_reserver! runs [REQ-COGIFT-003]" do
+    Reservation.cancel_for_reserver!(reserver.id)
+    expect(reservation.reload.status).to eq("canceled")
+    expect(pool.reload.status).to eq("dissolved")
+  end
 end
