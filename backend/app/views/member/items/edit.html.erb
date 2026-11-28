@@ -1,17 +1,36 @@
-<section class="space-y-4 max-w-lg" data-controller="image-compress">
+<section
+  class="space-y-4 max-w-lg"
+  data-controller="image-compress link-preview"
+  data-link-preview-endpoint-value="<%= member_link_previews_path %>"
+>
   <h1 class="text-2xl font-semibold"><%= t("member.items.edit") %></h1>
   <%= form_with model: @item, url: member_item_path(@item), method: :patch, html: { multipart: true } do |f| %>
     <div>
+      <%= label_tag :store_url, t("member.items.paste_url") %>
+      <%= text_field_tag :store_url, nil, placeholder: "https://", data: { link_preview_target: "url" } %>
+      <button type="button" class="mt-2" data-action="link-preview#preview"><%= t("member.items.preview") %></button>
+      <p class="text-sm text-stone-500" data-link-preview-target="status"></p>
+    </div>
+    <div>
       <%= f.label :title %>
-      <%= f.text_field :title, required: true %>
+      <%= f.text_field :title, required: true, data: { link_preview_target: "title" } %>
     </div>
     <div>
       <%= label_tag "item[links_text]", t("member.items.links_label") %>
       <%= text_area_tag "item[links_text]",
             @item.item_links.order(:position).limit(20).pluck(:url).join("\n"),
             rows: 4,
-            placeholder: "https://…" %>
+            placeholder: "https://…",
+            data: { link_preview_target: "links" } %>
       <p class="text-sm text-stone-500"><%= t("member.items.links_hint") %></p>
+    </div>
+    <div>
+      <%= f.label :price_cents, t("member.items.price_cents") %>
+      <%= f.number_field :price_cents, min: 0, data: { link_preview_target: "price" } %>
+    </div>
+    <div>
+      <%= f.label :currency, t("member.items.currency") %>
+      <%= f.text_field :currency, maxlength: 3, data: { link_preview_target: "currency" } %>
     </div>
     <div>
       <%= label_tag :images, t("member.items.images") %>

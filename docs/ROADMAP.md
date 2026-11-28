@@ -112,6 +112,12 @@ Things done and things left to do. Update this when finishing branches; use `roa
   - [x] API + Hotwire My Reservations + Flutter parity; living docs — 2026-11-28
   - Ops risks remaining (do not block Done): final Spanish product name from Trello; owner-device QA; richer invite picker; live SMTP/FCM fan-out
 
+- [x] **Backlog — Validate price against link (best-effort)** — 2026-11-28 — Branch: `cursor/v1-validate-price-against-link-3e48`
+  - [x] Best-effort suggested `price_cents` / ISO currency on link preview (`REQ-ITEM-006` extended) — 2026-11-28
+  - [x] Confirm-before-persist into owner form (create/edit, current URL wins, Share sheet parity); budget still only on save — 2026-11-28
+  - [x] API + Hotwire `/app/link_previews` + Flutter `ItemFormScreen` + living docs — 2026-11-28
+  - Ops risks remaining (do not block Done): owner-device Share sheet / live storefront QA; optional “could not read price” copy (P1 deferred)
+
 ## In Progress
 _(none)_
 
@@ -121,4 +127,3 @@ _(none — next product work is Email confirmation / remaining Backlog)_
 ## Backlog
 - [ ] **v1 — Email confirmation**
 - [ ] **Backlog v1 — Activities: "don't repeat last year's gift" (optional)**
-- [ ] **Backlog — Validate price against link (best-effort)**

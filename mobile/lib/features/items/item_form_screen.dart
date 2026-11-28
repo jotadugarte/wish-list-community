@@ -113,6 +113,14 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
         preview.sourceUrl,
       ].join('\n');
     }
+    // [REQ-ITEM-006] O1A/O2A/O3A/O4A: current preview URL wins for suggested money.
+    if (preview.suggestedPriceCents != null) {
+      _price.text = '${preview.suggestedPriceCents}';
+    }
+    final currency = preview.suggestedCurrency?.trim() ?? '';
+    if (currency.isNotEmpty) {
+      _currency.text = currency.toUpperCase();
+    }
     setState(() => _previewConfirmed = true);
   }
 

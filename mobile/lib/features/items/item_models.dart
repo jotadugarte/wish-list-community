@@ -114,18 +114,34 @@ class LinkPreview {
   final String title;
   final String imageUrl;
   final String sourceUrl;
+  final int? suggestedPriceCents;
+  final String? suggestedCurrency;
 
   const LinkPreview({
     required this.title,
     required this.imageUrl,
     required this.sourceUrl,
+    this.suggestedPriceCents,
+    this.suggestedCurrency,
   });
 
+  // [REQ-ITEM-006] Best-effort suggested money from link preview payload.
   factory LinkPreview.fromJson(Map<String, dynamic> json) {
     return LinkPreview(
       title: json['title'] as String? ?? '',
       imageUrl: json['image_url'] as String? ?? '',
       sourceUrl: json['source_url'] as String? ?? '',
+      suggestedPriceCents: _readOptionalInt(json['suggested_price_cents']),
+      suggestedCurrency: (json['suggested_currency'] as String?)?.trim().isEmpty == true
+          ? null
+          : (json['suggested_currency'] as String?),
     );
+  }
+
+  static int? _readOptionalInt(Object? raw) {
+    if (raw == null) return null;
+    if (raw is int) return raw;
+    if (raw is num) return raw.toInt();
+    return int.tryParse(raw.toString());
   }
 }

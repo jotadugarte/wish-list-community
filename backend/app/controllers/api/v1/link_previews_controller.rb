@@ -10,7 +10,8 @@ module Api
         render json: { error: I18n.t("api.v1.errors.unauthorized") }, status: :too_many_requests
       }
 
-      # [REQ-ITEM-006] POST /api/v1/link_previews { url } → preview fields (best-effort).
+      # [REQ-ITEM-006] POST /api/v1/link_previews { url } → preview fields (best-effort),
+      # including optional suggested_price_cents / suggested_currency (never persisted here).
       def create
         authorize :link_preview, :create?
         url = params.require(:url)

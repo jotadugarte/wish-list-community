@@ -27,8 +27,11 @@
 | BM-ITEM-003 | Stranger or blocked | Index/show item | 404 / deny | API / Policy | REQ-BLOCK-001 | `spec/requests/api/v1/items_spec.rb` | automated |
 | BM-ITEM-004 | Owner uploads image | Attach via processor | ≤3; WebP; ≤1600; EXIF stripped | Service | REQ-ITEM-002 | `spec/services/item_image_processor_spec.rb` | automated |
 | BM-ITEM-005 | ItemLink with javascript: URL | Create link | Validation error | Domain | REQ-ITEM-001 | `spec/models/item_link_spec.rb` | automated |
-| BM-ITEM-006 | Auth user; mocked store HTML | `POST /link_previews` | Returns og title/image | API | REQ-ITEM-006 | `spec/requests/api/v1/link_previews_spec.rb` | automated |
-| BM-ITEM-007 | SSRF URL (127.0.0.1 / 10/8 / metadata) | OpenGraphPreview.fetch | Empty fields; no connect | Service | REQ-ITEM-006 | `spec/services/open_graph_preview_spec.rb` | automated |
+| BM-ITEM-006 | Auth user; mocked store HTML | `POST /link_previews` | Returns og title/image + optional suggested price/currency | API | REQ-ITEM-006 | `spec/requests/api/v1/link_previews_spec.rb` | automated |
+| BM-ITEM-007 | SSRF URL (127.0.0.1 / 10/8 / metadata) | OpenGraphPreview.fetch | Empty fields (incl. suggested money); no connect | Service | REQ-ITEM-006 | `spec/services/open_graph_preview_spec.rb` | automated |
+| BM-ITEM-013 | Mocked HTML with og:price | OpenGraphPreview.fetch | `suggested_price_cents` + ISO currency | Service | REQ-ITEM-006 | `spec/services/open_graph_preview_spec.rb` | automated |
+| BM-ITEM-014 | Signed-in member | `POST /app/link_previews` | Same JSON as API preview | Web | REQ-ITEM-006 | `spec/requests/member/link_previews_spec.rb` | automated |
+| BM-ITEM-015 | Owner item new/edit | Confirm preview with suggested money | Form price/currency filled; save persists fields | Mobile / Web | REQ-ITEM-006 | `mobile/test/features/items/link_preview_price_test.dart`, `spec/requests/member/link_previews_spec.rb` | automated |
 | BM-ITEM-008 | Wishlist with items | Soft-delete wishlist | Items discarded | Domain | REQ-LIFE-001 | `spec/models/wishlist_item_cascade_spec.rb` | automated |
 | BM-ITEM-009 | Cascaded soft-delete | Restore wishlist | Cascaded items restored; no reservations | Domain | REQ-LIFE-001 | `spec/models/wishlist_item_cascade_spec.rb` | automated |
 | BM-ITEM-010 | Invalid priority | Create item | RecordInvalid | Domain | REQ-ITEM-003 | `spec/models/item_spec.rb` | automated |

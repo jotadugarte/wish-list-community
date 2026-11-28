@@ -22,7 +22,8 @@ class OpenGraphPreview
     IPAddr.new("fe80::/10")
   ].freeze
 
-  # [REQ-ITEM-006] Returns hash with :title, :image_url, :source_url (strings, possibly empty).
+  # [REQ-ITEM-006] Returns hash with :title, :image_url, :source_url plus optional
+  # :suggested_price_cents / :suggested_currency (nil when absent or ambiguous).
   def self.fetch(raw_url)
     new(raw_url).fetch
   end
@@ -48,10 +49,13 @@ class OpenGraphPreview
     html = download_html(@url_vo.uri)
     return empty_result if html.nil?
 
+    money = extract_suggested_money(html)
     {
       title: extract_meta(html, "og:title").to_s,
       image_url: extract_meta(html, "og:image").to_s,
-      source_url: @url_vo.value
+      source_url: @url_vo.value,
+      suggested_price_cents: money.cents,
+      suggested_currency: money.currency
     }
   rescue ArgumentError
     empty_result
@@ -60,7 +64,72 @@ class OpenGraphPreview
   private
 
   def empty_result
-    { title: "", image_url: "", source_url: @url_vo.value }
+    {
+      title: "",
+      image_url: "",
+      source_url: @url_vo.value,
+      suggested_price_cents: nil,
+      suggested_currency: nil
+    }
+  end
+
+  # [REQ-ITEM-006] Pre: html String. Post: SuggestedMoney (cents may be nil).
+  def extract_suggested_money(html)
+    candidates = collect_money_candidates(html).first(8)
+    return SuggestedMoney.parse(raw_amount: nil) if candidates.empty?
+    return SuggestedMoney.parse(raw_amount: nil) if conflicting_amounts?(candidates)
+
+    pick = candidates.first
+    SuggestedMoney.parse(raw_amount: pick[:amount], raw_currency: pick[:currency])
+  end
+
+  def collect_money_candidates(html)
+    list = []
+    og = meta_pair(html, "og:price:amount", "og:price:currency")
+    list << og if og
+    product = meta_pair(html, "product:price:amount", "product:price:currency")
+    list << product if product
+    json_ld = json_ld_offer(html)
+    list << json_ld if json_ld
+    list
+  end
+
+  def meta_pair(html, amount_prop, currency_prop)
+    amount = extract_meta(html, amount_prop)
+    return nil if amount.blank?
+
+    { amount: amount, currency: extract_meta(html, currency_prop) }
+  end
+
+  def json_ld_offer(html)
+    script = html[/<script[^>]*type=["']application\/ld\+json["'][^>]*>(.*?)<\/script>/im, 1]
+    return nil if script.blank?
+
+    data = JSON.parse(script)
+    offer = isolate_offer(data)
+    return nil if offer.nil?
+
+    amount = offer["price"].to_s
+    return nil if amount.blank?
+
+    { amount: amount, currency: offer["priceCurrency"].to_s }
+  rescue JSON::ParserError
+    nil
+  end
+
+  def isolate_offer(data)
+    return data if data.is_a?(Hash) && data["@type"].to_s == "Offer"
+    return data["offers"] if data.is_a?(Hash) && data["offers"].is_a?(Hash)
+    return data["offers"].first if data.is_a?(Hash) && data["offers"].is_a?(Array)
+
+    nil
+  end
+
+  def conflicting_amounts?(candidates)
+    cents = candidates.filter_map do |c|
+      SuggestedMoney.parse(raw_amount: c[:amount], raw_currency: c[:currency]).cents
+    end.uniq
+    cents.size > 1
   end
 
   def download_html(uri, redirects = 0)

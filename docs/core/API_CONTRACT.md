@@ -352,7 +352,7 @@ Detach one image.
 Body: `{ "item_ids": [3,1,2] }`.
 
 ### `POST /api/v1/link_previews` (`[REQ-ITEM-006]`)
-Body: `{ "url": "https://..." }` → `{ "title", "image_url", "source_url" }` (best-effort; SSRF-safe). Auth required.
+Body: `{ "url": "https://..." }` → `{ "title", "image_url", "source_url", "suggested_price_cents", "suggested_currency" }` (best-effort; SSRF-safe; suggested money fields may be `null`). Auth required. Does not persist. Hotwire parity: `POST /app/link_previews` (cookie session) returns the same JSON shape.
 
 ## 5. Reservations & Notifications (Sprint 5)
 
