@@ -316,16 +316,22 @@ class _WishlistDetailScreenState extends State<WishlistDetailScreen> {
     }
   }
 
-  String _availabilityLabel(String? availability) {
+  String _availabilityLabel(String? availability, {String? groupCoGiftLabelKey}) {
     final s = widget.strings;
     switch (availability) {
       case 'reserved_by_me':
         return s.availabilityReservedByMe;
+      case 'shared_gift':
+        // Placeholder product copy until Trello name lands.
+        return s.locale == 'en' ? 'Shared gift (temp)' : 'Regalo compartido (temp)';
       case 'unavailable':
         return s.availabilityUnavailable;
       case 'available':
         return s.availabilityAvailable;
       default:
+        if (groupCoGiftLabelKey != null) {
+          return s.locale == 'en' ? 'Shared gift (temp)' : 'Regalo compartido (temp)';
+        }
         return '';
     }
   }
@@ -358,7 +364,10 @@ class _WishlistDetailScreenState extends State<WishlistDetailScreen> {
               Text(link.url, style: Theme.of(context).textTheme.bodySmall),
             if (!widget.canManage && item.availability != null) ...[
               const SizedBox(height: 6),
-              Text(_availabilityLabel(item.availability)),
+              Text(_availabilityLabel(
+                item.availability,
+                groupCoGiftLabelKey: item.groupCoGiftLabelKey,
+              )),
               if (item.availability == 'available')
                 TextButton(
                   onPressed: () => _reserve(item),

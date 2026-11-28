@@ -1,0 +1,49 @@
+es:
+  group_co_gifting:
+    label: "Regalo compartido (temp)"
+    start: "Iniciar regalo compartido"
+    invite: "Invitar"
+    invite_friend_id: "ID de amigo"
+  notifications:
+    group_co_gift:
+      invited:
+        title: "Invitación a regalo compartido"
+        body: "Te invitaron a un regalo compartido."
+      accepted:
+        title: "Invitación aceptada"
+        body: "Alguien aceptó la invitación al regalo compartido."
+      declined:
+        title: "Invitación rechazada"
+        body: "Alguien rechazó la invitación al regalo compartido."
+      joined:
+        title: "Se unió al regalo compartido"
+        body: "Un amigo se unió al regalo compartido."
+      left:
+        title: "Salió del regalo compartido"
+        body: "Un amigo salió del regalo compartido."
+      removed:
+        title: "Removido del regalo compartido"
+        body: "Se removió a alguien del regalo compartido."
+      extended:
+        title: "Regalo compartido extendido"
+        body: "Se extendió la fecha de la reserva."
+      canceled:
+        title: "Regalo compartido cancelado"
+        body: "Se canceló la reserva del regalo compartido."
+      purchased:
+        title: "Regalo compartido comprado"
+        body: "El regalo compartido se marcó como comprado."
+      delivered:
+        title: "Regalo compartido entregado"
+        body: "El regalo compartido se marcó como entregado."
+      received:
+        title: "Regalo compartido recibido"
+        body: "Se confirmó la recepción del regalo."
+      grace_started:
+        title: "Regalo compartido en gracia"
+        body: "La reserva del regalo compartido entró en gracia."
+      auto_released:
+        title: "Regalo compartido liberado"
+        body: "La reserva del regalo compartido se liberó automáticamente."
+      thank_you:
+        title: "Gracias"

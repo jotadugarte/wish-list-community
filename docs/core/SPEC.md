@@ -159,7 +159,7 @@ Personal wishlists are **never** exposed to strangers who merely search or guess
 * **`REQ-GIFT-001`**: Dual-path gift fulfillment: (Path 1) Reserver marks `purchased_secret` -> `delivered_pending_confirmation` (notifies owner anonymously) -> owner confirms `received_confirmed`; (Path 2) Owner directly marks `received_confirmed` in 1 step.
 * **`REQ-GIFT-002`**: Unified `"Reserved / Unavailable"` status shown to other friends for both reserved and secretly purchased items; third parties cannot override another friend's active reservation.
 * **`REQ-GIFT-003`**: When the wishlist owner directly marks an item as `received_confirmed` in 1 step, any active reservation is closed and the reserver is notified.
-* **`REQ-GIFT-004`**: Optional anonymous *"Thank You"* note when the owner confirms gift receipt, delivered privately to the actual gifter without revealing the gifter's identity to the owner.
+* **`REQ-GIFT-004`**: Optional anonymous *"Thank You"* note when the owner confirms gift receipt, delivered privately to the actual gifter without revealing the gifter's identity to the owner. For group co-gifting, also fans out to accepted members still in the pool at confirm (`REQ-COGIFT-005`).
 
 ### Moderation, Notifications, Mobile & Group Activities
 * **`REQ-DISC-001`**: Anti-stalking profile search and wishlist report system with Rails 8 `rate_limit` anti-spam protection on write mutations (API + Hotwire) and reports. Wishlist reports: any logged-in viewer with current access except the owner; enqueue `pending` + `AuditEvent` only (no auto-hide / owner notify); Hotwire Admin triage is Sprint 8.
@@ -173,3 +173,11 @@ Personal wishlists are **never** exposed to strangers who merely search or guess
 * **`REQ-ACT-003`**: Post-draw participant dropout recovery allowing the creator to choose between **Blind Auto-Bridge** (never revealing who gifts whom) or **Full Redraw**.
 * **`REQ-ACT-004`**: Single Hamiltonian cycle enforcement on Secret Santa draws and exclusion validation before performing a Blind Auto-Bridge.
 * **`REQ-ACT-005`**: 5 configurable budget modes per activity (`none`, `fixed`, `min_only`, `max_only`, `range`) validated on activity items and reservations.
+
+### Group Co-Gifting (personal lists)
+* **`REQ-COGIFT-001`**: `GroupCoGift` pool on one personal `Reservation` (not activity-scoped); soft max accepted members; neutral technical ids / placeholder UI label only (never bake final Spanish product name or «Cooperacha» into logic/enums/columns).
+* **`REQ-COGIFT-002`**: Reserver creates pool and invites first; may authorize accepted members to invite; invitees must already have wishlist access; invite window is reservation `active` or `expired_grace` only.
+* **`REQ-COGIFT-003`**: Members may leave; reserver may remove; Block Wins / unfriend / lost access cleans membership; reserver↔owner block dissolves pool with existing hold cancel; cancel/auto-release dissolves pool.
+* **`REQ-COGIFT-004`**: Pool roster + placeholder label visible only to reserver and accepted members; third parties see unified unavailable; recipient never sees pool; private reservation note remains reserver-only.
+* **`REQ-COGIFT-005`**: Only reservation owner mutates Path 1; Path 2 received notifies pool without identities to owner; optional thank-you fans out to accepted members still in pool at confirm; then pool dissolves.
+* **`REQ-COGIFT-006`**: Full group co-gift notification catalog + prefs; recipient never receives pool alerts (`REQ-NOTIF-001`).

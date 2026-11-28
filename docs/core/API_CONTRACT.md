@@ -454,3 +454,17 @@ Cookie session + `role=admin` only. Non-admins receive **404** (no panel leak). 
 
 Suspended accounts fail web/API login with the same generic invalid-credentials copy as bad passwords (FC2). Self soft-delete restore within 30 days is unchanged; **admin-enforced** soft-deletes fail restore with that same generic `401` (member must not learn moderation status from restore).
 
+## Group Co-Gifting (`REQ-COGIFT-*`)
+
+| Method | Path | Notes |
+| :--- | :--- | :--- |
+| POST | `/api/v1/reservations/:reservation_id/group_co_gifts` | Create open pool (reserver, personal hold, active/grace) |
+| GET | `/api/v1/group_co_gifts/:id` | Roster + `label_key` for reserver/accepted members only |
+| POST | `/api/v1/group_co_gifts/:id/invite` | Body `{ invitee_id }` |
+| POST | `/api/v1/group_co_gifts/:id/authorize_invite` | Body `{ member_id, can_invite }` |
+| POST | `/api/v1/group_co_gifts/:id/leave` | Accepted member leaves |
+| POST | `/api/v1/group_co_gifts/:id/remove` | Reserver removes member |
+| POST | `/api/v1/group_co_gift_memberships/:membership_id/accept` | Accept invite |
+| POST | `/api/v1/group_co_gift_memberships/:membership_id/decline` | Decline invite |
+
+`GET /api/v1/my_reservations` may include `group_co_gift` on holds for viewers in the pool. Private notes remain reserver-only.

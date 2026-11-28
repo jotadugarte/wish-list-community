@@ -105,6 +105,8 @@ class Friendship < ApplicationRecord
     transaction do
       WishlistShare
       WishlistShare.delete_between!(requester, addressee)
+      GroupCoGift
+      GroupCoGiftService.cleanup_for_block!(requester, addressee)
       Reservation
       Reservation.cancel_between_users!(requester, addressee)
       GiftRecord

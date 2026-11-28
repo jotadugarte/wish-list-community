@@ -55,6 +55,7 @@ class WishlistItem {
   final List<ItemLinkModel> links;
   final List<ItemImageModel> images;
   final String? availability;
+  final String? groupCoGiftLabelKey;
   final bool receivedGift;
   final int? pendingConfirmGiftId;
 
@@ -70,6 +71,7 @@ class WishlistItem {
     this.links = const [],
     this.images = const [],
     this.availability,
+    this.groupCoGiftLabelKey,
     this.receivedGift = false,
     this.pendingConfirmGiftId,
   });
@@ -100,6 +102,7 @@ class WishlistItem {
           .map(ItemImageModel.fromJson)
           .toList(growable: false),
       availability: json['availability'] as String?,
+      groupCoGiftLabelKey: json['group_co_gift_label_key'] as String?,
       receivedGift: json['received_gift'] == true,
       pendingConfirmGiftId: json['pending_confirm_gift_id'] as int?,
     );

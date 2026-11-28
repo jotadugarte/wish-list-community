@@ -15,7 +15,7 @@ module Member
 
     def index
       authorize Reservation, :index?
-      @reservations = policy_scope(Reservation).includes(item: :wishlist).order(updated_at: :desc).limit(200)
+      @reservations = policy_scope(Reservation).includes(:group_co_gift, item: :wishlist).order(updated_at: :desc).limit(200)
       @open_gifts = GiftRecordPolicy::Scope.new(current_user, GiftRecord)
                                            .resolve
                                            .includes(item: :wishlist)

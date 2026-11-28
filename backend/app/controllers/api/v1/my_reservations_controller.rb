@@ -8,7 +8,7 @@ module Api
       # [REQ-RES-004] [REQ-GIFT-001] Index of active/grace holds + open gifts for the user.
       def index
         authorize Reservation, :index?
-        reservations = policy_scope(Reservation).includes(item: :wishlist).order(updated_at: :desc).limit(200)
+        reservations = policy_scope(Reservation).includes(:group_co_gift, item: :wishlist).order(updated_at: :desc).limit(200)
         open_gifts = GiftRecordPolicy::Scope.new(current_user, GiftRecord)
                                             .resolve
                                             .includes(item: :wishlist)
@@ -18,7 +18,8 @@ module Api
 
         render json: {
           reservations: reservations.map { |r|
-            r.as_api_json.merge(item_title: r.item.title, wishlist_title: r.item.wishlist.title)
+            r.as_api_json(viewer: current_user)
+             .merge(item_title: r.item.title, wishlist_title: r.item.wishlist.title)
           },
           open_gifts: open_gifts.map { |g|
             g.as_api_json(viewer: current_user)

@@ -60,35 +60,59 @@ class Item < ApplicationRecord
     end
     return payload if viewer.nil?
 
-    payload[:availability] = availability_for(
+    availability = availability_for(
       viewer,
       holds_by_item_id: holds_by_item_id,
       open_gifts_by_item_id: open_gifts_by_item_id
     )
+    payload[:availability] = availability
+    # [REQ-COGIFT-004] O3B: pool viewers get placeholder label key (never for owner).
+    if %w[shared_gift reserved_by_me].include?(availability)
+      hold = holds_by_item_id ? holds_by_item_id[id] : Reservation.find_by(item_id: id, status: ReservationStatus::ACTIVE_HOLD)
+      if hold&.group_co_gift&.viewer_may_see_pool?(viewer)
+        payload[:group_co_gift_label_key] = "group_co_gifting.label"
+      end
+    end
     payload
   end
 
-  # [REQ-RES-002] [REQ-GIFT-002] O3A/FC2: available | reserved_by_me | unavailable.
-  # Blocks on active/grace hold OR open GiftRecord; gifter sees reserved_by_me for their open gift.
+  # [REQ-RES-002] [REQ-GIFT-002] [REQ-COGIFT-004] O3A/FC2 + O3B shared_gift for pool members.
   def availability_for(viewer, holds_by_item_id: nil, open_gifts_by_item_id: nil)
-    hold = if holds_by_item_id
-      holds_by_item_id[id]
-    else
-      Reservation.find_by(item_id: id, status: ReservationStatus::ACTIVE_HOLD)
-    end
-    open_gift = if open_gifts_by_item_id
-      open_gifts_by_item_id[id]
-    else
-      GiftRecord.where(item_id: id, status: GiftStatus::OPEN).limit(1).first
-    end
-
-    return "reserved_by_me" if hold && hold.user_id == viewer.id
-    return "unavailable" if hold
-    return "reserved_by_me" if open_gift && open_gift.gifter_id == viewer.id
-    return "unavailable" if open_gift
-
-    "available"
+    hold = hold_for_availability(holds_by_item_id)
+    open_gift = open_gift_for_availability(open_gifts_by_item_id)
+    hold_availability(hold, viewer) || gift_availability(open_gift, viewer) || "available"
   end
+
+  def hold_for_availability(holds_by_item_id)
+    return holds_by_item_id[id] if holds_by_item_id
+
+    Reservation.find_by(item_id: id, status: ReservationStatus::ACTIVE_HOLD)
+  end
+  private :hold_for_availability
+
+  def open_gift_for_availability(open_gifts_by_item_id)
+    return open_gifts_by_item_id[id] if open_gifts_by_item_id
+
+    GiftRecord.where(item_id: id, status: GiftStatus::OPEN).limit(1).first
+  end
+  private :open_gift_for_availability
+
+  def hold_availability(hold, viewer)
+    return nil if hold.nil?
+    return "reserved_by_me" if hold.user_id == viewer.id
+    return "shared_gift" if hold.group_co_gift&.viewer_may_see_pool?(viewer)
+
+    "unavailable"
+  end
+  private :hold_availability
+
+  def gift_availability(open_gift, viewer)
+    return nil if open_gift.nil?
+    return "reserved_by_me" if open_gift.gifter_id == viewer.id
+
+    "unavailable"
+  end
+  private :gift_availability
 
   # [REQ-ITEM-004] True when this item has a received_confirmed GiftRecord.
   def received_confirmed?

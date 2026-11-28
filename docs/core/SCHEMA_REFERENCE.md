@@ -301,3 +301,9 @@ Per-user channel toggles. Missing row = defaults all-on for Sprint 5 events.
 
 * **Indexes:** unique `index_notification_preferences_on_user_id`.
 * **Why/when:** Push preference is stored in Sprint 5; FCM send remains a no-op until Sprint 9.
+
+## `group_co_gifts` (`[REQ-COGIFT-001]`)
+Pool sharing one personal reservation. Columns: `reservation_id`, `status` (`open`/`dissolved`). Partial unique one open pool per reservation.
+
+## `group_co_gift_memberships` (`[REQ-COGIFT-001]`, `[REQ-COGIFT-002]`)
+Columns: `group_co_gift_id`, `user_id`, `status` (`pending`/`accepted`/`declined`/`removed`/`left`), `can_invite`. Unique `(group_co_gift_id, user_id)`. Soft max ~10 accepted.

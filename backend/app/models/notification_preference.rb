@@ -37,6 +37,20 @@ class NotificationPreference < ApplicationRecord
     activity.gift_delivered
     activity.gift_received
     activity.budget_rejected
+    group_co_gift.invited
+    group_co_gift.accepted
+    group_co_gift.declined
+    group_co_gift.joined
+    group_co_gift.left
+    group_co_gift.removed
+    group_co_gift.extended
+    group_co_gift.canceled
+    group_co_gift.purchased
+    group_co_gift.delivered
+    group_co_gift.received
+    group_co_gift.grace_started
+    group_co_gift.auto_released
+    group_co_gift.thank_you
   ].freeze
   # Reservation-only subset retained for callers that still name S5 events.
   S5_EVENTS = %w[

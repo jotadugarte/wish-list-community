@@ -11,7 +11,26 @@
           <li class="border-b border-stone-200 pb-2">
             <strong><%= reservation.item.title %></strong>
             <span class="text-sm text-stone-500"><%= reservation.status %></span>
-            <% if ReservationStatus::ACTIVE_HOLD.include?(reservation.status) %>
+            <% pool = reservation.group_co_gift %>
+            <% if pool&.status == "open" && pool.viewer_may_see_pool?(current_user) %>
+              <p class="text-sm font-medium"><%= t("group_co_gifting.label") %></p>
+              <ul class="text-sm text-stone-600">
+                <% pool.memberships.where(status: %w[pending accepted]).limit(GroupCoGift::MAX_ACCEPTED_MEMBERS + 20).each do |m| %>
+                  <li>@<%= m.user.username %> (<%= m.status %>)</li>
+                <% end %>
+              </ul>
+              <% if reservation.user_id == current_user.id %>
+                <%= form_with url: invite_member_group_co_gift_path(pool), method: :post, class: "mt-2" do %>
+                  <%= label_tag :invitee_id, t("group_co_gifting.invite_friend_id", default: "Friend user id") %>
+                  <%= number_field_tag :invitee_id %>
+                  <%= submit_tag t("group_co_gifting.invite", default: "Invite") %>
+                <% end %>
+              <% end %>
+            <% elsif reservation.user_id == current_user.id && ReservationStatus::ACTIVE_HOLD.include?(reservation.status) && reservation.item.wishlist.activity_id.blank? %>
+              <%= button_to t("group_co_gifting.start", default: "Start shared gift"),
+                            member_reservation_group_co_gifts_path(reservation), method: :post %>
+            <% end %>
+            <% if ReservationStatus::ACTIVE_HOLD.include?(reservation.status) && reservation.user_id == current_user.id %>
               <%= button_to t("member.reservations.cancel"), member_reservation_path(reservation), method: :delete %>
               <%= button_to t("member.gifts.mark_purchased"), mark_purchased_member_reservation_path(reservation), method: :post %>
             <% end %>

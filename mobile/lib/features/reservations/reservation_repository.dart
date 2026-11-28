@@ -108,5 +108,56 @@ class ReservationRepository {
     final bundle = await fetchMineWithOpenGifts();
     return bundle.openGifts;
   }
+
+  // [REQ-COGIFT-002] Creates a shared-gift pool on the caller's reservation.
+  Future<GroupCoGiftModel> createGroupCoGift({required int reservationId}) async {
+    if (reservationId <= 0) {
+      throw ArgumentError('Pre-condition failed: reservationId must be > 0');
+    }
+    final response = await apiClient.request(
+      method: 'POST',
+      path: '/api/v1/reservations/$reservationId/group_co_gifts',
+    );
+    return GroupCoGiftModel.fromJson(
+      response.body['group_co_gift'] as Map<String, dynamic>,
+    );
+  }
+
+  // [REQ-COGIFT-002] Invites a friend with list access into the pool.
+  Future<void> inviteToGroupCoGift({
+    required int groupCoGiftId,
+    required int inviteeId,
+  }) async {
+    if (groupCoGiftId <= 0 || inviteeId <= 0) {
+      throw ArgumentError('Pre-condition failed: ids must be > 0');
+    }
+    await apiClient.request(
+      method: 'POST',
+      path: '/api/v1/group_co_gifts/$groupCoGiftId/invite',
+      body: {'invitee_id': inviteeId},
+    );
+  }
+
+  // [REQ-COGIFT-002] Accepts a pending shared-gift membership.
+  Future<void> acceptGroupCoGiftMembership({required int membershipId}) async {
+    if (membershipId <= 0) {
+      throw ArgumentError('Pre-condition failed: membershipId must be > 0');
+    }
+    await apiClient.request(
+      method: 'POST',
+      path: '/api/v1/group_co_gift_memberships/$membershipId/accept',
+    );
+  }
+
+  // [REQ-COGIFT-003] Leaves an accepted shared-gift membership.
+  Future<void> leaveGroupCoGift({required int groupCoGiftId}) async {
+    if (groupCoGiftId <= 0) {
+      throw ArgumentError('Pre-condition failed: groupCoGiftId must be > 0');
+    }
+    await apiClient.request(
+      method: 'POST',
+      path: '/api/v1/group_co_gifts/$groupCoGiftId/leave',
+    );
+  }
 }
 

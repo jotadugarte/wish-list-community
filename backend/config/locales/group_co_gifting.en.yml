@@ -1,0 +1,49 @@
+en:
+  group_co_gifting:
+    label: "Shared gift (temp)"
+    start: "Start shared gift"
+    invite: "Invite"
+    invite_friend_id: "Friend user id"
+  notifications:
+    group_co_gift:
+      invited:
+        title: "Shared gift invite"
+        body: "You were invited to join a shared gift."
+      accepted:
+        title: "Shared gift accepted"
+        body: "Someone accepted the shared gift invite."
+      declined:
+        title: "Shared gift declined"
+        body: "Someone declined the shared gift invite."
+      joined:
+        title: "Joined shared gift"
+        body: "A friend joined the shared gift."
+      left:
+        title: "Left shared gift"
+        body: "A friend left the shared gift."
+      removed:
+        title: "Removed from shared gift"
+        body: "A member was removed from the shared gift."
+      extended:
+        title: "Shared gift extended"
+        body: "The reservation date was extended."
+      canceled:
+        title: "Shared gift canceled"
+        body: "The shared gift reservation was canceled."
+      purchased:
+        title: "Shared gift purchased"
+        body: "The shared gift was marked purchased."
+      delivered:
+        title: "Shared gift delivered"
+        body: "The shared gift was marked delivered."
+      received:
+        title: "Shared gift received"
+        body: "The gift was confirmed received."
+      grace_started:
+        title: "Shared gift in grace"
+        body: "The shared gift reservation entered grace."
+      auto_released:
+        title: "Shared gift released"
+        body: "The shared gift reservation was auto-released."
+      thank_you:
+        title: "Thank you"

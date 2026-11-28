@@ -36,6 +36,12 @@ Rails.application.routes.draw do
       member do
         post :mark_purchased
       end
+      resources :group_co_gifts, only: %i[create], controller: "group_co_gifts"
+    end
+    resources :group_co_gifts, only: [], controller: "group_co_gifts" do
+      member do
+        post :invite
+      end
     end
     resources :gifts, only: [], controller: "gifts" do
       member do
@@ -140,6 +146,14 @@ Rails.application.routes.draw do
         end
       end
       get "my_reservations" => "my_reservations#index"
+      post "reservations/:reservation_id/group_co_gifts", to: "group_co_gifts#create"
+      get "group_co_gifts/:id", to: "group_co_gifts#show"
+      post "group_co_gifts/:id/invite", to: "group_co_gifts#invite"
+      post "group_co_gifts/:id/authorize_invite", to: "group_co_gifts#authorize_invite"
+      post "group_co_gifts/:id/leave", to: "group_co_gifts#leave"
+      post "group_co_gifts/:id/remove", to: "group_co_gifts#remove"
+      post "group_co_gift_memberships/:membership_id/accept", to: "group_co_gifts#accept"
+      post "group_co_gift_memberships/:membership_id/decline", to: "group_co_gifts#decline"
 
       resource :notification_preferences, only: %i[show update]
       resources :notifications, only: %i[index] do

@@ -5,6 +5,7 @@
 class Reservation < ApplicationRecord
   belongs_to :item
   belongs_to :user
+  has_one :group_co_gift, -> { where(status: GroupCoGiftStatus::OPEN) }, dependent: :nullify, inverse_of: :reservation
 
   validates :status, presence: true
   validates :estimated_date, presence: true
@@ -29,6 +30,7 @@ class Reservation < ApplicationRecord
   def self.cancel_active_holds_for_item!(item_id)
     where(item_id: item_id, status: ReservationStatus::ACTIVE_HOLD).limit(50).find_each do |reservation|
       reservation.update!(status: "canceled", grace_expires_at: nil)
+      GroupCoGiftService.dissolve_for_reservation!(reservation)
     end
   end
 
@@ -42,6 +44,7 @@ class Reservation < ApplicationRecord
       next unless ids.include?(owner_id)
 
       reservation.update!(status: "canceled", grace_expires_at: nil)
+      GroupCoGiftService.dissolve_for_reservation!(reservation)
     end
   end
 
@@ -96,14 +99,16 @@ class Reservation < ApplicationRecord
   def self.cancel_for_reserver!(user_id)
     where(user_id: user_id, status: ReservationStatus::ACTIVE_HOLD).limit(500).find_each do |reservation|
       reservation.update!(status: "canceled", grace_expires_at: nil)
+      GroupCoGiftService.dissolve_for_reservation!(reservation)
     end
   end
 
   # [REQ-RES-001] [REQ-RES-004] JSON payload for the reserver (never for owner spoilers).
-  def as_api_json
+  def as_api_json(viewer: nil)
     payload = {
       id: id,
       item_id: item_id,
+      user_id: user_id,
       wishlist_id: item.wishlist_id,
       status: status,
       estimated_date: estimated_date&.iso8601,
@@ -115,6 +120,15 @@ class Reservation < ApplicationRecord
     }
     activity_id = item.wishlist&.activity_id
     payload[:activity_id] = activity_id if activity_id.present?
+    payload[:is_reserver] = viewer.present? && viewer.id == user_id
+    if viewer.nil? || viewer.id != user_id
+      payload.delete(:private_note)
+    end
+    pool = group_co_gift
+    if pool&.status == "open" && viewer
+      pool_json = pool.as_api_json(viewer: viewer)
+      payload[:group_co_gift] = pool_json if pool_json
+    end
     payload
   end
 
