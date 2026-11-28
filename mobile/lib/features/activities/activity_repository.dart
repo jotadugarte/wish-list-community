@@ -131,6 +131,7 @@ class ActivityRepository {
     String reservationVisibility = 'hidden_from_recipient',
     ActivityBudgetMode budgetMode = ActivityBudgetMode.none,
     int? budgetAmountCents,
+    bool hideReceivedGiftTip = false,
   }) async {
     final cleaned = name.trim();
     if (cleaned.isEmpty) {
@@ -148,6 +149,7 @@ class ActivityRepository {
           'reservation_visibility': reservationVisibility,
           'budget_mode': budgetMode.apiValue,
           'budget_amount_cents': ?budgetAmountCents,
+          'hide_received_gift_tip': hideReceivedGiftTip,
         },
       },
     );
@@ -179,11 +181,16 @@ class ActivityRepository {
     );
   }
 
-  Future<void> acceptInvite({required int activityId}) async {
+  // [REQ-ACT-006] Join-time tip opt-out (O6/O7A).
+  Future<void> acceptInvite({
+    required int activityId,
+    bool hideReceivedGiftTip = false,
+  }) async {
     _assertId(activityId);
     await apiClient.request(
       method: 'POST',
       path: '/api/v1/activities/$activityId/participants/accept',
+      body: {'hide_received_gift_tip': hideReceivedGiftTip},
     );
   }
 

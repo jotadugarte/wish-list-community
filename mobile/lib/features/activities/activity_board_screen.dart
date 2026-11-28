@@ -43,6 +43,7 @@ class _ActivityBoardScreenState extends State<ActivityBoardScreen> {
   final Map<int, GiftModel> _openGiftsByItemId = {};
   String? _error;
   bool _loading = true;
+  bool _hideReceivedGiftTipOnAccept = false;
 
   @override
   void initState() {
@@ -184,6 +185,7 @@ class _ActivityBoardScreenState extends State<ActivityBoardScreen> {
   ) {
     final owner = _isOwner(list);
     final items = _itemsByWishlist[list.id] ?? const <WishlistItem>[];
+    final tipTitles = list.receivedGiftTipTitles;
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: Column(
@@ -191,6 +193,11 @@ class _ActivityBoardScreenState extends State<ActivityBoardScreen> {
         children: [
           Text(list.title, style: const TextStyle(fontWeight: FontWeight.w600)),
           if (list.ownerUsername != null) Text('@${list.ownerUsername}'),
+          if (!owner && tipTitles.isNotEmpty)
+            Text(
+              '${s.activityReceivedGiftTipPrefix}: ${tipTitles.join(', ')}',
+              key: ValueKey('received-gift-tip-${list.id}'),
+            ),
           if (owner) _ownerAddForm(list, activity, s),
           ...items.map((item) => _itemRow(item, owner: owner, s: s)),
         ],
@@ -440,10 +447,22 @@ class _ActivityBoardScreenState extends State<ActivityBoardScreen> {
   List<Widget> _inviteActions(ActivityShell activity, AppStrings s) {
     if (!activity.isInvited) return const [];
     return [
+      CheckboxListTile(
+        contentPadding: EdgeInsets.zero,
+        value: _hideReceivedGiftTipOnAccept,
+        onChanged: (value) {
+          setState(() => _hideReceivedGiftTipOnAccept = value == true);
+        },
+        title: Text(s.activityHideReceivedGiftTipLabel),
+        controlAffinity: ListTileControlAffinity.leading,
+      ),
       ElevatedButton(
         onPressed: () async {
           try {
-            await widget.activityRepository.acceptInvite(activityId: activity.id);
+            await widget.activityRepository.acceptInvite(
+              activityId: activity.id,
+              hideReceivedGiftTip: _hideReceivedGiftTipOnAccept,
+            );
             await _load();
           } catch (e) {
             if (!mounted) return;

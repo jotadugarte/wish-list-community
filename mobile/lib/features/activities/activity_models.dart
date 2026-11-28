@@ -110,6 +110,7 @@ class ActivityWishlistView {
   final bool viewerIsOwner;
   final String? shareToken;
   final int? maxReservationsPerUser;
+  final List<String> receivedGiftTipTitles;
 
   const ActivityWishlistView({
     required this.id,
@@ -120,10 +121,23 @@ class ActivityWishlistView {
     this.viewerIsOwner = false,
     this.shareToken,
     this.maxReservationsPerUser,
+    this.receivedGiftTipTitles = const [],
   });
 
   factory ActivityWishlistView.fromJson(Map<String, dynamic> json) {
     final owner = json['owner'];
+    final tip = json['received_gift_tip'];
+    final tipTitles = <String>[];
+    if (tip is Map<String, dynamic>) {
+      final rawTitles = tip['titles'];
+      if (rawTitles is List) {
+        for (final title in rawTitles.take(10)) {
+          if (title is String && title.trim().isNotEmpty) {
+            tipTitles.add(title);
+          }
+        }
+      }
+    }
     return ActivityWishlistView(
       id: json['id'] as int,
       activityId: json['activity_id'] as int? ?? 0,
@@ -135,6 +149,7 @@ class ActivityWishlistView {
       viewerIsOwner: json['viewer_is_owner'] == true,
       shareToken: json['share_token'] as String?,
       maxReservationsPerUser: json['max_reservations_per_user'] as int?,
+      receivedGiftTipTitles: List<String>.unmodifiable(tipTitles),
     );
   }
 }
