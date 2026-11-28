@@ -26,6 +26,25 @@ RSpec.describe "Api::V1::LinkPreviews", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body["title"]).to eq("Gadget")
       expect(response.parsed_body["image_url"]).to eq("https://cdn.example/i.png")
+      expect(response.parsed_body["suggested_price_cents"]).to be_nil
+      expect(response.parsed_body["suggested_currency"]).to be_nil
+    end
+
+    it "includes suggested price fields when present [REQ-ITEM-006]" do
+      stub_request(:get, "https://shop.example/p/1").to_return(
+        status: 200,
+        body: <<~HTML
+          <meta property="og:title" content="Gadget" />
+          <meta property="og:price:amount" content="19.99" />
+          <meta property="og:price:currency" content="USD" />
+        HTML
+      )
+
+      post "/api/v1/link_previews", params: { url: "https://shop.example/p/1" }, headers: headers
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body["suggested_price_cents"]).to eq(1999)
+      expect(response.parsed_body["suggested_currency"]).to eq("USD")
     end
 
     it "requires auth [REQ-ITEM-006]" do
