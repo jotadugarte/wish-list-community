@@ -12,6 +12,9 @@ class Activity < ApplicationRecord
   belongs_to :creator, class_name: "User"
   has_many :participants, class_name: "ActivityParticipant", dependent: :destroy, inverse_of: :activity
 
+  # [REQ-ACT-006] [FC2A] Join-time tip opt-out for the creator row created on Activity#create.
+  attr_accessor :creator_hide_received_gift_tip
+
   before_validation :mint_share_token_if_blank, on: :create
   after_create :ensure_creator_participant!
 
@@ -209,13 +212,16 @@ class Activity < ApplicationRecord
   def ensure_creator_participant!
     raise ArgumentError, "Pre-condition failed: creator must be present" if creator.blank?
 
+    hide = ActiveModel::Type::Boolean.new.cast(creator_hide_received_gift_tip) || false
     participant = participants.find_or_create_by!(user: creator) do |row|
       row.status = "accepted"
       row.co_organizer = true
       row.accepted_at = Time.current
+      row.hide_received_gift_tip = hide
     end
     ActivityWishlistEnsureService.ensure_for_participant!(participant: participant)
     raise "Post-condition failed: creator activity wishlist must exist" unless Wishlist.kept.exists?(activity_id: id, owner_id: creator_id)
+    raise "Post-condition failed: creator tip opt-out must match create choice" unless participant.hide_received_gift_tip == hide
 
     participant
   end

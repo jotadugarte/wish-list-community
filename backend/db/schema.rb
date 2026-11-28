@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_28_230000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -103,6 +103,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_200000) do
     t.datetime "left_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "hide_received_gift_tip", default: false, null: false
     t.index ["activity_id", "status"], name: "index_activity_participants_on_activity_id_and_status"
     t.index ["activity_id", "user_id"], name: "index_activity_participants_on_activity_id_and_user_id", unique: true
     t.index ["activity_id"], name: "index_activity_participants_on_activity_id"
