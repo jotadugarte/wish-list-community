@@ -69,7 +69,8 @@ RSpec.describe "Hotwire member items [REQ-ITEM-001] [REQ-ITEM-002]", type: :requ
   it "item form page includes client image compress helper hook (O5A)" do
     get "/app/wishlists/#{wishlist.id}/items/new"
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include("data-controller=\"image-compress\"")
+    expect(response.body).to include("image-compress")
+    expect(response.body).to include("data-image-compress-target=\"input\"")
   end
 
   it "shows a localized invalid alert instead of raw processor errors [REQ-ITEM-002]" do
