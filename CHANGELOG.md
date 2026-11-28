@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- v1 don't-repeat last-year gift tip (PR #24): soft private tip of activity-scoped received gift titles when opening a peer list; join/create opt-out (`hide_received_gift_tip`); titles only (never gifter); API + Hotwire + Flutter parity (`REQ-ACT-006`).
 - Validate price against link (best-effort): OpenGraph/product/JSON-LD suggested `price_cents` + ISO currency on `POST /api/v1/link_previews` and Hotwire `POST /app/link_previews`; Flutter + Hotwire confirm fills form fields (`REQ-ITEM-006`).
 - v1 Group Co-Gifting (PR #22): personal-list shared-gift pools on one reservation (`GroupCoGift` / memberships), hybrid invite authorize, pool-only placeholder label, Path 1 reserver-only, leave/remove/Block+unfriend cleanup, full O6A notifs + thank-you fan-out, API + Hotwire + Flutter My Reservations parity. Product display name remains placeholder (Trello pending).
 - v1 Sprint B Activities (PR #21): activity-scoped wishlists, budget enforcement, visibility/seal gates, reservation limits (SS=1 / open N freeze), gift Path 1/2 + grace, FC2A cleanup, O6A notifications, API + Hotwire + Flutter board parity.
