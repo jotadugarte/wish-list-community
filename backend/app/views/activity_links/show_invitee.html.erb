@@ -3,8 +3,14 @@
 <section class="activity-link-invitation w-full max-w-xl mx-auto space-y-6">
   <h1 class="text-2xl font-semibold"><%= @og_title %></h1>
   <p><%= t("activities.invitee_body") %></p>
-  <div class="flex gap-4">
-    <%= button_to t("activities.accept_cta"), accept_member_activity_path(@activity), method: :post, class: "underline" %>
+  <div class="space-y-2">
+    <%= form_with url: accept_member_activity_path(@activity), method: :post, class: "space-y-2" do %>
+      <div class="flex items-start gap-2">
+        <%= check_box_tag :hide_received_gift_tip, "1", false, id: "hide_received_gift_tip_invitee" %>
+        <%= label_tag "hide_received_gift_tip_invitee", t("activities.hide_received_gift_tip_label") %>
+      </div>
+      <%= submit_tag t("activities.accept_cta"), class: "underline" %>
+    <% end %>
     <%= button_to t("activities.decline_cta"), decline_member_activity_path(@activity), method: :post, class: "underline" %>
   </div>
 </section>

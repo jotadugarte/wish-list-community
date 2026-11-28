@@ -6,8 +6,14 @@
       <p class="text-sm"><%= t("activities.share_label") %>: <code><%= activity_link_url(share_token: @activity.share_token) %></code></p>
     <% end %>
     <% if @viewer_status == "invited" %>
-      <div class="flex gap-4 pt-2">
-        <%= button_to t("activities.accept_cta"), accept_member_activity_path(@activity), method: :post, class: "underline" %>
+      <div class="space-y-2 pt-2">
+        <%= form_with url: accept_member_activity_path(@activity), method: :post, class: "space-y-2" do %>
+          <div class="flex items-start gap-2">
+            <%= check_box_tag :hide_received_gift_tip, "1", false, id: "hide_received_gift_tip_accept" %>
+            <%= label_tag "hide_received_gift_tip_accept", t("activities.hide_received_gift_tip_label") %>
+          </div>
+          <%= submit_tag t("activities.accept_cta"), class: "underline" %>
+        <% end %>
         <%= button_to t("activities.decline_cta"), decline_member_activity_path(@activity), method: :post, class: "underline" %>
       </div>
     <% end %>
@@ -40,6 +46,12 @@
         <% items = @activity_items_by_wishlist_id.fetch(wishlist.id, []) %>
         <article class="space-y-3 border-t border-stone-200 pt-4" data-testid="activity-wishlist-<%= wishlist.id %>">
           <h3 class="font-medium"><%= wishlist.title %> (@<%= wishlist.owner.username %>)</h3>
+          <% tip = @received_gift_tips_by_wishlist_id&.[](wishlist.id) %>
+          <% if tip.present? && !owner_view %>
+            <p class="text-sm opacity-80" data-testid="received-gift-tip-<%= wishlist.id %>">
+              <%= t("activities.received_gift_tip", titles: tip.titles.map(&:value).join(", ")) %>
+            </p>
+          <% end %>
 
           <% if owner_view %>
             <%= form_with url: member_activity_wishlist_items_path(@activity, wishlist), method: :post, class: "space-y-2 max-w-md" do %>
