@@ -128,7 +128,7 @@ Opt-out **only at join**. No post-join flip in this delivery.
 
 ## QA reviewer record — 2026-11-28 (America/Costa_Rica)
 
-**Delivery:** not posted  
+**Delivery:** posted  
 **Branch:** `cursor/v1-dont-repeat-last-year-gift-759d` / PR #24  
 **Scope:** REQ-ACT-006 don't-repeat last-year gift tip  
 **Environment:** Cloud headless — Rails RSpec + Flutter `flutter test` / `flutter analyze`. No browser/simulator.
