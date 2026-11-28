@@ -11,6 +11,7 @@ class ReservationModel {
   final String? itemTitle;
   final String? wishlistTitle;
   final bool warnEventDateExceeded;
+  final GroupCoGiftModel? groupCoGift;
 
   const ReservationModel({
     required this.id,
@@ -23,6 +24,7 @@ class ReservationModel {
     this.itemTitle,
     this.wishlistTitle,
     this.warnEventDateExceeded = false,
+    this.groupCoGift,
   });
 
   factory ReservationModel.fromJson(Map<String, dynamic> json) {
@@ -41,6 +43,75 @@ class ReservationModel {
       itemTitle: json['item_title'] as String?,
       wishlistTitle: json['wishlist_title'] as String?,
       warnEventDateExceeded: json['warn_event_date_exceeded'] == true,
+      groupCoGift: json['group_co_gift'] is Map<String, dynamic>
+          ? GroupCoGiftModel.fromJson(
+              json['group_co_gift'] as Map<String, dynamic>,
+            )
+          : null,
     );
   }
 }
+
+// Group co-gifting pool payload (placeholder product label via label_key).
+// Traceability: [REQ-COGIFT-001], [REQ-COGIFT-004]
+class GroupCoGiftModel {
+  final int id;
+  final int reservationId;
+  final String status;
+  final String labelKey;
+  final List<GroupCoGiftMembershipModel> memberships;
+
+  const GroupCoGiftModel({
+    required this.id,
+    required this.reservationId,
+    required this.status,
+    required this.labelKey,
+    this.memberships = const [],
+  });
+
+  factory GroupCoGiftModel.fromJson(Map<String, dynamic> json) {
+    final rawId = json['id'];
+    if (rawId is! int) {
+      throw ArgumentError('Pre-condition failed: group_co_gift id must be int');
+    }
+    final rawMembers = json['memberships'] as List<dynamic>? ?? const [];
+    return GroupCoGiftModel(
+      id: rawId,
+      reservationId: json['reservation_id'] as int? ?? 0,
+      status: json['status'] as String? ?? 'open',
+      labelKey: json['label_key'] as String? ?? 'group_co_gifting.label',
+      memberships: rawMembers
+          .whereType<Map<String, dynamic>>()
+          .take(20)
+          .map(GroupCoGiftMembershipModel.fromJson)
+          .toList(growable: false),
+    );
+  }
+}
+
+class GroupCoGiftMembershipModel {
+  final int id;
+  final int userId;
+  final String? username;
+  final String status;
+  final bool canInvite;
+
+  const GroupCoGiftMembershipModel({
+    required this.id,
+    required this.userId,
+    required this.status,
+    this.username,
+    this.canInvite = false,
+  });
+
+  factory GroupCoGiftMembershipModel.fromJson(Map<String, dynamic> json) {
+    return GroupCoGiftMembershipModel(
+      id: json['id'] as int? ?? 0,
+      userId: json['user_id'] as int? ?? 0,
+      username: json['username'] as String?,
+      status: json['status'] as String? ?? 'pending',
+      canInvite: json['can_invite'] == true,
+    );
+  }
+}
+

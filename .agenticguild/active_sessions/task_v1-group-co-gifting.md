@@ -1,7 +1,7 @@
 # Explore Session — v1 Group Co-Gifting
 
 **Classification:** Feature  
-**Discovery:** COMPLETE — plan CONFIRMED; start-task hands-off in progress  
+**Discovery:** COMPLETE — plan CONFIRMED; start-task Phase 3 complete (await QA)  
 **Skill:** explore-task  
 **Owner language:** español cotidiano (“en cristiano”); teléfono vs web primero; una carta O* a la vez  
 **Base:** `origin/main` @ `249882f` (Merge PR #21 — Sprint B Activities Done)  
@@ -165,7 +165,7 @@ Invitar en `active` y `expired_grace`. Cierra al auto-liberar / cancelar / compl
 
 ## Plan status
 
-**CONFIRMED** (owner 2026-11-28, America/Costa_Rica). `start-task` hands-off executing on `cursor/v1-group-co-gifting-de3c`.
+**CONFIRMED** (owner 2026-11-28, America/Costa_Rica). `start-task` Phase 3 complete on `cursor/v1-group-co-gifting-de3c`. Awaiting QA / finish-branch authorization.
 
 <implementation_plan>
   <step id="1" status="complete">Write failing model/service specs for `GroupCoGift` + `GroupCoGiftMembership`: one open pool per personal Reservation; refuse activity-scoped wishlists; membership statuses; soft max ~10 accepted; neutral technical ids / placeholder i18n only (never «Cooperacha»). Trace [REQ-COGIFT-001], O1A, ACCEPT parks.</step>
@@ -174,18 +174,18 @@ Invitar en `active` y `expired_grace`. Cierra al auto-liberar / cancelar / compl
   <step id="4" status="complete">Implement `GroupCoGiftService` (or equivalent) invite/authorize flows until step 3 green.</step>
   <step id="5" status="complete">Write failing specs for leave / reserver-remove / cancel-pending; Block Wins, unfriend, and lost list-access remove membership; reserver↔wishlist-owner block/unfriend dissolves pool and keeps existing hold-cancel behavior; auto-release/cancel/complete dissolves pool + pending invites. Trace [REQ-COGIFT-003], [REQ-BLOCK-001], O5A.</step>
   <step id="6" status="complete">Implement cleanup hooks (compose with existing reservation/block hooks) until step 5 green.</step>
-  <step id="7" status="pending">Write failing specs for viewer payloads: pool members see roster + shared-gift placeholder label; third parties unified unavailable only; owner/recipient omit pool entirely; private reservation note stays reserver-only. Trace [REQ-COGIFT-004], [REQ-RES-002], [REQ-GIFT-002], O3B.</step>
-  <step id="8" status="pending">Implement policies/serializers/batch maps until step 7 green.</step>
-  <step id="9" status="pending">Write failing specs: only reservation owner mutates extend/cancel/Path 1 purchased→delivered; Path 2 received notifies pool without identities to owner; optional thank-you fans out to accepted members still in pool at confirm (snapshot); grace + auto-release notify pool members. Trace [REQ-COGIFT-005], [REQ-GIFT-001]..[004], [REQ-RES-006], O4A, O6A, O7B.</step>
-  <step id="10" status="pending">Wire `ReservationService` / `GiftService` / grace job hooks until step 9 green.</step>
-  <step id="11" status="pending">Write failing specs for full co-gift notification catalog + preference keys (invite/accept-decline/join-leave-remove/extend-cancel-purchased-delivered/received/grace/auto-release); recipient never receives pool events. Trace [REQ-NOTIF-001], [REQ-COGIFT-006], O6A.</step>
-  <step id="12" status="pending">Implement co-gift notifier + prefs catalog until step 11 green.</step>
-  <step id="13" status="pending">Write failing `/api/v1` request specs for create pool, invite, accept/decline, authorize invite, leave/remove, show pool on my reservation / item availability for members, gift/thank-you fan-out error shapes. Trace [REQ-ARCH-001], [REQ-COGIFT-001]..[006], [REQ-RES-004].</step>
-  <step id="14" status="pending">Implement API controllers/serializers until step 13 green.</step>
-  <step id="15" status="pending">Write failing Hotwire request/system specs: personal list / Secret Link / My Reservations parity for pool UI (label, roster, invite authorize, leave/remove); recipient views never leak pool; DesignTokens defaults OK. Trace [REQ-COGIFT-004], O3B, O2, O5A.</step>
-  <step id="16" status="pending">Implement Hotwire surfaces until step 15 green.</step>
-  <step id="17" status="pending">Write failing Flutter tests: same capability parity (pool create/invite/authorize/leave, member roster+label, Path 1 owner-only buttons, prefs for new events); headless/fakes only. Trace [REQ-MOB-001], [REQ-COGIFT-001]..[006].</step>
-  <step id="18" status="pending">Implement Flutter feature until step 17 green (no Ñata retokenize).</step>
-  <step id="19" status="pending">Update living docs for start-task truth only: SPEC `REQ-COGIFT-*` (+ thank-you/notif notes), API_CONTRACT, SYSTEM_ARCHITECTURE services, SCHEMA_REFERENCE, BEHAVIOUR_MATRIX planned rows — REQ-ID tags. Do not mark ROADMAP Group Co-Gifting Done in this plan.</step>
-  <step id="20" status="pending">Run full backend RSpec + `flutter analyze` / `flutter test`; fix until green. End of start-task implementation scope.</step>
+  <step id="7" status="complete">Write failing specs for viewer payloads: pool members see roster + shared-gift placeholder label; third parties unified unavailable only; owner/recipient omit pool entirely; private reservation note stays reserver-only. Trace [REQ-COGIFT-004], [REQ-RES-002], [REQ-GIFT-002], O3B.</step>
+  <step id="8" status="complete">Implement policies/serializers/batch maps until step 7 green.</step>
+  <step id="9" status="complete">Write failing specs: only reservation owner mutates extend/cancel/Path 1 purchased→delivered; Path 2 received notifies pool without identities to owner; optional thank-you fans out to accepted members still in pool at confirm (snapshot); grace + auto-release notify pool members. Trace [REQ-COGIFT-005], [REQ-GIFT-001]..[004], [REQ-RES-006], O4A, O6A, O7B.</step>
+  <step id="10" status="complete">Wire `ReservationService` / `GiftService` / grace job hooks until step 9 green.</step>
+  <step id="11" status="complete">Write failing specs for full co-gift notification catalog + preference keys (invite/accept-decline/join-leave-remove/extend-cancel-purchased-delivered/received/grace/auto-release); recipient never receives pool events. Trace [REQ-NOTIF-001], [REQ-COGIFT-006], O6A.</step>
+  <step id="12" status="complete">Implement co-gift notifier + prefs catalog until step 11 green.</step>
+  <step id="13" status="complete">Write failing `/api/v1` request specs for create pool, invite, accept/decline, authorize invite, leave/remove, show pool on my reservation / item availability for members, gift/thank-you fan-out error shapes. Trace [REQ-ARCH-001], [REQ-COGIFT-001]..[006], [REQ-RES-004].</step>
+  <step id="14" status="complete">Implement API controllers/serializers until step 13 green.</step>
+  <step id="15" status="complete">Write failing Hotwire request/system specs: personal list / Secret Link / My Reservations parity for pool UI (label, roster, invite authorize, leave/remove); recipient views never leak pool; DesignTokens defaults OK. Trace [REQ-COGIFT-004], O3B, O2, O5A.</step>
+  <step id="16" status="complete">Implement Hotwire surfaces until step 15 green.</step>
+  <step id="17" status="complete">Write failing Flutter tests: same capability parity (pool create/invite/authorize/leave, member roster+label, Path 1 owner-only buttons, prefs for new events); headless/fakes only. Trace [REQ-MOB-001], [REQ-COGIFT-001]..[006].</step>
+  <step id="18" status="complete">Implement Flutter feature until step 17 green (no Ñata retokenize).</step>
+  <step id="19" status="complete">Update living docs for start-task truth only: SPEC `REQ-COGIFT-*` (+ thank-you/notif notes), API_CONTRACT, SYSTEM_ARCHITECTURE services, SCHEMA_REFERENCE, BEHAVIOUR_MATRIX planned rows — REQ-ID tags. Do not mark ROADMAP Group Co-Gifting Done in this plan.</step>
+  <step id="20" status="complete">Run full backend RSpec + `flutter analyze` / `flutter test`; fix until green. End of start-task implementation scope.</step>
 </implementation_plan>

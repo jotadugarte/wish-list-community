@@ -39,6 +39,15 @@ class GroupCoGiftService
       membership.save!
       raise "Post-condition failed: membership pending" unless membership.status == "pending"
 
+      owner_id = pool.reservation.item.wishlist.owner_id
+      GroupCoGiftNotifier.notify!(
+        users: [invitee],
+        event_key: "group_co_gift.invited",
+        title: I18n.t("notifications.group_co_gift.invited.title", default: "Shared gift invite"),
+        body: I18n.t("notifications.group_co_gift.invited.body", default: "You were invited to a shared gift."),
+        payload: { group_co_gift_id: pool.id, membership_id: membership.id },
+        exclude_user_ids: [owner_id]
+      )
       membership
     end
   end

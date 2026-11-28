@@ -37,6 +37,42 @@ class GroupCoGift < ApplicationRecord
     end
   end
 
+
+  # [REQ-COGIFT-004] O3B payload for reserver or accepted members only. Never for recipient.
+  def as_api_json(viewer:)
+    raise ArgumentError, "viewer required" if viewer.nil?
+    return nil unless viewer_may_see_pool?(viewer)
+
+    {
+      id: id,
+      reservation_id: reservation_id,
+      status: status,
+      label_key: "group_co_gifting.label",
+      memberships: memberships.where(status: %w[pending accepted]).limit(GroupCoGift::MAX_ACCEPTED_MEMBERS + 20).map { |m|
+        {
+          id: m.id,
+          user_id: m.user_id,
+          username: m.user&.username,
+          status: m.status,
+          can_invite: m.can_invite
+        }
+      }
+    }
+  end
+
+  # [REQ-COGIFT-004]
+  def viewer_may_see_pool?(viewer)
+    return false if viewer.nil? || status != GroupCoGiftStatus::OPEN
+    return true if reservation.user_id == viewer.id
+
+    memberships.where(user_id: viewer.id, status: "accepted").limit(1).exists?
+  end
+
+  # [REQ-COGIFT-004] Accepted members still in pool (for thank-you snapshot).
+  def accepted_member_users
+    memberships.where(status: "accepted").includes(:user).limit(MAX_ACCEPTED_MEMBERS).filter_map(&:user)
+  end
+
   private
 
   def status_must_be_allowed

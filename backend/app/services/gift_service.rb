@@ -44,6 +44,7 @@ class GiftService
       end
 
       notify_gift_purchased_if_activity!(gift: gift, item: item)
+      notify_group_co_gift_purchased!(reservation: reservation, gift: gift)
       gift
     end
   rescue ActiveRecord::RecordNotUnique
@@ -56,6 +57,23 @@ class GiftService
     ActivityNotifier.gift_purchased!(gift: gift)
   end
   private_class_method :notify_gift_purchased_if_activity!
+
+
+  def self.notify_group_co_gift_purchased!(reservation:, gift:)
+    pool = reservation.group_co_gift
+    return if pool.nil? || pool.status != "open"
+
+    owner_id = gift.item.wishlist.owner_id
+    GroupCoGiftNotifier.notify!(
+      users: GroupCoGiftNotifier.pool_members(pool),
+      event_key: "group_co_gift.purchased",
+      title: I18n.t("notifications.group_co_gift.purchased.title", default: "Gift purchased"),
+      body: I18n.t("notifications.group_co_gift.purchased.body", default: "The shared gift was marked purchased."),
+      payload: { gift_id: gift.id, group_co_gift_id: pool.id },
+      exclude_user_ids: [owner_id]
+    )
+  end
+  private_class_method :notify_group_co_gift_purchased!
 
   def self.mark_purchased_allowed?(reservation, actor)
     reservation.user_id == actor.id && ReservationStatus::ACTIVE_HOLD.include?(reservation.status)
@@ -150,11 +168,43 @@ class GiftService
     )
     notify_gifter_received!(gift)
     notify_gifter_thank_you!(gift) if note_value.present? && gift.gifter_id.present?
+    notify_group_co_gift_received!(gift, note_value)
     raise "Post-condition failed: gift must be received_confirmed" unless gift.status == "received_confirmed"
 
     gift
   end
   private_class_method :finalize_received!
+
+  # [REQ-COGIFT-005] [REQ-GIFT-004] O7B: thank-you + received to accepted members still in pool; then dissolve.
+  def self.notify_group_co_gift_received!(gift, note_value)
+    reservation = Reservation.find_by(item_id: gift.item_id, user_id: gift.gifter_id, status: "completed_by_gift")
+    reservation ||= Reservation.where(item_id: gift.item_id, user_id: gift.gifter_id).order(updated_at: :desc).limit(1).first
+    pool = reservation&.group_co_gift
+    return if pool.nil? || pool.status != "open"
+
+    owner_id = gift.item.wishlist.owner_id
+    members = GroupCoGiftNotifier.thank_you_recipients(pool)
+    GroupCoGiftNotifier.notify!(
+      users: members + [gift.gifter].compact,
+      event_key: "group_co_gift.received",
+      title: I18n.t("notifications.group_co_gift.received.title", default: "Gift received"),
+      body: I18n.t("notifications.group_co_gift.received.body", default: "The gift was confirmed received."),
+      payload: { gift_id: gift.id, group_co_gift_id: pool.id },
+      exclude_user_ids: [owner_id]
+    )
+    if note_value.present?
+      GroupCoGiftNotifier.notify!(
+        users: members,
+        event_key: "group_co_gift.thank_you",
+        title: I18n.t("notifications.group_co_gift.thank_you.title", default: "Thank you"),
+        body: note_value,
+        payload: { gift_id: gift.id, group_co_gift_id: pool.id },
+        exclude_user_ids: [owner_id, gift.gifter_id]
+      )
+    end
+    GroupCoGiftService.dissolve!(pool: pool)
+  end
+  private_class_method :notify_group_co_gift_received!
 
   def self.close_hold_for_path2!(hold)
     hold.update!(status: "completed_by_gift", grace_expires_at: nil)

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wish_list_mobile/core/network/api_client.dart';
 import 'package:wish_list_mobile/core/network/token_storage.dart';
+import 'package:wish_list_mobile/features/reservations/reservation_models.dart';
 import 'package:wish_list_mobile/features/reservations/reservation_repository.dart';
 
 void main() {
@@ -47,7 +48,8 @@ void main() {
       expect(created.status, 'active');
     });
 
-    test('fetchMineWithOpenGifts maps holds and gifts in one GET [REQ-RES-004] [REQ-GIFT-001]',
+    test(
+        'fetchMineWithOpenGifts maps holds and gifts in one GET [REQ-RES-004] [REQ-GIFT-001]',
         () async {
       var calls = 0;
       final client = buildMockClient((req) {
@@ -85,6 +87,74 @@ void main() {
       expect(bundle.reservations.single.wishlistTitle, 'Fiesta');
       expect(bundle.openGifts.single.id, 4);
       expect(bundle.openGifts.single.status, 'purchased_secret');
+    });
+  });
+
+  group('GroupCoGift repository [REQ-COGIFT-002]', () {
+    late InMemoryTokenStorage tokenStorage;
+
+    ApiClient buildMockClient(
+      ApiResponse Function(RecordedApiRequest req) responder,
+    ) {
+      return ApiClient(
+        baseUrl: 'https://api.wishlist.test',
+        tokenStorage: tokenStorage,
+        transport: (req) async => responder(req),
+      );
+    }
+
+    setUp(() async {
+      tokenStorage = InMemoryTokenStorage();
+      await tokenStorage.saveToken('cogift_bearer');
+    });
+
+    test('createGroupCoGift posts pool create [REQ-COGIFT-002]', () async {
+      final client = buildMockClient((req) {
+        expect(req.method, 'POST');
+        expect(req.path, '/api/v1/reservations/12/group_co_gifts');
+        return ApiResponse(
+          statusCode: 201,
+          body: {
+            'group_co_gift': {
+              'id': 7,
+              'reservation_id': 12,
+              'status': 'open',
+              'label_key': 'group_co_gifting.label',
+              'memberships': [],
+            },
+          },
+        );
+      });
+      final repo = ReservationRepository(apiClient: client);
+      final pool = await repo.createGroupCoGift(reservationId: 12);
+      expect(pool.id, 7);
+      expect(pool.labelKey, 'group_co_gifting.label');
+    });
+
+    test('ReservationModel parses group_co_gift [REQ-COGIFT-004]', () {
+      final model = ReservationModel.fromJson({
+        'id': 1,
+        'item_id': 2,
+        'status': 'active',
+        'estimated_date': '2030-01-01',
+        'group_co_gift': {
+          'id': 9,
+          'reservation_id': 1,
+          'status': 'open',
+          'label_key': 'group_co_gifting.label',
+          'memberships': [
+            {
+              'id': 3,
+              'user_id': 4,
+              'username': 'pedro',
+              'status': 'accepted',
+              'can_invite': false,
+            },
+          ],
+        },
+      });
+      expect(model.groupCoGift?.id, 9);
+      expect(model.groupCoGift?.memberships.first.username, 'pedro');
     });
   });
 }

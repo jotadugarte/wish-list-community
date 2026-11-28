@@ -1,0 +1,16 @@
+en:
+  group_co_gifting:
+    label: "Shared gift (temp)"
+  notifications:
+    group_co_gift:
+      invited:
+        title: "Shared gift invite"
+        body: "You were invited to join a shared gift."
+      purchased:
+        title: "Shared gift purchased"
+        body: "The shared gift was marked purchased."
+      received:
+        title: "Shared gift received"
+        body: "The gift was confirmed received."
+      thank_you:
+        title: "Thank you"

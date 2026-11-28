@@ -1,0 +1,16 @@
+es:
+  group_co_gifting:
+    label: "Regalo compartido (temp)"
+  notifications:
+    group_co_gift:
+      invited:
+        title: "Invitación a regalo compartido"
+        body: "Te invitaron a un regalo compartido."
+      purchased:
+        title: "Regalo compartido comprado"
+        body: "Marcaron el regalo compartido como comprado."
+      received:
+        title: "Regalo compartido recibido"
+        body: "Confirmaron que recibieron el regalo."
+      thank_you:
+        title: "Gracias"

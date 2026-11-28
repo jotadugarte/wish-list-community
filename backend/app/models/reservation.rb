@@ -101,7 +101,7 @@ class Reservation < ApplicationRecord
   end
 
   # [REQ-RES-001] [REQ-RES-004] JSON payload for the reserver (never for owner spoilers).
-  def as_api_json
+  def as_api_json(viewer: nil)
     payload = {
       id: id,
       item_id: item_id,
@@ -116,6 +116,14 @@ class Reservation < ApplicationRecord
     }
     activity_id = item.wishlist&.activity_id
     payload[:activity_id] = activity_id if activity_id.present?
+    if viewer.nil? || viewer.id != user_id
+      payload.delete(:private_note)
+    end
+    pool = group_co_gift
+    if pool&.status == "open" && viewer
+      pool_json = pool.as_api_json(viewer: viewer)
+      payload[:group_co_gift] = pool_json if pool_json
+    end
     payload
   end
 

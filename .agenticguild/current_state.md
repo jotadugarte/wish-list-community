@@ -6,6 +6,6 @@
   <execution_context>
     <active_skill>start-task</active_skill>
     <current_phase>3</current_phase>
-    <current_step>3.0 Domain types confirmed (hands-off); starting Step 1</current_step>
+    <current_step>3.3 Implementation complete; await QA / finish-branch</current_step>
   </execution_context>
 </agent_state>

@@ -83,6 +83,9 @@ class Item < ApplicationRecord
     end
 
     return "reserved_by_me" if hold && hold.user_id == viewer.id
+    if hold && hold.group_co_gift&.viewer_may_see_pool?(viewer)
+      return "reserved_by_me"
+    end
     return "unavailable" if hold
     return "reserved_by_me" if open_gift && open_gift.gifter_id == viewer.id
     return "unavailable" if open_gift

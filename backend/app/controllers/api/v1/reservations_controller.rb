@@ -22,7 +22,7 @@ module Api
           estimated_date: reservation_params[:estimated_date],
           private_note: reservation_params[:private_note]
         )
-        render json: { reservation: created.as_api_json }, status: :created
+        render json: { reservation: created.as_api_json(viewer: current_user) }, status: :created
       rescue ReservationService::Error, ArgumentError, ActiveRecord::RecordInvalid, ActionController::ParameterMissing => e
         skip_authorization unless @_pundit_policy_authorized
         render json: { errors: [ e.message ] }, status: :unprocessable_content
@@ -38,7 +38,7 @@ module Api
           estimated_date: reservation_params.require(:estimated_date),
           private_note: note
         )
-        render json: { reservation: updated.as_api_json }, status: :ok
+        render json: { reservation: updated.as_api_json(viewer: current_user) }, status: :ok
       rescue ReservationService::Error, ArgumentError, ActiveRecord::RecordInvalid, ActionController::ParameterMissing => e
         render json: { errors: [ e.message ] }, status: :unprocessable_content
       end

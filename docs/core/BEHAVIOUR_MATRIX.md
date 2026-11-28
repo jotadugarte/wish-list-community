@@ -68,3 +68,6 @@
 | BM-WEB-001 | Guest | `GET /terms`, `GET /privacy` | 200 public bilingual content | Web | REQ-AUTH-002, REQ-LIFE-002 | `spec/requests/legal_pages_spec.rb` | automated |
 | BM-WEB-002 | Logged-in member | `GET /app` shell | Nav sections lists/shared/friends/reservations/notifications/settings | Web | REQ-ARCH-001 | MemberWebShell request specs | automated |
 
+| COGIFT-01 | Personal active reservation | Create pool + invite friend with list access | Pool open; membership pending | domain/API | REQ-COGIFT-002 | spec/services/group_co_gift_service_invite_spec.rb | covered |
+| COGIFT-02 | Accepted pool member | Owner confirms received with thank-you | Member gets thank-you; owner never sees pool | domain | REQ-COGIFT-005 | spec/services/group_co_gift_fulfillment_spec.rb | covered |
+| COGIFT-03 | Block reserver↔member | Block Wins | Membership removed; hold remains | domain | REQ-COGIFT-003 | spec/services/group_co_gift_cleanup_spec.rb | covered |
