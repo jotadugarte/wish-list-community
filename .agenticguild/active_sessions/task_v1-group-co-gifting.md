@@ -192,7 +192,7 @@ Invitar en `active` y `expired_grace`. Cierra al auto-liberar / cancelar / compl
 
 ## QA reviewer record — 2026-11-28 Group Co-Gifting (America/Costa_Rica)
 
-**Delivery:** not posted
+**Delivery:** posted
 
 ```
 Wish List Community — Group Co-Gifting QA reviewer record
