@@ -25,7 +25,10 @@ module Member
 
     def create
       authorize Activity, :create?
-      @activity = Activity.create!(activity_params.merge(creator: current_user))
+      @activity = Activity.new(activity_params.merge(creator: current_user))
+      # [REQ-ACT-006] [FC2A]
+      @activity.creator_hide_received_gift_tip = hide_received_gift_tip_param
+      @activity.save!
       redirect_to member_activity_path(@activity), status: :see_other
     rescue ActiveRecord::RecordInvalid
       @activity = Activity.new(activity_params)
@@ -44,12 +47,12 @@ module Member
       load_activity_lists!
     end
 
-    # [REQ-ACT-001] Accept a pending invite from the Activity Link surface.
+    # [REQ-ACT-001] [REQ-ACT-006] Accept a pending invite; join-time tip opt-out.
     def accept
       @activity = Activity.find(params[:id])
       authorize @activity, :join?
       participant = @activity.participants.find_by!(user: current_user, status: "invited")
-      participant.accept!
+      participant.accept!(hide_received_gift_tip: hide_received_gift_tip_param)
       redirect_to member_activity_path(@activity), status: :see_other
     rescue ActiveRecord::RecordNotFound, ArgumentError
       redirect_to member_activities_path,
@@ -79,6 +82,15 @@ module Member
       )
     end
 
+    def hide_received_gift_tip_param
+      raw = if params[:activity].present?
+              params[:activity][:hide_received_gift_tip]
+      else
+              params[:hide_received_gift_tip]
+      end
+      ActiveModel::Type::Boolean.new.cast(raw) || false
+    end
+
     # [REQ-WISH-001] Bridge to personal wishlists of accepted participants the viewer may see.
     def personal_wishlist_bridges
       user_ids = @activity.participants.where(status: "accepted").limit(MAX_BRIDGES).pluck(:user_id)
@@ -90,7 +102,7 @@ module Member
       end
     end
 
-    # [REQ-ACT-001] [REQ-ACT-005] Activity-scoped lists/items for the board (FC1A — not My Wishlists).
+    # [REQ-ACT-001] [REQ-ACT-005] [REQ-ACT-006] Activity-scoped lists/items for the board (FC1A — not My Wishlists).
     def load_activity_lists!
       lists = Wishlist.kept.activity_scoped
                       .where(activity_id: @activity.id)
@@ -100,10 +112,13 @@ module Member
       @activity_wishlists = lists.first(MAX_BRIDGES)
       item_ids = []
       @activity_items_by_wishlist_id = {}
+      @received_gift_tips_by_wishlist_id = {}
       @activity_wishlists.each do |wishlist|
         items = wishlist.items.kept.order(:position, :id).limit(200).to_a
         @activity_items_by_wishlist_id[wishlist.id] = items
         item_ids.concat(items.map(&:id))
+        tip = ActivityReceivedTipQuery.call(viewer: current_user, owner_wishlist: wishlist)
+        @received_gift_tips_by_wishlist_id[wishlist.id] = tip if tip.present?
       end
       item_ids = item_ids.first(500)
       @holds_by_item_id = Item.active_holds_by_item_id(item_ids)

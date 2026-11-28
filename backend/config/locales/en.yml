@@ -173,6 +173,8 @@ en:
     wishlist_bridge_empty: "No personal wishlists visible yet."
     activity_lists_heading: "Activity lists"
     activity_lists_empty: "No activity lists visible yet."
+    hide_received_gift_tip_label: "Don't show others what I've already received in activities"
+    received_gift_tip: "Already received: %{titles}"
     item_price_cents: "Price (cents)"
     item_currency: "Currency"
     errors:

@@ -25,6 +25,10 @@
       <%= f.label :budget_mode %>
       <%= f.select :budget_mode, BudgetMode::ALLOWED, {}, class: "border w-full" %>
     </div>
+    <div class="flex items-start gap-2">
+      <%= check_box_tag "activity[hide_received_gift_tip]", "1", false, id: "activity_hide_received_gift_tip" %>
+      <%= label_tag "activity_hide_received_gift_tip", t("activities.hide_received_gift_tip_label") %>
+    </div>
     <%= f.submit t("activities.create_cta"), class: "underline" %>
   <% end %>
 </section>

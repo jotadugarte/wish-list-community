@@ -23,7 +23,10 @@ module Api
 
       def create
         authorize Activity, :create?
-        activity = Activity.create!(create_params.merge(creator: current_user))
+        activity = Activity.new(create_params.merge(creator: current_user))
+        # [REQ-ACT-006] [FC2A] Creator join-time tip opt-out on create.
+        activity.creator_hide_received_gift_tip = create_hide_received_gift_tip
+        activity.save!
         render json: { activity: activity.as_api_json(viewer: current_user) }, status: :created
       rescue ActiveRecord::RecordInvalid
         render json: { errors: [ I18n.t("api.v1.errors.unprocessable") ] }, status: :unprocessable_content
@@ -49,7 +52,8 @@ module Api
         activity = find_activity!
         authorize activity, :join?
         participant = activity.participants.find_by!(user: current_user, status: "invited")
-        participant.accept!
+        # [REQ-ACT-006] Join-time tip opt-out only (O6/O7A).
+        participant.accept!(hide_received_gift_tip: accept_hide_received_gift_tip)
         render json: { participant: participant_json(participant) }, status: :ok
       rescue ArgumentError
         render json: { errors: [ I18n.t("api.v1.errors.unprocessable") ] }, status: :unprocessable_content
@@ -210,12 +214,22 @@ module Api
         )
       end
 
+      def create_hide_received_gift_tip
+        raw = params[:activity].present? ? params[:activity][:hide_received_gift_tip] : params[:hide_received_gift_tip]
+        ActiveModel::Type::Boolean.new.cast(raw) || false
+      end
+
+      def accept_hide_received_gift_tip
+        ActiveModel::Type::Boolean.new.cast(params[:hide_received_gift_tip]) || false
+      end
+
       def participant_json(participant)
         {
           id: participant.id,
           user_id: participant.user_id,
           status: participant.status,
           co_organizer: participant.co_organizer,
+          hide_received_gift_tip: participant.hide_received_gift_tip,
           user: participant.user.public_profile_json
         }
       end

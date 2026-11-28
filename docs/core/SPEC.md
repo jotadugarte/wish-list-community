@@ -98,6 +98,7 @@ Personal wishlists are **never** exposed to strangers who merely search or guess
   * **Seal gate (O3A):** Participants may add items before seal; reserves only after draw/Arrancar. No self-reserve. `reservation_visibility` controls whether the recipient is notified of holds inside the activity.
   * **Cleanup (FC2A):** Leave / cancel activity / Block Wins cancel the leaver's open activity holds, void their open activity gifts, archive their activity wishlist, and notify affected parties (`ActivityParticipationCleanup`).
   * **B notifications (O6A / `REQ-NOTIF-001`):** Activity-scoped catalog keys for item-touched-while-reserved, reserve/release/grace/auto-release, gift purchased/delivered/received, and budget rejected (to item owner), via `ActivityNotifier` + prefs.
+  * **Received-gift tip (`REQ-ACT-006`):** When a peer opens an activity-scoped wishlist they may view, the server may attach a soft tip of **item titles only** for gifts that person already `received_confirmed` on **any activity-scoped** wishlist (not personal lists). Never includes gifter identity. Target may opt out **only at create/join** (`hide_received_gift_tip`); default tip ON; immutable after join; already-accepted rows default ON.
 
 ### 4.7 `Report`, `AuditEvent`, `Notification`, `NotificationPreference` & `DeviceToken`
 * **Responsibility:** Polymorphic abuse reports (`User`, `Wishlist`), immutable admin audit trail (`AuditEvent`), in-app `Notification` rows, per-event notification toggles (`in_app`, `email`, `push`), and `api_token`-bound FCM `DeviceToken` (automatically unbound on logout/revocation).
@@ -173,6 +174,7 @@ Personal wishlists are **never** exposed to strangers who merely search or guess
 * **`REQ-ACT-003`**: Post-draw participant dropout recovery allowing the creator to choose between **Blind Auto-Bridge** (never revealing who gifts whom) or **Full Redraw**.
 * **`REQ-ACT-004`**: Single Hamiltonian cycle enforcement on Secret Santa draws and exclusion validation before performing a Blind Auto-Bridge.
 * **`REQ-ACT-005`**: 5 configurable budget modes per activity (`none`, `fixed`, `min_only`, `max_only`, `range`) validated on activity items and reservations.
+* **`REQ-ACT-006`**: Soft private tip on activity person/list open: titles of gifts the target already received in activities (any prior activity; Path 2 included); never gifter identity; join/create-time opt-out only (`hide_received_gift_tip`, default false = tip ON); Hotwire + Flutter + API parity; title cap ~10 (implementation).
 
 ### Group Co-Gifting (personal lists)
 * **`REQ-COGIFT-001`**: `GroupCoGift` pool on one personal `Reservation` (not activity-scoped); soft max accepted members; neutral technical ids / placeholder UI label only (never bake final Spanish product name or «Cooperacha» into logic/enums/columns).

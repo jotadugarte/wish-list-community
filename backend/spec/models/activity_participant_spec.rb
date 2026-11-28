@@ -94,4 +94,30 @@ RSpec.describe ActivityParticipant do
       expect(Wishlist.kept.where(activity_id: activity.id, owner_id: invitee.id).count).to eq(1)
     end
   end
+
+  describe "hide_received_gift_tip opt-out [REQ-ACT-006]" do
+    it "defaults to false (tip ON) for new invites [REQ-ACT-006] [FC1A]" do
+      participant = described_class.invite!(activity: activity, user: invitee, actor: creator)
+
+      expect(participant.hide_received_gift_tip).to eq(false)
+    end
+
+    it "sets hide_received_gift_tip on accept (join-time only) [REQ-ACT-006] [O6]" do
+      participant = described_class.invite!(activity: activity, user: invitee, actor: creator)
+      participant.accept!(hide_received_gift_tip: true)
+
+      expect(participant.reload.hide_received_gift_tip).to eq(true)
+      expect(participant.status).to eq("accepted")
+    end
+
+    it "rejects changing hide_received_gift_tip after accept [REQ-ACT-006] [O7A]" do
+      participant = described_class.invite!(activity: activity, user: invitee, actor: creator)
+      participant.accept!(hide_received_gift_tip: false)
+
+      expect {
+        participant.update!(hide_received_gift_tip: true)
+      }.to raise_error(ArgumentError, /immutable after join/)
+      expect(participant.reload.hide_received_gift_tip).to eq(false)
+    end
+  end
 end

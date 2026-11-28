@@ -117,5 +117,23 @@ RSpec.describe Activity do
       expect(wishlists.count).to eq(1)
       expect(wishlists.first.share_token).to be_nil
     end
+
+    it "applies creator hide_received_gift_tip at create [REQ-ACT-006] [FC2A]" do
+      activity = described_class.new(
+        creator: creator,
+        name: "Grupo tip",
+        currency: "CRC",
+        assignment_mode: "secret_santa",
+        visibility_mode: "recipient_only",
+        reservation_visibility: "hidden_from_recipient",
+        budget_mode: "none"
+      )
+      activity.creator_hide_received_gift_tip = true
+      activity.save!
+
+      participant = activity.participants.find_by!(user: creator)
+      expect(participant.hide_received_gift_tip).to eq(true)
+      expect(participant.status).to eq("accepted")
+    end
   end
 end

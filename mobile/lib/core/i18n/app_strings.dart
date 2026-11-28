@@ -146,6 +146,8 @@ class AppStrings {
   final String activityFullRedrawAction;
   final String activityPersonalWishlistsHeading;
   final String activityListsHeading;
+  final String activityHideReceivedGiftTipLabel;
+  final String activityReceivedGiftTipPrefix;
   final String activityModeSecretSantaLabel;
   final String activityModeOpenGiftingLabel;
   final String activityStatusOpenLabel;
@@ -297,6 +299,8 @@ class AppStrings {
     required this.activityFullRedrawAction,
     required this.activityPersonalWishlistsHeading,
     required this.activityListsHeading,
+    required this.activityHideReceivedGiftTipLabel,
+    required this.activityReceivedGiftTipPrefix,
     required this.activityModeSecretSantaLabel,
     required this.activityModeOpenGiftingLabel,
     required this.activityStatusOpenLabel,
@@ -498,6 +502,9 @@ class AppStrings {
     activityFullRedrawAction: 'Volver a sortear',
     activityPersonalWishlistsHeading: 'Listas personales',
     activityListsHeading: 'Listas de la actividad',
+    activityHideReceivedGiftTipLabel:
+        'No mostrar a otros lo que ya recibí en actividades',
+    activityReceivedGiftTipPrefix: 'Ya recibió',
     activityModeSecretSantaLabel: 'Amigo secreto',
     activityModeOpenGiftingLabel: 'Regalos abiertos',
     activityStatusOpenLabel: 'Abierta',
@@ -651,6 +658,9 @@ class AppStrings {
     activityFullRedrawAction: 'Full redraw',
     activityPersonalWishlistsHeading: 'Personal wishlists',
     activityListsHeading: 'Activity lists',
+    activityHideReceivedGiftTipLabel:
+        "Don't show others what I've already received in activities",
+    activityReceivedGiftTipPrefix: 'Already received',
     activityModeSecretSantaLabel: 'Secret Santa',
     activityModeOpenGiftingLabel: 'Open gifting',
     activityStatusOpenLabel: 'Open',

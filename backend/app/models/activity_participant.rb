@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Participant invite/accept/decline/leave record for an Activity.
-# Traceability: [REQ-ACT-001]
+# Traceability: [REQ-ACT-001], [REQ-ACT-006]
 class ActivityParticipant < ApplicationRecord
   STATUSES = ParticipantStatus::ALLOWED
 
@@ -10,6 +10,8 @@ class ActivityParticipant < ApplicationRecord
 
   validates :status, presence: true, inclusion: { in: STATUSES }
   validates :user_id, uniqueness: { scope: :activity_id }
+
+  before_update :guard_hide_received_gift_tip_immutability!
 
   # [REQ-ACT-001] Invites a user into the activity as pending (reactivates declined/left rows).
   def self.invite!(activity:, user:, actor:)
@@ -33,20 +35,25 @@ class ActivityParticipant < ApplicationRecord
     participant
   end
 
-  # [REQ-ACT-001] Accepts a pending invitation and applies O2B layer-1 freeze when needed.
-  def accept!
+  # [REQ-ACT-001] [REQ-ACT-006] Accepts a pending invitation; optional join-time tip opt-out.
+  def accept!(hide_received_gift_tip: false)
     raise ArgumentError, "Pre-condition failed: must be invited" unless status == "invited"
 
+    hide = ActiveModel::Type::Boolean.new.cast(hide_received_gift_tip) || false
+    @allow_hide_received_gift_tip_write = true
     transaction do
-      update!(status: "accepted", accepted_at: Time.current)
+      update!(status: "accepted", accepted_at: Time.current, hide_received_gift_tip: hide)
       freeze_money_settings_if_first_invitee_accept!
       ActivityWishlistEnsureService.ensure_for_participant!(participant: self)
     end
     raise "Post-condition failed: status must be accepted" unless status == "accepted"
     raise "Post-condition failed: activity wishlist must exist" unless Wishlist.kept.exists?(activity_id: activity_id, owner_id: user_id)
+    raise "Post-condition failed: tip opt-out must match join choice" unless self.hide_received_gift_tip == hide
     ActivityNotifier.accepted!(activity: activity, participant: self, actor: user)
 
     self
+  ensure
+    @allow_hide_received_gift_tip_write = false
   end
 
   # [REQ-ACT-001] Expires pending invites when the activity seals (draw / Arrancar).
@@ -96,6 +103,17 @@ class ActivityParticipant < ApplicationRecord
   end
 
   private
+
+  # [REQ-ACT-006] [O7A] Tip opt-out is join/create-time only.
+  def guard_hide_received_gift_tip_immutability!
+    return unless will_save_change_to_hide_received_gift_tip?
+    return if @allow_hide_received_gift_tip_write
+    return if status_in_database.nil?
+
+    if status_in_database == "accepted" || accepted_at_in_database.present?
+      raise ArgumentError, "Pre-condition failed: hide_received_gift_tip immutable after join"
+    end
+  end
 
   def mark_left!
     update!(status: "left", left_at: Time.current, co_organizer: false)
