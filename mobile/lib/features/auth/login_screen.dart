@@ -226,6 +226,23 @@ class _LoginScreenState extends State<LoginScreen> {
         onPressed: _openSignUp,
         child: Text(s.signUpLink),
       ),
+      ..._legalLinks(s),
+      TextButton(
+        key: const Key('forgot_password_link'),
+        onPressed: _openPasswordReset,
+        child: Text(s.forgotPasswordLink),
+      ),
+      TextButton(
+        key: const Key('restore_account_link'),
+        onPressed: _openAccountRestore,
+        child: Text(s.restoreAccountLink),
+      ),
+    ];
+  }
+
+  // [REQ-AUTH-005] Terms/Privacy entry points for the login card.
+  List<Widget> _legalLinks(AppStrings s) {
+    return [
       TextButton(
         key: const Key('login_legal_terms_link'),
         onPressed: () => _openLegal(PublicHostConfig.termsUri(locale: s.locale)),
@@ -236,16 +253,6 @@ class _LoginScreenState extends State<LoginScreen> {
         onPressed: () =>
             _openLegal(PublicHostConfig.privacyUri(locale: s.locale)),
         child: Text(s.privacyLinkLabel),
-      ),
-      TextButton(
-        key: const Key('forgot_password_link'),
-        onPressed: _openPasswordReset,
-        child: Text(s.forgotPasswordLink),
-      ),
-      TextButton(
-        key: const Key('restore_account_link'),
-        onPressed: _openAccountRestore,
-        child: Text(s.restoreAccountLink),
       ),
     ];
   }

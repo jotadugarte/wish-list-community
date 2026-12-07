@@ -189,6 +189,23 @@ class _SignUpScreenState extends State<SignUpScreen> {
           setState(() => _termsAccepted = value == true);
         },
       ),
+      ..._legalLinks(s),
+      if (_errorMessage != null) ...[
+        const SizedBox(height: 12),
+        Text(_errorMessage!, style: const TextStyle(color: Color(0xFFD9383A))),
+      ],
+      const SizedBox(height: 20),
+      ElevatedButton(
+        key: const Key('signup_submit_button'),
+        onPressed: _isLoading ? null : _submitSignUp,
+        child: Text(_isLoading ? s.signingUpButton : s.signUpButton),
+      ),
+    ];
+  }
+
+  // [REQ-AUTH-005] Terms/Privacy entry points for the signup card.
+  List<Widget> _legalLinks(AppStrings s) {
+    return [
       TextButton(
         key: const Key('signup_legal_terms_link'),
         onPressed: () => _openLegal(PublicHostConfig.termsUri(locale: s.locale)),
@@ -199,16 +216,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
         onPressed: () =>
             _openLegal(PublicHostConfig.privacyUri(locale: s.locale)),
         child: Text(s.privacyLinkLabel),
-      ),
-      if (_errorMessage != null) ...[
-        const SizedBox(height: 12),
-        Text(_errorMessage!, style: const TextStyle(color: Color(0xFFD9383A))),
-      ],
-      const SizedBox(height: 20),
-      ElevatedButton(
-        key: const Key('signup_submit_button'),
-        onPressed: _isLoading ? null : _submitSignUp,
-        child: Text(_isLoading ? s.signingUpButton : s.signUpButton),
       ),
     ];
   }
