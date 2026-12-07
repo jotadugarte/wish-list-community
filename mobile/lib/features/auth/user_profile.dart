@@ -9,8 +9,8 @@ class UserProfile {
   final String locale;
   final String timeZone;
   final bool emailConfirmed;
-  final String initials;
-  final String? photoUrl;
+  final ProfileInitialsVo initials;
+  final AbsoluteMediaUrlVo? photoUrl;
 
   const UserProfile({
     required this.id,
@@ -19,7 +19,7 @@ class UserProfile {
     this.locale = 'es',
     this.timeZone = 'UTC',
     this.emailConfirmed = true,
-    this.initials = '',
+    this.initials = ProfileInitialsVo.unknown,
     this.photoUrl,
   });
 
@@ -44,16 +44,16 @@ class UserProfile {
           ? json['email_confirmed'] == true
           : true,
       initials: (rawInitials != null && rawInitials.isNotEmpty)
-          ? rawInitials
-          : _fallbackInitials(username.value),
-      photoUrl: json['photo_url'] as String?,
+          ? ProfileInitialsVo(rawInitials)
+          : ProfileInitialsVo.fromUsername(username.value),
+      photoUrl: AbsoluteMediaUrlVo.tryParse(json['photo_url'] as String?),
     );
   }
 
   UserProfile copyWith({
     bool? emailConfirmed,
-    String? initials,
-    String? photoUrl,
+    ProfileInitialsVo? initials,
+    AbsoluteMediaUrlVo? photoUrl,
     bool clearPhotoUrl = false,
   }) {
     return UserProfile(
@@ -66,19 +66,5 @@ class UserProfile {
       initials: initials ?? this.initials,
       photoUrl: clearPhotoUrl ? null : (photoUrl ?? this.photoUrl),
     );
-  }
-
-  static String _fallbackInitials(String username) {
-    final parts = username
-        .split(RegExp(r'[^A-Za-z0-9]+'))
-        .where((part) => part.isNotEmpty)
-        .take(2)
-        .toList();
-    if (parts.length >= 2) {
-      return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
-    }
-    final cleaned = username.replaceAll(RegExp(r'[^A-Za-z0-9]'), '');
-    if (cleaned.isEmpty) return '?';
-    return cleaned[0].toUpperCase();
   }
 }

@@ -114,11 +114,14 @@ class AuthRepository {
   // [REQ-USER-005] Parse profile JSON and absolutize path-only photo_url for Image.network.
   UserProfile _profileFromJson(Map<String, dynamic> json) {
     final profile = UserProfile.fromJson(json);
-    final absolute = resolveAbsoluteMediaUrl(profile.photoUrl, apiClient.baseUrl);
+    final absolute = resolveAbsoluteMediaUrl(
+      profile.photoUrl?.value,
+      apiClient.baseUrl,
+    );
     if (absolute == null) {
       return profile.copyWith(clearPhotoUrl: true);
     }
-    return profile.copyWith(photoUrl: absolute);
+    return profile.copyWith(photoUrl: AbsoluteMediaUrlVo(absolute));
   }
 
   // [REQ-AUTH-001] [REQ-NOTIF-002] Revokes API token and unbinds FCM device_token on server.

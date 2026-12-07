@@ -137,8 +137,8 @@ class _EventsHomeScreenState extends State<EventsHomeScreen> {
   Widget _accountAvatar(UserProfile user, AppStrings s, DesignTokens t) {
     final avatar = ProfileAvatar(
       tokens: t,
-      initials: user.initials,
-      photoUrl: user.photoUrl,
+      initials: user.initials.value,
+      photoUrl: user.photoUrl?.value,
       size: 40,
       onTap: widget.onAccountMenuSelected == null ? widget.onOpenAccount : null,
     );

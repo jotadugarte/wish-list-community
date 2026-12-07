@@ -400,31 +400,33 @@ class AppStrings {
   // [REQ-USER-002] Maps any thrown error to a friendly localized message, so raw
   // technical text (ApiException(...), ArgumentError: ...) never reaches the user.
   String errorMessage(Object error) {
-    if (error is ApiException) {
-      switch (error.statusCode) {
-        case 0:
-          return networkError;
-        case 401:
-          return unauthorizedError;
-        case 404:
-          return notFoundError;
-        case 409:
-          return conflictError;
-        case 422:
-          // Prefer localized server copy (e.g. photo_*); never re-leak technical strings.
-          final serverMessage = error.message.trim();
-          if (_isSafeServerValidationMessage(serverMessage)) {
-            return serverMessage;
-          }
-          return invalidDataError;
-        case 429:
-          return rateLimitedError;
-        default:
-          return genericError;
-      }
-    }
+    if (error is ApiException) return _messageForApiException(error);
     if (error is ArgumentError) return invalidInputError;
     return genericError;
+  }
+
+  String _messageForApiException(ApiException error) {
+    switch (error.statusCode) {
+      case 0:
+        return networkError;
+      case 401:
+        return unauthorizedError;
+      case 404:
+        return notFoundError;
+      case 409:
+        return conflictError;
+      case 422:
+        // Prefer localized server copy (e.g. photo_*); never re-leak technical strings.
+        final serverMessage = error.message.trim();
+        if (_isSafeServerValidationMessage(serverMessage)) {
+          return serverMessage;
+        }
+        return invalidDataError;
+      case 429:
+        return rateLimitedError;
+      default:
+        return genericError;
+    }
   }
 
   // Rejects terse/technical 422 bodies (preconditions, Vips, short English codes).

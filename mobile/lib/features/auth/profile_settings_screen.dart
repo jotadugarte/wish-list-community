@@ -136,8 +136,8 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
               children: [
                 ProfileAvatar(
                   tokens: t,
-                  initials: _user.initials,
-                  photoUrl: _user.photoUrl,
+                  initials: _user.initials.value,
+                  photoUrl: _user.photoUrl?.value,
                   size: 56,
                 ),
                 const SizedBox(width: 12),
@@ -166,7 +166,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                   onPressed: _busy ? null : _uploadPhoto,
                   child: Text(s.photoUploadLabel),
                 ),
-                if (_user.photoUrl != null && _user.photoUrl!.isNotEmpty)
+                if (_user.photoUrl != null && _user.photoUrl!.value.isNotEmpty)
                   OutlinedButton(
                     key: const Key('profile_photo_remove'),
                     onPressed: _busy ? null : _removePhoto,

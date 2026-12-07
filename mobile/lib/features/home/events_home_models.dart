@@ -109,16 +109,20 @@ class EventsHomeFeedData {
       throw StateError('Post-condition failed: too many cards');
     }
     final selectedDate = IsoDateVo((json['selected_date'] ?? '').toString());
-    List<EventCardData> parseList(String key) {
+    List<EventCardData> parseList(String key, {required int max}) {
       final raw = json[key] as List?;
       if (raw == null) return const <EventCardData>[];
+      if (raw.length > max) {
+        throw StateError('Post-condition failed: too many $key');
+      }
       return raw
           .map((e) => EventCardData.fromJson(Map<String, dynamic>.from(e as Map)))
           .toList();
     }
 
-    final featured = parseList('featured_cards');
-    final upcoming = parseList('upcoming_cards');
+    // Featured home cards are the first two; upcoming shares the cards ceiling.
+    final featured = parseList('featured_cards', max: 2);
+    final upcoming = parseList('upcoming_cards', max: maxCards);
     final resolvedFeatured = featured.isNotEmpty ? featured : cards.take(2).toList();
     final resolvedUpcoming =
         upcoming.isNotEmpty ? upcoming : cards.skip(2).toList();

@@ -71,7 +71,7 @@ void main() {
       final profile = UserProfile(
         id: 1,
         username: UsernameVo('alice_wonder'),
-        initials: 'AW',
+        initials: ProfileInitialsVo('AW'),
       );
 
       await tester.pumpWidget(
@@ -125,7 +125,7 @@ void main() {
       final profile = UserProfile(
         id: 1,
         username: UsernameVo('alice_wonder'),
-        initials: 'AW',
+        initials: ProfileInitialsVo('AW'),
       );
       final strings = AppStrings.forLocale('es');
 
