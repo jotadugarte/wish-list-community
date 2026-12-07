@@ -41,7 +41,7 @@ void main() {
         }
       });
 
-      test('falls back safely to default preset 01 / A when unknown IDs are passed [REQ-ARCH-001]', () {
+      test('falls back safely to default preset 01 / D when unknown IDs are passed [REQ-ARCH-001]', () {
         final fallback = DesignTokens.forConfiguration(
           paletteId: 'unknown',
           typographyId: 'unknown',
@@ -49,7 +49,13 @@ void main() {
           navStructureId: 'unknown',
         );
         expect(fallback.paletteId, equals('01'));
-        expect(fallback.navStructureId, equals('A'));
+        expect(fallback.navStructureId, equals('D'));
+        expect(fallback.iconStyleId, equals('01'));
+        expect(DesignTokens.defaultAppName, equals('AMANEE'));
+        expect(fallback.headingFontFamily, equals('Fredoka'));
+        expect(fallback.bodyFontFamily, equals('Plus Jakarta Sans'));
+        expect(fallback.primary, equals(const Color(0xFF4A5F30)));
+        expect(fallback.bg, equals(const Color(0xFFEBF3F6)));
       });
 
       testWidgets(

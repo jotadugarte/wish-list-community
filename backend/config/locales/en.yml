@@ -451,8 +451,8 @@ en:
         spec: "Large. Sample only."
         button: "Add"
         tab_lists: "Lists"
+        tab_add: "Add"
         tab_friends: "Friends"
-        tab_profile: "Profile"
     errors:
       event_not_revertable: "This audit event cannot be reverted."
       not_soft_deleted: "Record is not soft-deleted."

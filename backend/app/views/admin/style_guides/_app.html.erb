@@ -17,9 +17,9 @@
       </article>
     </div>
     <nav style="display:flex;justify-content:space-around;background:var(--c-surface);border-top:1px solid var(--c-border);padding:12px" aria-hidden="true">
-      <span><%= t("admin.style_guide.app.tab_lists", locale: guide.copy) %></span>
-      <span><%= t("admin.style_guide.app.tab_friends", locale: guide.copy) %></span>
-      <span><%= t("admin.style_guide.app.tab_profile", locale: guide.copy) %></span>
+      <% guide.nav_labels.each do |label| %>
+        <span><%= label %></span>
+      <% end %>
     </nav>
   </div>
 </section>

@@ -1,11 +1,15 @@
 {
-  "version": "2026-11-27.1",
+  "version": "2026-12-06.2",
   "defaults": {
     "palette_id": "01",
     "typography_id": "01",
-    "icon_style_id": "02",
-    "nav_structure_id": "A",
-    "app_name": "Wish List"
+    "icon_style_id": "01",
+    "nav_structure_id": "D",
+    "app_name": "AMANEE",
+    "nav_labels": {
+      "es": ["Listas", "Agregar", "Amigos"],
+      "en": ["Lists", "Add", "Friends"]
+    }
   },
   "color_roles": [
     "bg",
@@ -19,31 +23,37 @@
     "border",
     "specBg"
   ],
+  "pastel_surfaces": {
+    "cream": "#FFF4DF",
+    "rose": "#EED2CE",
+    "lavender": "#DCD4F8",
+    "mint": "#DCF0C3"
+  },
   "palettes": {
     "01": {
       "light": {
-        "bg": "#F6F5F0",
+        "bg": "#EBF3F6",
         "surface": "#FFFFFF",
-        "text": "#1A211E",
-        "muted": "#636B66",
-        "primary": "#1F4037",
+        "text": "#4A5F30",
+        "muted": "#6B735C",
+        "primary": "#4A5F30",
         "primaryFg": "#FFFFFF",
-        "accent": "#C86D51",
-        "accentBg": "#FAEDE8",
-        "border": "#E4E2DA",
-        "specBg": "#F3EFE6"
+        "accent": "#EED2CE",
+        "accentBg": "#FFF4DF",
+        "border": "#D5DDE1",
+        "specBg": "#DCF0C3"
       },
       "dark": {
-        "bg": "#121715",
-        "surface": "#1B221F",
+        "bg": "#000000",
+        "surface": "#1A1C14",
         "text": "#F3F2EE",
-        "muted": "#9CA39E",
-        "primary": "#4E8C73",
+        "muted": "#A3A890",
+        "primary": "#4A5F30",
         "primaryFg": "#FFFFFF",
-        "accent": "#E08266",
-        "accentBg": "#36231E",
-        "border": "#2D3833",
-        "specBg": "#252E2A"
+        "accent": "#EED2CE",
+        "accentBg": "#2A2818",
+        "border": "#2E3224",
+        "specBg": "#1F2418"
       }
     },
     "02": {
@@ -543,9 +553,9 @@
   },
   "typographies": {
     "01": {
-      "heading": "Plus Jakarta Sans",
+      "heading": "Fredoka",
       "body": "Plus Jakarta Sans",
-      "weight": 700
+      "weight": 600
     },
     "02": {
       "heading": "Fraunces",

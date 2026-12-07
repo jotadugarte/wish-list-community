@@ -8,7 +8,14 @@ import 'package:flutter/material.dart';
 /// Traceability: [REQ-ARCH-001]
 class SharedDesignTokenCatalog {
   static const int maxPalettes = 20;
+  static const int maxPastelSurfaces = 4;
   static const int maxCandidatePaths = 3;
+  static const List<String> pastelSurfaceKeys = <String>[
+    'cream',
+    'rose',
+    'lavender',
+    'mint',
+  ];
 
   final String version;
   final Map<String, dynamic> _raw;
@@ -67,6 +74,47 @@ class SharedDesignTokenCatalog {
   }) {
     final hex = _hex(paletteId: paletteId, appearance: appearance, role: role);
     return _colorFromHex(hex);
+  }
+
+  /// [REQ-ARCH-001] AMANEE pastel card surfaces from the zip (cream/rose/lavender/mint).
+  Color pastelSurface(String name) {
+    return _colorFromHex(_pastelHex(name));
+  }
+
+  /// [REQ-ARCH-001] First-page chrome labels (Listas / Agregar / Amigos).
+  List<String> navLabels({String locale = 'es'}) {
+    final defaults = _raw['defaults'];
+    if (defaults is! Map<String, dynamic>) {
+      throw StateError('Pre-condition failed: defaults missing');
+    }
+    final navLabels = defaults['nav_labels'];
+    if (navLabels is! Map<String, dynamic>) {
+      throw StateError('Pre-condition failed: nav_labels missing');
+    }
+    final key = (locale == 'en') ? 'en' : 'es';
+    final labels = navLabels[key];
+    if (labels is! List || labels.length != 3) {
+      throw StateError('Post-condition failed: nav label count must be 3');
+    }
+    return labels.map((e) => e.toString()).toList(growable: false);
+  }
+
+  String _pastelHex(String name) {
+    if (!pastelSurfaceKeys.contains(name)) {
+      throw StateError('Pre-condition failed: unknown pastel surface');
+    }
+    final pastels = _raw['pastel_surfaces'];
+    if (pastels is! Map<String, dynamic>) {
+      throw StateError('Pre-condition failed: pastel_surfaces missing');
+    }
+    if (pastels.length > maxPastelSurfaces) {
+      throw StateError('Post-condition failed: pastel surface bound exceeded');
+    }
+    final hex = pastels[name];
+    if (hex is! String) {
+      throw StateError('Pre-condition failed: pastel role missing');
+    }
+    return hex;
   }
 
   String _hex({

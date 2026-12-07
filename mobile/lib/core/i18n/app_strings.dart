@@ -29,6 +29,7 @@ class AppStrings {
   final String navSearch;
   final String navProfile;
   final String navWishlists;
+  final String navAdd;
   final String navShared;
   final String myWishlistsTitle;
   final String sharedWithMeTitle;
@@ -186,6 +187,7 @@ class AppStrings {
     required this.navSearch,
     required this.navProfile,
     required this.navWishlists,
+    required this.navAdd,
     required this.navShared,
     required this.myWishlistsTitle,
     required this.sharedWithMeTitle,
@@ -394,6 +396,7 @@ class AppStrings {
     navSearch: 'Buscar',
     navProfile: 'Perfil',
     navWishlists: 'Listas',
+    navAdd: 'Agregar',
     navShared: 'Compartidas',
     myWishlistsTitle: 'Mis listas de deseos',
     sharedWithMeTitle: 'Compartidas conmigo',
@@ -555,6 +558,7 @@ class AppStrings {
     navSearch: 'Search',
     navProfile: 'Profile',
     navWishlists: 'Lists',
+    navAdd: 'Add',
     navShared: 'Shared',
     myWishlistsTitle: 'My wishlists',
     sharedWithMeTitle: 'Shared with me',
