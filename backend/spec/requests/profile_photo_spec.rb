@@ -90,6 +90,8 @@ RSpec.describe "User profile photo [REQ-USER-005]", type: :request do
          params: { profile_photo: upload },
          headers: { "Authorization" => "Bearer #{token}" }
     expect(response).to have_http_status(:unprocessable_content)
+    expect(response.parsed_body["error"]).to eq(I18n.t("api.v1.errors.photo_invalid"))
+    expect(response.parsed_body["error"]).not_to match(/Vips|ImageProcessing|exceeds/i)
   ensure
     bad&.close!
   end

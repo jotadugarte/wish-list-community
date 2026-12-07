@@ -36,7 +36,10 @@ Authenticates an active user, issues a SHA-256-backed API token, and optionally 
     "user": {
       "id": 1,
       "username": "nata_24",
-      "created_at": "2026-11-24T12:00:00Z"
+      "created_at": "2026-11-24T12:00:00Z",
+      "email_confirmed": true,
+      "initials": "N2",
+      "photo_url": null
     }
   }
   ```
@@ -72,7 +75,9 @@ Registers a new user with mandatory UGC Terms/EULA acceptance (`terms_accepted` 
       "id": 1,
       "username": "nata_24",
       "created_at": "2026-11-26T12:00:00Z",
-      "email_confirmed": false
+      "email_confirmed": false,
+      "initials": "N2",
+      "photo_url": null
     }
   }
   ```

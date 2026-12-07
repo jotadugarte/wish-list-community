@@ -210,6 +210,9 @@ en:
         wishlist_share_invalid: "Unable to share wishlist"
         signup_invalid: "Unable to create account with the provided details"
         unprocessable: "Unable to process the request"
+        photo_missing: "Choose a photo to upload."
+        photo_too_large: "That photo is too large."
+        photo_invalid: "That photo could not be processed."
         activity_invalid: "Unable to save activity"
       passwords:
         reset_sent: "If that email address is in our system, we have sent password reset instructions."

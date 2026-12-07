@@ -443,40 +443,19 @@ class _WishListAppState extends State<WishListApp> {
         onAuthenticated: _onAuthenticated,
       );
     }
-    final darkHome = DesignTokens.forConfiguration(isDark: true);
-    final shellTokens = _selectedIndex < 0 ? darkHome : t;
+    return _authenticatedShell(t, s);
+  }
+
+  // Events home owns brand+avatar in-page (O4A); omit AppBar chrome there.
+  Widget _authenticatedShell(DesignTokens t, AppStrings s) {
+    final onHome = _selectedIndex < 0;
+    final shellTokens =
+        onHome ? DesignTokens.forConfiguration(isDark: true) : t;
     return AppNavigationShell(
       tokens: shellTokens,
       currentIndex: _selectedIndex == 0 ? 0 : (_selectedIndex == 2 ? 2 : -1),
       onDestinationSelected: _onShellDestinationSelected,
-      appBar: AppBar(
-        backgroundColor: shellTokens.surface,
-        foregroundColor: shellTokens.text,
-        // Events home owns the AMANEE brand row in-page (O4A); avoid double chrome title.
-        title: _selectedIndex < 0
-            ? const SizedBox.shrink()
-            : GestureDetector(
-                onTap: () => setState(() => _selectedIndex = -1),
-                child: Text(
-                  t.appName,
-                  style: TextStyle(color: shellTokens.primary, fontWeight: FontWeight.w700),
-                ),
-              ),
-        actions: [
-          PopupMenuButton<String>(
-            tooltip: s.navAccount,
-            onSelected: _onAccountMenuSelected,
-            itemBuilder: (context) => [
-              PopupMenuItem(value: 'search', child: Text(s.navSearch)),
-              PopupMenuItem(value: 'shared', child: Text(s.navShared)),
-              PopupMenuItem(value: 'reservations', child: Text(s.navReservations)),
-              PopupMenuItem(value: 'notifications', child: Text(s.navNotifications)),
-              PopupMenuItem(value: 'activities', child: Text(s.navActivities)),
-              PopupMenuItem(value: 'profile', child: Text(s.navProfile)),
-            ],
-          ),
-        ],
-      ),
+      appBar: onHome ? null : _memberAppBar(shellTokens, s, t),
       items: [
         AppNavDestination(icon: Icons.star_border, label: s.navWishlists),
         AppNavDestination(icon: Icons.add, label: s.navAdd),
@@ -493,6 +472,41 @@ class _WishListAppState extends State<WishListApp> {
           Expanded(child: _buildActiveScreen(s)),
         ],
       ),
+    );
+  }
+
+  PreferredSizeWidget _memberAppBar(
+    DesignTokens shellTokens,
+    AppStrings s,
+    DesignTokens t,
+  ) {
+    return AppBar(
+      backgroundColor: shellTokens.surface,
+      foregroundColor: shellTokens.text,
+      title: GestureDetector(
+        onTap: () => setState(() => _selectedIndex = -1),
+        child: Text(
+          t.appName,
+          style: TextStyle(
+            color: shellTokens.primary,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+      actions: [
+        PopupMenuButton<String>(
+          tooltip: s.navAccount,
+          onSelected: _onAccountMenuSelected,
+          itemBuilder: (context) => [
+            PopupMenuItem(value: 'search', child: Text(s.navSearch)),
+            PopupMenuItem(value: 'shared', child: Text(s.navShared)),
+            PopupMenuItem(value: 'reservations', child: Text(s.navReservations)),
+            PopupMenuItem(value: 'notifications', child: Text(s.navNotifications)),
+            PopupMenuItem(value: 'activities', child: Text(s.navActivities)),
+            PopupMenuItem(value: 'profile', child: Text(s.navProfile)),
+          ],
+        ),
+      ],
     );
   }
 
@@ -664,6 +678,7 @@ class _WishListAppState extends State<WishListApp> {
       repository: EventsHomeRepository(apiClient: widget.authRepository.apiClient),
       currentUser: _currentUser,
       onOpenAccount: () => setState(() => _selectedIndex = 4),
+      onAccountMenuSelected: _onAccountMenuSelected,
       onCreateList: () => setState(() => _selectedIndex = 0),
       onOpenWishlist: _openWishlistFromEvents,
     );

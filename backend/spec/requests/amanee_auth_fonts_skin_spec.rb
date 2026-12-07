@@ -60,7 +60,7 @@ RSpec.describe "AMANEE auth fonts and form skin [REQ-ARCH-001]", type: :request 
   end
 
   shared_examples "auth page with fonts and visible controls" do |path|
-    it "GET #{path} loads Fredoka/Plus Jakarta and skins inputs/submit (O9A/R1)" do
+    it "GET #{path} loads Fredoka/Plus Jakarta and skins inputs/submit (O9A/R1) [REQ-ARCH-001]" do
       get path
       expect(response).to have_http_status(:ok)
       body = response.body
@@ -78,7 +78,7 @@ RSpec.describe "AMANEE auth fonts and form skin [REQ-ARCH-001]", type: :request 
   include_examples "auth page with fonts and visible controls", "/session/new"
   include_examples "auth page with fonts and visible controls", "/signup/new"
 
-  it "application and member layouts declare AMANEE brand typeface CSS variables (O9A)" do
+  it "application and member layouts declare AMANEE brand typeface CSS variables (O9A) [REQ-ARCH-001]" do
     get "/session/new"
     expect(response).to have_http_status(:ok)
     expect(response.body).to match(/--font-heading|--c-font-heading|font-family:[^;]*Fredoka/i)

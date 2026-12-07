@@ -18,6 +18,7 @@ class EventsHomeScreen extends StatefulWidget {
   final VoidCallback? onCreateList;
   final UserProfile? currentUser;
   final VoidCallback? onOpenAccount;
+  final ValueChanged<String>? onAccountMenuSelected;
 
   const EventsHomeScreen({
     super.key,
@@ -28,6 +29,7 @@ class EventsHomeScreen extends StatefulWidget {
     this.onCreateList,
     this.currentUser,
     this.onOpenAccount,
+    this.onAccountMenuSelected,
   });
 
   @override
@@ -109,15 +111,34 @@ class _EventsHomeScreenState extends State<EventsHomeScreen> {
             style: AppTheme.headingStyle(t, fontSize: 24).copyWith(color: t.primary),
           ),
         ),
-        if (user != null)
-          ProfileAvatar(
-            tokens: t,
-            initials: user.initials,
-            photoUrl: user.photoUrl,
-            size: 40,
-            onTap: widget.onOpenAccount,
-          ),
+        if (user != null) _accountAvatar(user, s, t),
       ],
+    );
+  }
+
+  // Account menu lives in the brand row on dark home (no AppBar chrome).
+  Widget _accountAvatar(UserProfile user, AppStrings s, DesignTokens t) {
+    final avatar = ProfileAvatar(
+      tokens: t,
+      initials: user.initials,
+      photoUrl: user.photoUrl,
+      size: 40,
+      onTap: widget.onAccountMenuSelected == null ? widget.onOpenAccount : null,
+    );
+    final onMenu = widget.onAccountMenuSelected;
+    if (onMenu == null) return avatar;
+    return PopupMenuButton<String>(
+      tooltip: s.navAccount,
+      onSelected: onMenu,
+      itemBuilder: (context) => [
+        PopupMenuItem(value: 'search', child: Text(s.navSearch)),
+        PopupMenuItem(value: 'shared', child: Text(s.navShared)),
+        PopupMenuItem(value: 'reservations', child: Text(s.navReservations)),
+        PopupMenuItem(value: 'notifications', child: Text(s.navNotifications)),
+        PopupMenuItem(value: 'activities', child: Text(s.navActivities)),
+        PopupMenuItem(value: 'profile', child: Text(s.navProfile)),
+      ],
+      child: avatar,
     );
   }
 

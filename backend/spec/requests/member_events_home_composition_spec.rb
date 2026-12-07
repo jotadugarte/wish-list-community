@@ -41,9 +41,14 @@ RSpec.describe "Member events home composition [REQ-WISH-007]", type: :request d
     expect(body).to include("amanee-home-avatar").or include("profile_avatar").or include("amanee-avatar")
     expect(body).to include("amanee-account-menu")
     expect(body).to include("amanee-logo").or include("AMANEE")
-    # One in-page brand+avatar affordance on dark home (layout chrome duplicates hidden).
+    # One in-page brand+avatar affordance on dark home (chrome header omitted).
     expect(body.scan(/amanee-home-avatar/).size).to eq(1)
     expect(body.scan(/amanee-logo/).size).to eq(1)
+    # Chrome layout header omitted; only the in-page brand <header> remains.
+    expect(body).not_to match(/<header class="[^"]*border-b/)
+    expect(body.scan(/<header\b/).size).to eq(1)
+    expect(body).to include("amanee-tab-bar")
+    expect(body).to include("--c-surface")
     expect(body).to include("events-featured").or include("featured-events")
     expect(body).to include("proximos").or include("upcoming").or include("Próximos").or include("Upcoming")
     expect(body.scan(/event-card/).size).to be >= 2
