@@ -232,8 +232,14 @@ class _EventsHomeScreenState extends State<EventsHomeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(card.title, style: AppTheme.headingStyle(t, fontSize: 18)),
-                  Text('${card.eventDate.value} · ${s.daysUntilLabel(card.daysUntil)}'),
+                  Text(
+                    card.title,
+                    style: AppTheme.headingStyle(t, fontSize: 18).copyWith(color: t.primary),
+                  ),
+                  Text(
+                    '${card.eventDate.value} · ${s.daysUntilLabel(card.daysUntil)}',
+                    style: TextStyle(color: t.primary),
+                  ),
                   const SizedBox(height: 8),
                   FilledButton(
                     onPressed: () => widget.onOpenWishlist?.call(card.wishlistId),
@@ -257,7 +263,12 @@ class _EventsHomeScreenState extends State<EventsHomeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(card.title, maxLines: 2, overflow: TextOverflow.ellipsis),
+            Text(
+              card.title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: t.primary, fontWeight: FontWeight.w600),
+            ),
             Text(card.eventDate.value, style: TextStyle(fontSize: 12, color: t.primary)),
             const Spacer(),
             TextButton(

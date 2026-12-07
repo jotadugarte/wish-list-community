@@ -452,10 +452,16 @@ class _WishListAppState extends State<WishListApp> {
       appBar: AppBar(
         backgroundColor: shellTokens.surface,
         foregroundColor: shellTokens.text,
-        title: GestureDetector(
-          onTap: () => setState(() => _selectedIndex = -1),
-          child: Text(t.appName, style: TextStyle(color: shellTokens.primary, fontWeight: FontWeight.w700)),
-        ),
+        // Events home owns the AMANEE brand row in-page (O4A); avoid double chrome title.
+        title: _selectedIndex < 0
+            ? const SizedBox.shrink()
+            : GestureDetector(
+                onTap: () => setState(() => _selectedIndex = -1),
+                child: Text(
+                  t.appName,
+                  style: TextStyle(color: shellTokens.primary, fontWeight: FontWeight.w700),
+                ),
+              ),
         actions: [
           PopupMenuButton<String>(
             tooltip: s.navAccount,

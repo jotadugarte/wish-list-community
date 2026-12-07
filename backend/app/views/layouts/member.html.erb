@@ -13,9 +13,9 @@
   <body class="amanee-theme min-h-screen" style="background:var(--c-bg);color:var(--c-text);font-family:var(--font-body)" data-amanee-appearance="<%= amanee_appearance %>">
     <header class="border-b border-stone-200 px-4 py-3">
       <div class="mx-auto flex max-w-5xl items-center justify-between gap-3">
-        <%= link_to t("member.shell.app_name"), member_root_path, class: "amanee-logo text-xl font-semibold", style: "color:var(--c-primary);font-family:var(--font-heading)" %>
-        <%# Dark events home owns the avatar affordance in-page (FC1); hide chrome duplicate. %>
+        <%# Dark events home owns logo+avatar in-page (O4A/FC1); hide chrome brand duplicates. %>
         <% unless amanee_appearance == "dark" %>
+          <%= link_to t("member.shell.app_name"), member_root_path, class: "amanee-logo text-xl font-semibold", style: "color:var(--c-primary);font-family:var(--font-heading)" %>
           <details class="amanee-account relative">
             <summary class="amanee-home-avatar amanee-avatar cursor-pointer list-none inline-flex items-center gap-2 font-medium">
               <% if current_user&.profile_photo&.attached? %>

@@ -95,6 +95,8 @@ void main() {
       expect(find.byIcon(Icons.card_giftcard_outlined), findsWidgets);
       expect(find.text('Evento 1'), findsOneWidget);
       expect(find.text('Evento 3'), findsOneWidget);
+      final featuredTitle = tester.widget<Text>(find.text('Evento 1'));
+      expect(featuredTitle.style?.color, equals(tokens.primary));
     },
   );
 
