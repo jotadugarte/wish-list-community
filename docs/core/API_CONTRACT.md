@@ -94,8 +94,8 @@ Enqueues another confirmation email for the authenticated unconfirmed user.
 - **Auth Required:** Yes (Rate-limited: 5 req / 3 min per user id).
 - **Response (`200 OK`):** `{ "message": "<localized resent copy>" }`
 
-### `GET /api/v1/me` (`[REQ-USER-001]`, `[REQ-USER-002]`, `[REQ-USER-003]`, `[REQ-AUTH-004]`)
-Returns the authenticated user's session profile card including confirmation flag for thin clients.
+### `GET /api/v1/me` (`[REQ-USER-001]`, `[REQ-USER-002]`, `[REQ-USER-003]`, `[REQ-AUTH-004]`, `[REQ-USER-005]`)
+Returns the authenticated user's session profile card including confirmation flag and owner avatar fields for thin clients.
 - **Auth Required:** Yes.
 - **Response (`200 OK`):**
   ```json
@@ -103,10 +103,25 @@ Returns the authenticated user's session profile card including confirmation fla
     "id": 1,
     "username": "nata_24",
     "created_at": "2026-11-26T12:00:00Z",
-    "email_confirmed": true
+    "email_confirmed": true,
+    "initials": "N2",
+    "photo_url": "/rails/active_storage/blobs/.../avatar.webp"
   }
   ```
+- `photo_url` is owner-only (null when no photo). Public `GET /api/v1/users/:username` never includes `photo_url` or `email_address`.
 - Unconfirmed social routes (search / friendships / activities / co-gift create|invite) return `403` with `{ "error_key": "email_unconfirmed" }` while lists/profile/block/report remain available.
+
+### `POST /api/v1/me/profile_photo` (`[REQ-USER-005]`, `[REQ-ARCH-001]`)
+Multipart upload/replace of the owner's profile photo (server resize ≤1600, WebP, EXIF/GPS strip).
+- **Auth Required:** Yes.
+- **Request:** `multipart/form-data` field `profile_photo`.
+- **Response (`200 OK`):** same shape as `GET /api/v1/me`.
+- **Errors:** `401` unauthenticated; `422` invalid/oversized image.
+
+### `DELETE /api/v1/me/profile_photo` (`[REQ-USER-005]`)
+Removes the owner's profile photo.
+- **Auth Required:** Yes.
+- **Response:** `204 No Content`.
 
 ### `DELETE /api/v1/account` (`[REQ-LIFE-002]`)
 Soft-deletes the authenticated user's account, revokes all active credentials/tokens, and starts the 30-day restoration grace period before PII purge.
@@ -257,11 +272,11 @@ Wishlist shells; items via nested `/wishlists/:id/items` (Sprint 4). Privacy mod
 ```
 
 ### `GET /api/v1/events_home` (`[REQ-WISH-007]`)
-Events-home feed for Flutter/Hotwire parity: weekday strip + cards for visible personal wishlists with `event_date` on the selected calendar day (default today; Mon→Sun week). Weekday abbreviations come from locale files (`labels_es` / `labels_en`).
+Events-home feed for Flutter/Hotwire parity: weekday strip + cards for visible personal wishlists with `event_date` on the selected calendar day (default today; Mon→Sun week). Weekday abbreviations come from locale files (`labels_es` / `labels_en`). Cards are ordered by `event_date` asc + id; `featured_cards` are the first two and `upcoming_cards` the remainder (O6A).
 
 - **Auth:** Bearer required
 - **Query:** `date` (optional ISO8601 `YYYY-MM-DD`)
-- **Response (`200 OK`):** `{ "selected_date", "empty", "truncated", "weekday_strip": { "dates", "labels_es", "labels_en" }, "cards": [ { "wishlist_id", "title", "event_date", "days_until", "pastel_key" } ] }` — `truncated` is true when more than 100 cards matched the day.
+- **Response (`200 OK`):** `{ "selected_date", "empty", "truncated", "weekday_strip": { "dates", "labels_es", "labels_en" }, "cards": [ { "wishlist_id", "title", "event_date", "days_until", "pastel_key" } ], "featured_cards": [ /* ≤2 */ ], "upcoming_cards": [ /* remainder */ ] }` — `truncated` is true when more than 100 cards matched the day.
 
 ### `GET /api/v1/wishlists` (`[REQ-WISH-001]`)
 Lists the authenticated user's kept wishlists.

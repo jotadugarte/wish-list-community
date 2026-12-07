@@ -4,7 +4,7 @@
 
 ---
 
-## 1. `users` (`[REQ-USER-001]`, `[REQ-USER-002]`, `[REQ-USER-003]`, `[REQ-AUTH-002]`, `[REQ-AUTH-004]`, `[REQ-LIFE-002]`, `[REQ-ADM-001]`)
+## 1. `users` (`[REQ-USER-001]`, `[REQ-USER-002]`, `[REQ-USER-003]`, `[REQ-USER-005]`, `[REQ-AUTH-002]`, `[REQ-AUTH-004]`, `[REQ-LIFE-002]`, `[REQ-ADM-001]`)
 Stores core user identity, authentication credentials, localization preferences, UGC terms acceptance, email confirmation state, soft-delete lifecycle state, and admin suspend state.
 
 | Column | Type | Null | Default | Business Semantics |
@@ -29,6 +29,7 @@ Stores core user identity, authentication credentials, localization preferences,
   * `index_users_on_discarded_at`: B-tree index supporting `User.kept` and `PiiPurgeJob` queries.
   * `index_users_on_suspended_at`: B-tree index supporting suspended-account auth checks.
   * `index_users_on_email_confirmed_at`: B-tree index supporting confirmation queries (`REQ-AUTH-004`).
+* **Attachments:** `has_one_attached :profile_photo` (ActiveStorage); optional; server WebP + EXIF/GPS strip via `ProfilePhotoProcessor` (`REQ-USER-005`).
 
 ---
 
