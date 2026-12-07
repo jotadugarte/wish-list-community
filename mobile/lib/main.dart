@@ -33,11 +33,16 @@ import 'package:wish_list_mobile/features/social/user_search_screen.dart';
 import 'package:wish_list_mobile/features/wishlists/friend_wishlists_screen.dart';
 import 'package:wish_list_mobile/features/wishlists/my_wishlists_screen.dart';
 import 'package:wish_list_mobile/features/wishlists/shared_wishlists_screen.dart';
+import 'package:wish_list_mobile/features/wishlists/wishlist_detail_screen.dart';
 import 'package:wish_list_mobile/features/wishlists/wishlist_repository.dart';
 import 'package:wish_list_mobile/features/gifts/gift_repository.dart';
 import 'package:wish_list_mobile/features/reservations/reservation_repository.dart';
 import 'package:wish_list_mobile/features/activities/activity_repository.dart';
 import 'package:wish_list_mobile/features/activities/activities_list_screen.dart';
+import 'package:wish_list_mobile/features/home/events_home_repository.dart';
+import 'package:wish_list_mobile/features/home/events_home_screen.dart';
+import 'package:wish_list_mobile/features/notifications/inbox_screen.dart';
+import 'package:wish_list_mobile/features/reservations/my_reservations_screen.dart';
 
 // Entry point for Wish List Community mobile app (iOS & Android).
 // Run with: flutter run --dart-define=API_BASE_URL=https://your-server
@@ -136,7 +141,7 @@ class WishListApp extends StatefulWidget {
 class _WishListAppState extends State<WishListApp> {
   final GlobalKey<NavigatorState> _navKey = GlobalKey<NavigatorState>();
   UserProfile? _currentUser;
-  int _selectedIndex = 0;
+  int _selectedIndex = -1;
   bool _restoring = true;
   SharePayload? _pendingShare;
   UsernameVo? _pendingFriendUsername;
@@ -185,7 +190,7 @@ class _WishListAppState extends State<WishListApp> {
     if (!mounted) return;
     setState(() {
       _currentUser = null;
-      _selectedIndex = 0;
+      _selectedIndex = -1;
     });
   }
 
@@ -438,29 +443,183 @@ class _WishListAppState extends State<WishListApp> {
         onAuthenticated: _onAuthenticated,
       );
     }
+    final darkHome = DesignTokens.forConfiguration(isDark: true);
+    final shellTokens = _selectedIndex < 0 ? darkHome : t;
     return AppNavigationShell(
-      tokens: t,
-      currentIndex: _selectedIndex,
-      onDestinationSelected: (idx) => setState(() => _selectedIndex = idx),
-      appBar: AppBar(title: Text(t.appName)),
+      tokens: shellTokens,
+      currentIndex: _selectedIndex == 0 ? 0 : (_selectedIndex == 2 ? 2 : -1),
+      onDestinationSelected: _onShellDestinationSelected,
+      appBar: AppBar(
+        backgroundColor: shellTokens.surface,
+        foregroundColor: shellTokens.text,
+        title: GestureDetector(
+          onTap: () => setState(() => _selectedIndex = -1),
+          child: Text(t.appName, style: TextStyle(color: shellTokens.primary, fontWeight: FontWeight.w700)),
+        ),
+        actions: [
+          PopupMenuButton<String>(
+            tooltip: s.navAccount,
+            onSelected: _onAccountMenuSelected,
+            itemBuilder: (context) => [
+              PopupMenuItem(value: 'search', child: Text(s.navSearch)),
+              PopupMenuItem(value: 'shared', child: Text(s.navShared)),
+              PopupMenuItem(value: 'reservations', child: Text(s.navReservations)),
+              PopupMenuItem(value: 'notifications', child: Text(s.navNotifications)),
+              PopupMenuItem(value: 'activities', child: Text(s.navActivities)),
+              PopupMenuItem(value: 'profile', child: Text(s.navProfile)),
+            ],
+          ),
+        ],
+      ),
       items: [
-        AppNavDestination(icon: Icons.card_giftcard_outlined, label: s.navWishlists),
-        AppNavDestination(icon: Icons.share_outlined, label: s.navShared),
+        AppNavDestination(icon: Icons.list_alt_outlined, label: s.navWishlists),
+        AppNavDestination(icon: Icons.add_circle_outline, label: s.navAdd),
         AppNavDestination(icon: Icons.people_outline, label: s.navFriends),
-        AppNavDestination(icon: Icons.search, label: s.navSearch),
-        AppNavDestination(icon: Icons.person_outline, label: s.navProfile),
-        AppNavDestination(icon: Icons.celebration_outlined, label: s.navActivities),
       ],
       body: Column(
         children: [
           EmailConfirmationBanner(
-            tokens: t,
+            tokens: shellTokens,
             strings: s,
             emailConfirmed: _currentUser!.emailConfirmed,
             onResend: _resendConfirmation,
           ),
           Expanded(child: _buildActiveScreen(s)),
         ],
+      ),
+    );
+  }
+
+  void _onShellDestinationSelected(int idx) {
+    if (idx == 1) {
+      _openAddSheet();
+      return;
+    }
+    setState(() => _selectedIndex = idx == 0 ? 0 : 2);
+  }
+
+  void _onAccountMenuSelected(String value) {
+    switch (value) {
+      case 'search':
+        setState(() => _selectedIndex = 3);
+      case 'shared':
+        setState(() => _selectedIndex = 1);
+      case 'reservations':
+        setState(() => _selectedIndex = 6);
+      case 'notifications':
+        setState(() => _selectedIndex = 7);
+      case 'activities':
+        setState(() => _selectedIndex = 5);
+      case 'profile':
+        setState(() => _selectedIndex = 4);
+      default:
+        break;
+    }
+  }
+
+  Future<void> _openAddSheet() async {
+    final s = AppStrings.forLocale(_currentUser?.locale ?? 'es');
+    await showModalBottomSheet<void>(
+      context: _navKey.currentContext ?? context,
+      builder: (ctx) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                title: Text(s.addNewList),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  // Explicit create path with optional event_date (MyWishlists form).
+                  setState(() => _selectedIndex = 0);
+                },
+              ),
+              ListTile(
+                title: Text(s.addNewGift),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _openGiftPickerFlow();
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _openGiftPickerFlow() async {
+    const maxLists = 100;
+    final s = _strings;
+    List<WishlistShell> lists;
+    try {
+      lists = await widget.wishlistRepository.fetchMyWishlists();
+    } catch (_) {
+      _snack(s.genericError);
+      return;
+    }
+    if (lists.isEmpty) {
+      _snack(s.giftPickerEmpty);
+      setState(() => _selectedIndex = 0);
+      return;
+    }
+    final capped = lists.take(maxLists).toList(growable: false);
+    if (!mounted) return;
+    final nav = _navKey.currentState;
+    if (nav == null) return;
+    final chosen = await showDialog<WishlistShell>(
+      context: nav.context,
+      builder: (dialogCtx) {
+        return SimpleDialog(
+          title: Text(s.sharePickWishlistTitle),
+          children: [
+            for (final list in capped)
+              SimpleDialogOption(
+                onPressed: () => Navigator.of(dialogCtx).pop(list),
+                child: Text(list.title),
+              ),
+          ],
+        );
+      },
+    );
+    if (chosen == null || !mounted) return;
+    final navAfter = _navKey.currentState;
+    if (navAfter == null) return;
+    await navAfter.push<bool>(
+      MaterialPageRoute(
+        builder: (_) => ItemFormScreen(
+          tokens: widget.tokens,
+          strings: s,
+          itemRepository: ItemRepository(apiClient: widget.authRepository.apiClient),
+          wishlistId: chosen.id,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openWishlistFromEvents(int wishlistId) async {
+    final nav = _navKey.currentState;
+    if (nav == null) return;
+    var canManage = false;
+    try {
+      final mine = await widget.wishlistRepository.fetchMyWishlists();
+      canManage = mine.any((w) => w.id == wishlistId);
+    } catch (_) {
+      canManage = false;
+    }
+    if (!mounted) return;
+    await nav.push<void>(
+      MaterialPageRoute(
+        builder: (_) => WishlistDetailScreen(
+          tokens: widget.tokens,
+          strings: _strings,
+          wishlistRepository: widget.wishlistRepository,
+          itemRepository: ItemRepository(apiClient: widget.authRepository.apiClient),
+          reservationRepository: widget.reservationRepository,
+          giftRepository: widget.giftRepository,
+          wishlistId: wishlistId,
+          canManage: canManage,
+        ),
       ),
     );
   }
@@ -477,72 +636,118 @@ class _WishListAppState extends State<WishListApp> {
   }
 
   Widget _buildActiveScreen(AppStrings s) {
-    switch (_selectedIndex) {
-      case 0:
-        return MyWishlistsScreen(
-          tokens: widget.tokens,
-          strings: s,
-          wishlistRepository: widget.wishlistRepository,
-          reservationRepository: widget.reservationRepository,
-          giftRepository: widget.giftRepository,
-        );
-      case 1:
-        return SharedWishlistsScreen(
-          tokens: widget.tokens,
-          strings: s,
-          wishlistRepository: widget.wishlistRepository,
-          reservationRepository: widget.reservationRepository,
-          giftRepository: widget.giftRepository,
-        );
-      case 2:
-        if (!_currentUser!.emailConfirmed) {
-          return EmailConfirmationSocialLock(tokens: widget.tokens, strings: s);
-        }
-        return FriendsListScreen(
-          tokens: widget.tokens,
-          strings: s,
-          socialRepository: widget.socialRepository,
-          wishlistRepository: widget.wishlistRepository,
-          reservationRepository: widget.reservationRepository,
-          giftRepository: widget.giftRepository,
-        );
-      case 3:
-        if (!_currentUser!.emailConfirmed) {
-          return EmailConfirmationSocialLock(tokens: widget.tokens, strings: s);
-        }
-        return UserSearchScreen(
-          tokens: widget.tokens,
-          strings: s,
-          socialRepository: widget.socialRepository,
-        );
-      case 4:
-        return ProfileSettingsScreen(
-          tokens: widget.tokens,
-          strings: s,
-          user: _currentUser!,
-          authRepository: widget.authRepository,
-          notificationRepository: widget.notificationRepository,
-          onOpenLegalUri: _openLegalUri,
-          onSignedOut: () async {
-            await widget.pushRegistration.unregisterOnLogout();
-            if (!mounted) return;
-            setState(() {
-              _currentUser = null;
-              _selectedIndex = 0;
-            });
-            _navKey.currentState?.popUntil((route) => route.isFirst);
-          },
-        );
-      case 5:
-      default:
-        if (!_currentUser!.emailConfirmed) {
-          return EmailConfirmationSocialLock(tokens: widget.tokens, strings: s);
-        }
-        return ActivitiesListScreen(
-          activityRepository: widget.activityRepository,
-          strings: s,
-          tokens: widget.tokens,
-        );
-    }
+    final builders = <int, Widget Function()>{
+      -1: () => _eventsHomeScreen(s),
+      0: () => _myWishlistsScreen(s),
+      1: () => _sharedWishlistsScreen(s),
+      2: () => _friendsOrLock(s),
+      3: () => _searchOrLock(s),
+      4: () => _profileScreen(s),
+      5: () => _activitiesOrLock(s),
+      6: () => _reservationsScreen(s),
+      7: () => _inboxScreen(s),
+    };
+    final build = builders[_selectedIndex] ?? (() => _eventsHomeScreen(s));
+    return build();
+  }
+
+  Widget _eventsHomeScreen(AppStrings s) {
+    return EventsHomeScreen(
+      tokens: DesignTokens.forConfiguration(isDark: true),
+      strings: s,
+      repository: EventsHomeRepository(apiClient: widget.authRepository.apiClient),
+      onCreateList: () => setState(() => _selectedIndex = 0),
+      onOpenWishlist: _openWishlistFromEvents,
+    );
+  }
+
+  Widget _myWishlistsScreen(AppStrings s) {
+    return MyWishlistsScreen(
+      tokens: widget.tokens,
+      strings: s,
+      wishlistRepository: widget.wishlistRepository,
+      reservationRepository: widget.reservationRepository,
+      giftRepository: widget.giftRepository,
+    );
+  }
+
+  Widget _sharedWishlistsScreen(AppStrings s) {
+    return SharedWishlistsScreen(
+      tokens: widget.tokens,
+      strings: s,
+      wishlistRepository: widget.wishlistRepository,
+      reservationRepository: widget.reservationRepository,
+      giftRepository: widget.giftRepository,
+    );
+  }
+
+  Widget _socialLock(AppStrings s) =>
+      EmailConfirmationSocialLock(tokens: widget.tokens, strings: s);
+
+  Widget _friendsOrLock(AppStrings s) {
+    if (!_currentUser!.emailConfirmed) return _socialLock(s);
+    return FriendsListScreen(
+      tokens: widget.tokens,
+      strings: s,
+      socialRepository: widget.socialRepository,
+      wishlistRepository: widget.wishlistRepository,
+      reservationRepository: widget.reservationRepository,
+      giftRepository: widget.giftRepository,
+    );
+  }
+
+  Widget _searchOrLock(AppStrings s) {
+    if (!_currentUser!.emailConfirmed) return _socialLock(s);
+    return UserSearchScreen(
+      tokens: widget.tokens,
+      strings: s,
+      socialRepository: widget.socialRepository,
+    );
+  }
+
+  Widget _profileScreen(AppStrings s) {
+    return ProfileSettingsScreen(
+      tokens: widget.tokens,
+      strings: s,
+      user: _currentUser!,
+      authRepository: widget.authRepository,
+      notificationRepository: widget.notificationRepository,
+      onOpenLegalUri: _openLegalUri,
+      onSignedOut: () async {
+        await widget.pushRegistration.unregisterOnLogout();
+        if (!mounted) return;
+        setState(() {
+          _currentUser = null;
+          _selectedIndex = -1;
+        });
+        _navKey.currentState?.popUntil((route) => route.isFirst);
+      },
+    );
+  }
+
+  Widget _activitiesOrLock(AppStrings s) {
+    if (!_currentUser!.emailConfirmed) return _socialLock(s);
+    return ActivitiesListScreen(
+      activityRepository: widget.activityRepository,
+      strings: s,
+      tokens: widget.tokens,
+    );
+  }
+
+  Widget _reservationsScreen(AppStrings s) {
+    return MyReservationsScreen(
+      tokens: widget.tokens,
+      strings: s,
+      reservationRepository: widget.reservationRepository,
+      giftRepository: widget.giftRepository,
+    );
+  }
+
+  Widget _inboxScreen(AppStrings s) {
+    return InboxScreen(
+      tokens: widget.tokens,
+      strings: s,
+      notificationRepository: widget.notificationRepository,
+    );
   }
 }

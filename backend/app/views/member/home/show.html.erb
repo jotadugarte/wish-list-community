@@ -1,0 +1,45 @@
+<% content_for :title, t("member.home.heading") %>
+<% content_for :amanee_appearance, "dark" %>
+
+<section class="amanee-events-home space-y-6" aria-label="<%= t("member.home.heading") %>">
+  <h1 class="text-2xl font-semibold"><%= t("member.home.heading") %></h1>
+
+  <nav class="weekday-strip flex flex-wrap gap-2" aria-label="<%= t("member.home.weekday_strip_label") %>">
+    <% labels = @feed.weekday_strip.labels(locale: I18n.locale) %>
+    <% @feed.weekday_strip.dates.each_with_index do |day, index| %>
+      <% selected = day == @feed.selected_date %>
+      <%= link_to labels[index],
+                  member_root_path(date: day.iso8601),
+                  class: "weekday-chip px-3 py-2 #{selected ? "font-semibold underline" : "opacity-80"}",
+                  aria: { current: (selected ? "date" : nil) } %>
+    <% end %>
+  </nav>
+
+  <% if @feed.empty? %>
+    <div class="events-empty space-y-3" role="status">
+      <p><%= t("member.home.empty") %></p>
+      <%= link_to t("member.home.empty_cta"), new_member_wishlist_path, class: "font-semibold underline" %>
+    </div>
+  <% else %>
+    <ul class="events-list space-y-4">
+      <% @feed.cards.each do |card| %>
+        <li class="event-card p-4 rounded"
+            style="background:var(--c-pastel-<%= card.pastel_key %>);color:var(--c-primary)">
+          <h2 class="text-lg font-semibold"><%= card.title %></h2>
+          <p class="text-sm"><%= card.event_date.iso8601 %></p>
+          <p class="text-sm">
+            <% if card.days_until.negative? %>
+              <%= t("member.home.days_until_past", count: card.days_until.abs) %>
+            <% else %>
+              <%= t("member.home.days_until", count: card.days_until) %>
+            <% end %>
+          </p>
+          <%= link_to t("member.home.view"), member_wishlist_path(card.wishlist_id), class: "underline" %>
+        </li>
+      <% end %>
+    </ul>
+    <% if @feed.truncated? %>
+      <p class="text-sm opacity-80" role="status"><%= t("member.home.truncated") %></p>
+    <% end %>
+  <% end %>
+</section>

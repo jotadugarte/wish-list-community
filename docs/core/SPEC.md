@@ -140,6 +140,7 @@ Personal wishlists are **never** exposed to strangers who merely search or guess
 * **`REQ-WISH-002`**: Logged-in non-blocked users accessing a `shared` wishlist via a valid `share_token` (Secret Link) can view and reserve items; switching to `friends`-only invalidates `share_token`.
 * **`REQ-WISH-003`**: Opening a valid Secret Link while logged in registers the wishlist in the user's *"Shared with me"* list while the token remains valid.
 * **`REQ-WISH-004`**: Wishlists support an optional `event_date` and warn reservers if `estimated_date > event_date`.
+* **`REQ-WISH-007`**: Events home (web `/app` + `GET /api/v1/events_home`) lists visible personal wishlists with non-nil `event_date`, filtered by a Mon-first weekday strip (today preselected). No separate Event AR model. Cards use closed `PastelKey` surfaces; weekday abbreviations come from locale files; feeds cap at 100 cards with a `truncated` signal when more match the day.
 * **`REQ-WISH-005`**: Unauthenticated requests to a Secret Link render safe OpenGraph invitation metadata without leaking private items, and preserve `return_to` across login/sign-up.
 * **`REQ-WISH-006`**: Wishlist and Secret Link URLs use immutable identifiers (`/wishlists/:id` and `/s/:share_token`) independent of `@username`.
 

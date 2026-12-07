@@ -81,6 +81,8 @@ en:
       invalid: "Unable to save item."
     wishlists:
       new: "New wishlist"
+      event_date: "Event date"
+      event_date_optional: "Optional — when set, it appears on the events home."
       create: "Create"
       edit: "Edit"
       save: "Save"
@@ -114,16 +116,25 @@ en:
       declined_notice: "Friend request declined."
       removed_notice: "Friend removed."
     shell:
-      app_name: "Wish List Community"
+      app_name: "AMANEE"
       nav_label: "Member navigation"
       empty_shell: "This section is ready — content arrives next."
+      account_menu: "My account"
+      tabs:
+        lists: "Lists"
+        add: "Add"
+        friends: "Friends"
+      add_menu:
+        new_list: "New list"
+        new_gift: "New gift"
       nav:
-        wishlists: "My wishlists"
+        wishlists: "Lists"
         shared: "Shared"
         friends: "Friends"
         reservations: "Reservations"
         notifications: "Notifications"
         settings: "Settings"
+        activities: "Activities"
       sections:
         wishlists: "My wishlists"
         shared: "Shared"
@@ -131,6 +142,32 @@ en:
         reservations: "Reservations"
         notifications: "Notifications"
         settings: "Settings"
+    home:
+      heading: "Events"
+      empty: "No dated events yet. Create a list with a date to see it here."
+      empty_cta: "Create list"
+      view: "View"
+      truncated: "More events exist for this day; showing the first 100."
+      days_until:
+        zero: "Today"
+        one: "1 day left"
+        other: "%{count} days left"
+      days_until_past:
+        one: "1 day ago"
+        other: "%{count} days ago"
+      weekday_strip_label: "Weekdays"
+      weekday_abbreviations:
+        - "Mon"
+        - "Tue"
+        - "Wed"
+        - "Thu"
+        - "Fri"
+        - "Sat"
+        - "Sun"
+    gift_picker:
+      empty: "Create a list first so you can add a gift."
+      choose: "Choose the list for this gift."
+
   legal:
     placeholder_notice: "Placeholder text pending owner legal approval."
     terms:

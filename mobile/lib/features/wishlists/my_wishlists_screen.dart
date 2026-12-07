@@ -9,7 +9,7 @@ import 'package:wish_list_mobile/features/reservations/my_reservations_screen.da
 import 'package:wish_list_mobile/features/gifts/gift_repository.dart';
 
 // Lists the owner's wishlists and supports create with default friends privacy.
-// Traceability: [REQ-WISH-001], [REQ-USER-002]
+// Traceability: [REQ-WISH-001], [REQ-WISH-004], [REQ-WISH-007], [REQ-USER-002]
 class MyWishlistsScreen extends StatefulWidget {
   final DesignTokens tokens;
   final AppStrings strings;
@@ -35,6 +35,7 @@ class _MyWishlistsScreenState extends State<MyWishlistsScreen> {
   String? _error;
   bool _loading = true;
   final _titleController = TextEditingController();
+  DateTime? _eventDate;
 
   @override
   void initState() {
@@ -63,12 +64,35 @@ class _MyWishlistsScreenState extends State<MyWishlistsScreen> {
     }
   }
 
+  Future<void> _pickEventDate() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _eventDate ?? now,
+      firstDate: DateTime(now.year - 1),
+      lastDate: DateTime(now.year + 10),
+    );
+    if (picked != null && mounted) {
+      setState(() => _eventDate = picked);
+    }
+  }
+
+  String? get _eventDateIso {
+    final d = _eventDate;
+    if (d == null) return null;
+    final mm = d.month.toString().padLeft(2, '0');
+    final dd = d.day.toString().padLeft(2, '0');
+    return '${d.year}-$mm-$dd';
+  }
+
   Future<void> _create() async {
     try {
       await widget.wishlistRepository.createWishlist(
         title: _titleController.text,
+        eventDate: _eventDateIso,
       );
       _titleController.clear();
+      setState(() => _eventDate = null);
       await _load();
     } catch (e) {
       if (mounted) setState(() => _error = widget.strings.errorMessage(e));
@@ -79,67 +103,107 @@ class _MyWishlistsScreenState extends State<MyWishlistsScreen> {
   Widget build(BuildContext context) {
     final s = widget.strings;
     if (_loading) return const Center(child: CircularProgressIndicator());
-
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         Text(s.myWishlistsTitle, style: Theme.of(context).textTheme.titleLarge),
-        if (widget.reservationRepository != null) ...[
-          const SizedBox(height: 8),
-          OutlinedButton(
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => MyReservationsScreen(
-                    tokens: widget.tokens,
-                    strings: widget.strings,
-                    reservationRepository: widget.reservationRepository!,
-                    giftRepository: widget.giftRepository,
-                  ),
-                ),
-              );
-            },
-            child: Text(s.openMyReservationsAction),
-          ),
-        ],
+        ..._reservationsButton(s),
         const SizedBox(height: 12),
-        TextField(
-          controller: _titleController,
-          decoration: InputDecoration(labelText: s.wishlistTitleLabel),
-        ),
-        const SizedBox(height: 8),
-        FilledButton(onPressed: _create, child: Text(s.createWishlistButton)),
-        if (_error != null) ...[
-          const SizedBox(height: 8),
-          Text(_error!, style: TextStyle(color: widget.tokens.accent)),
-        ],
+        ..._createForm(s),
         const SizedBox(height: 16),
         if (_wishlists.isEmpty) Text(s.noWishlistsYet),
-        ..._wishlists.map((w) {
-          return ListTile(
-            title: Text(w.title),
-            subtitle: Text(
-              w.isShared ? s.privacySharedLabel : s.privacyFriendsLabel,
-            ),
-            onTap: () {
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => WishlistDetailScreen(
-                      reservationRepository: widget.reservationRepository,
-                      giftRepository: widget.giftRepository,
-                    tokens: widget.tokens,
-                    strings: s,
-                    wishlistRepository: widget.wishlistRepository,
-                    itemRepository: ItemRepository(apiClient: widget.wishlistRepository.apiClient),
-                    wishlistId: w.id,
-                    canManage: true,
-                  ),
-                ),
-              );
-            },
-          );
-        }),
+        ..._wishlists.map(_wishlistTile),
       ],
+    );
+  }
+
+  List<Widget> _reservationsButton(AppStrings s) {
+    if (widget.reservationRepository == null) return const [];
+    return [
+      const SizedBox(height: 8),
+      OutlinedButton(
+        onPressed: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => MyReservationsScreen(
+                tokens: widget.tokens,
+                strings: widget.strings,
+                reservationRepository: widget.reservationRepository!,
+                giftRepository: widget.giftRepository,
+              ),
+            ),
+          );
+        },
+        child: Text(s.openMyReservationsAction),
+      ),
+    ];
+  }
+
+  List<Widget> _createForm(AppStrings s) {
+    return [
+      TextField(
+        controller: _titleController,
+        decoration: InputDecoration(labelText: s.wishlistTitleLabel),
+      ),
+      const SizedBox(height: 8),
+      _eventDateField(s),
+      const SizedBox(height: 8),
+      FilledButton(onPressed: _create, child: Text(s.createWishlistButton)),
+      if (_error != null) ...[
+        const SizedBox(height: 8),
+        Text(_error!, style: TextStyle(color: widget.tokens.accent)),
+      ],
+    ];
+  }
+
+  Widget _eventDateField(AppStrings s) {
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      title: Text(s.eventDateLabel),
+      subtitle: Text(_eventDateIso ?? '—'),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (_eventDate != null)
+            TextButton(
+              onPressed: () => setState(() => _eventDate = null),
+              child: Text(s.clearEventDateLabel),
+            ),
+          IconButton(
+            onPressed: _pickEventDate,
+            icon: const Icon(Icons.calendar_today),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _wishlistTile(WishlistShell w) {
+    final s = widget.strings;
+    return ListTile(
+      title: Text(w.title),
+      subtitle: Text(
+        [
+          w.isShared ? s.privacySharedLabel : s.privacyFriendsLabel,
+          if (w.eventDate != null && w.eventDate!.isNotEmpty) w.eventDate!,
+        ].join(' · '),
+      ),
+      onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => WishlistDetailScreen(
+              reservationRepository: widget.reservationRepository,
+              giftRepository: widget.giftRepository,
+              tokens: widget.tokens,
+              strings: s,
+              wishlistRepository: widget.wishlistRepository,
+              itemRepository: ItemRepository(apiClient: widget.wishlistRepository.apiClient),
+              wishlistId: w.id,
+              canManage: true,
+            ),
+          ),
+        );
+      },
     );
   }
 }

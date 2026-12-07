@@ -53,6 +53,29 @@ ApiResponse _defaultResponder(RecordedApiRequest req) {
       },
     );
   }
+  if (req.path == '/api/v1/events_home') {
+    return const ApiResponse(
+      statusCode: 200,
+      body: {
+        'selected_date': '2026-12-07',
+        'empty': true,
+        'weekday_strip': {
+          'dates': [
+            '2026-12-07',
+            '2026-12-08',
+            '2026-12-09',
+            '2026-12-10',
+            '2026-12-11',
+            '2026-12-12',
+            '2026-12-13',
+          ],
+          'labels_es': ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'],
+          'labels_en': ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+        },
+        'cards': [],
+      },
+    );
+  }
   if (req.path == '/api/v1/wishlists' && req.method == 'GET') {
     return const ApiResponse(statusCode: 200, body: {'wishlists': []});
   }
@@ -203,7 +226,9 @@ void main() {
     }
 
     Future<void> openSearchAndFind(WidgetTester tester) async {
-      await tester.tap(find.text('Buscar'));
+      await tester.tap(find.byTooltip(AppStrings.forLocale('es').navAccount));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Buscar').last);
       await tester.pumpAndSettle();
       await tester.enterText(
         find.byKey(const Key('search_username_field')),
@@ -288,7 +313,7 @@ void main() {
       (tester) async {
         await tester.pumpWidget(
           buildApp((req) {
-            if (req.path == '/api/v1/wishlists' && req.method == 'GET') {
+            if (req.path == '/api/v1/events_home' && req.method == 'GET') {
               return const ApiResponse(
                 statusCode: 401,
                 body: {'error': 'Unauthorized'},
@@ -455,7 +480,7 @@ void main() {
         await tester.tap(find.byKey(const Key('restore_submit_button')));
         await tester.pumpAndSettle();
 
-        expect(find.text(s.myWishlistsTitle), findsOneWidget);
+        expect(find.text(s.eventsHomeHeading), findsOneWidget);
         await tester.tap(find.text(s.navFriends));
         await tester.pumpAndSettle();
         expect(find.text('@ceci_nata'), findsOneWidget);

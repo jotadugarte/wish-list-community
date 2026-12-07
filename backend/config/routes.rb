@@ -11,6 +11,7 @@ Rails.application.routes.draw do
 
   namespace :member, path: "app" do
     root to: "home#show"
+    resource :gift_picker, only: %i[new], controller: "gift_pickers"
     resources :link_previews, only: %i[create]
     resources :activities, only: %i[index show new create] do
       member do
@@ -117,6 +118,7 @@ Rails.application.routes.draw do
         post :restore
       end
       get "me" => "profiles#show"
+      get "events_home" => "events_home#show"
       get "users/search" => "users#search", as: :search_users
       get "users/:username/wishlists" => "user_wishlists#index", as: :user_wishlists
       get "users/:username" => "users#show", as: :user
@@ -192,5 +194,5 @@ Rails.application.routes.draw do
     end
   end
 
-  root "rails/health#show"
+  root to: "root#show"
 end

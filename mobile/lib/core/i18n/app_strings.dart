@@ -27,15 +27,28 @@ class AppStrings {
   final String accountRestoreSubtitle;
   final String navFriends;
   final String navSearch;
+  final String navReservations;
+  final String navNotifications;
   final String navProfile;
   final String navWishlists;
   final String navAdd;
+  final String navAccount;
+  final String eventsHomeHeading;
+  final String eventsHomeEmpty;
+  final String eventsHomeEmptyCta;
+  final String eventsHomeView;
+  final String eventsHomeTruncated;
+  final String addNewList;
+  final String addNewGift;
+  final String giftPickerEmpty;
   final String navShared;
   final String myWishlistsTitle;
   final String sharedWithMeTitle;
   final String friendWishlistsTitle;
   final String wishlistDetailTitle;
   final String wishlistTitleLabel;
+  final String eventDateLabel;
+  final String clearEventDateLabel;
   final String createWishlistButton;
   final String noWishlistsYet;
   final String noSharedWishlists;
@@ -188,15 +201,28 @@ class AppStrings {
     required this.accountRestoreSubtitle,
     required this.navFriends,
     required this.navSearch,
+    required this.navReservations,
+    required this.navNotifications,
     required this.navProfile,
     required this.navWishlists,
     required this.navAdd,
+    required this.navAccount,
+    required this.eventsHomeHeading,
+    required this.eventsHomeEmpty,
+    required this.eventsHomeEmptyCta,
+    required this.eventsHomeView,
+    required this.eventsHomeTruncated,
+    required this.addNewList,
+    required this.addNewGift,
+    required this.giftPickerEmpty,
     required this.navShared,
     required this.myWishlistsTitle,
     required this.sharedWithMeTitle,
     required this.friendWishlistsTitle,
     required this.wishlistDetailTitle,
     required this.wishlistTitleLabel,
+    required this.eventDateLabel,
+    required this.clearEventDateLabel,
     required this.createWishlistButton,
     required this.noWishlistsYet,
     required this.noSharedWishlists,
@@ -327,6 +353,19 @@ class AppStrings {
   });
 
   // [REQ-USER-002] Resolves localized strings for 'es' (default) or 'en'.
+  // Countdown copy for events-home cards (past / today / future).
+  String daysUntilLabel(int days) {
+    final en = locale.startsWith('en');
+    if (days < 0) {
+      final n = -days;
+      if (en) return n == 1 ? '1 day ago' : '$n days ago';
+      return n == 1 ? 'Hace 1 día' : 'Hace $n días';
+    }
+    if (days == 0) return en ? 'Today' : 'Hoy';
+    if (en) return days == 1 ? '1 day left' : '$days days left';
+    return days == 1 ? 'Falta 1 día' : 'Faltan $days días';
+  }
+
   factory AppStrings.forLocale(String rawLocale) {
     final normalized = rawLocale.trim().toLowerCase();
     return normalized == 'en' ? _en : _es;
@@ -400,15 +439,28 @@ class AppStrings {
         'Puedes restaurar tu cuenta dentro de los 30 días posteriores a la desactivación.',
     navFriends: 'Amigos',
     navSearch: 'Buscar',
+    navReservations: 'Reservaciones',
+    navNotifications: 'Avisos',
     navProfile: 'Perfil',
     navWishlists: 'Listas',
     navAdd: 'Agregar',
+    navAccount: 'Mi cuenta',
+    eventsHomeHeading: 'Eventos',
+    eventsHomeEmpty: 'Aún no hay eventos con fecha. Crea una lista con fecha para verla aquí.',
+    eventsHomeEmptyCta: 'Crear lista',
+    eventsHomeView: 'Ver',
+    eventsHomeTruncated: 'Hay más eventos este día; se muestran los primeros 100.',
+    addNewList: 'Nueva lista',
+    addNewGift: 'Nuevo regalo',
+    giftPickerEmpty: 'Primero crea una lista para poder agregar un regalo.',
     navShared: 'Compartidas',
     myWishlistsTitle: 'Mis listas de deseos',
     sharedWithMeTitle: 'Compartidas conmigo',
     friendWishlistsTitle: 'Listas del amigo',
     wishlistDetailTitle: 'Lista de deseos',
     wishlistTitleLabel: 'Título de la lista',
+    eventDateLabel: 'Fecha del evento (opcional)',
+    clearEventDateLabel: 'Quitar fecha',
     createWishlistButton: 'Crear lista',
     noWishlistsYet: 'Aún no tienes listas',
     noSharedWishlists: 'Nadie ha compartido listas contigo todavía',
@@ -567,15 +619,28 @@ class AppStrings {
         'You can restore your account within 30 days of deactivation.',
     navFriends: 'Friends',
     navSearch: 'Search',
+    navReservations: 'Reservations',
+    navNotifications: 'Notifications',
     navProfile: 'Profile',
     navWishlists: 'Lists',
     navAdd: 'Add',
+    navAccount: 'My account',
+    eventsHomeHeading: 'Events',
+    eventsHomeEmpty: 'No dated events yet. Create a list with a date to see it here.',
+    eventsHomeEmptyCta: 'Create list',
+    eventsHomeView: 'View',
+    eventsHomeTruncated: 'More events exist for this day; showing the first 100.',
+    addNewList: 'New list',
+    addNewGift: 'New gift',
+    giftPickerEmpty: 'Create a list first so you can add a gift.',
     navShared: 'Shared',
     myWishlistsTitle: 'My wishlists',
     sharedWithMeTitle: 'Shared with me',
     friendWishlistsTitle: "Friend's wishlists",
     wishlistDetailTitle: 'Wishlist',
     wishlistTitleLabel: 'Wishlist title',
+    eventDateLabel: 'Event date (optional)',
+    clearEventDateLabel: 'Clear date',
     createWishlistButton: 'Create list',
     noWishlistsYet: 'You have no wishlists yet',
     noSharedWishlists: 'Nothing shared with you yet',

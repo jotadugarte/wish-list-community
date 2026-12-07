@@ -81,6 +81,8 @@ es:
       invalid: "No se pudo guardar el ítem."
     wishlists:
       new: "Nueva lista"
+      event_date: "Fecha del evento"
+      event_date_optional: "Opcional — si la pones, aparece en el home de eventos."
       create: "Crear"
       edit: "Editar"
       save: "Guardar"
@@ -114,16 +116,25 @@ es:
       declined_notice: "Solicitud de amistad rechazada."
       removed_notice: "Amistad eliminada."
     shell:
-      app_name: "Wish List Community"
+      app_name: "AMANEE"
       nav_label: "Navegación de miembro"
       empty_shell: "Esta sección está lista — el contenido llega después."
+      account_menu: "Mi cuenta"
+      tabs:
+        lists: "Listas"
+        add: "Agregar"
+        friends: "Amigos"
+      add_menu:
+        new_list: "Nueva lista"
+        new_gift: "Nuevo regalo"
       nav:
-        wishlists: "Mis listas"
+        wishlists: "Listas"
         shared: "Compartidas"
         friends: "Amigos"
         reservations: "Reservaciones"
         notifications: "Avisos"
         settings: "Ajustes"
+        activities: "Actividades"
       sections:
         wishlists: "Mis listas"
         shared: "Compartidas"
@@ -131,6 +142,32 @@ es:
         reservations: "Reservaciones"
         notifications: "Avisos"
         settings: "Ajustes"
+    home:
+      heading: "Eventos"
+      empty: "Aún no hay eventos con fecha. Crea una lista con fecha para verla aquí."
+      empty_cta: "Crear lista"
+      view: "Ver"
+      truncated: "Hay más eventos este día; se muestran los primeros 100."
+      days_until:
+        zero: "Hoy"
+        one: "Falta 1 día"
+        other: "Faltan %{count} días"
+      days_until_past:
+        one: "Hace 1 día"
+        other: "Hace %{count} días"
+      weekday_strip_label: "Días de la semana"
+      weekday_abbreviations:
+        - "lun"
+        - "mar"
+        - "mié"
+        - "jue"
+        - "vie"
+        - "sáb"
+        - "dom"
+    gift_picker:
+      empty: "Primero crea una lista para poder agregar un regalo."
+      choose: "Elige la lista donde va el regalo."
+
   legal:
     placeholder_notice: "Texto provisional pendiente de aprobación legal del propietario."
     terms:
