@@ -143,6 +143,15 @@ class AuthRepository {
     return (response.body['message'] ?? '').toString();
   }
 
+  // [REQ-AUTH-004] Resends confirmation email via POST /api/v1/email_confirmation/resend (O5A).
+  Future<String> resendConfirmationEmail() async {
+    final response = await apiClient.request(
+      method: 'POST',
+      path: '/api/v1/email_confirmation/resend',
+    );
+    return (response.body['message'] ?? '').toString();
+  }
+
   // [REQ-LIFE-002] Soft-deletes the account via DELETE /api/v1/account and clears local token.
   Future<void> softDeleteAccount() async {
     await apiClient.request(method: 'DELETE', path: '/api/v1/account');

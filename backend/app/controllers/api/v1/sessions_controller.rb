@@ -29,7 +29,7 @@ module Api
 
         render json: {
           token: raw_token,
-          user: user.public_profile_json
+          user: user.auth_session_json
         }, status: :created
       end
 

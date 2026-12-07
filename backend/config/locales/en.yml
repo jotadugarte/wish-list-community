@@ -1,8 +1,27 @@
 en:
+
+  email_confirmation:
+    resend:
+      sent: "We resent the confirmation email."
+      button: Resend email
+      banner: Confirm your email to unlock search, friendships, and activities.
+    mailer:
+      subject: "Confirm your email for AMANEE"
+      greeting: "Hi @%{username},"
+      body: "Tap the link to confirm your email. When you return to the app, social features unlock."
+      ignore: "If you did not create this account, ignore this message."
+    page:
+      title: "Email confirmation"
+      success_heading: "Email confirmed"
+      success_body: "You can now use search, friendships, and activities."
+      invalid_heading: "Invalid link"
+      invalid_body: "This link expired or is invalid. Request a resend from the app or web."
+      cta: "Go to my account"
   hello: "Hello world"
   member:
     errors:
       not_found: "Not found"
+      email_unconfirmed: "Confirm your email to use search, friendships, and activities."
       action_failed: "That action could not be completed."
     notifications:
       empty: "No notifications yet."
@@ -131,6 +150,7 @@ en:
         unauthorized: "Unauthorized"
         conflict: "Resource conflict or duplicate request"
         not_found: "Not found"
+        email_unconfirmed: "Confirm your email to use search, friendships, and activities."
         invalid_credentials: "Invalid email or password"
         terms_required: "You must accept the Terms of Use to create an account"
         invalid_search_query: "Search query must be between 2 and 30 valid @username characters"

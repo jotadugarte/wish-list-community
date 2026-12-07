@@ -71,6 +71,11 @@ class User < ApplicationRecord
     suspended_at.present?
   end
 
+  # [REQ-AUTH-004] Returns true when the email address has been confirmed (O3A: backfilled for legacy kept users).
+  def email_confirmed?
+    email_confirmed_at.present?
+  end
+
   # [REQ-ADM-001] Suspends the account: sets suspended_at, revokes credentials (R1), records AuditEvent.
   # Does not soft-delete (O3A). Rejects non-admin actors, self-suspend, and suspending the last remaining admin.
   # Idempotent: already-suspended users return true without a new AuditEvent.
@@ -200,6 +205,11 @@ class User < ApplicationRecord
       payload[:friendship_status] = Friendship.status_between(viewer, self)
     end
     payload
+  end
+
+  # [REQ-AUTH-004] Auth/session payload for the signed-in user (includes email_confirmed for clients).
+  def auth_session_json
+    public_profile_json.merge(email_confirmed: email_confirmed?)
   end
 
   # [REQ-USER-001] [REQ-USER-004] Changes the user's @username enforcing the 30-day cooldown

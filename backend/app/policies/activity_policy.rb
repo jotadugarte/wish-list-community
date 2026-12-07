@@ -3,17 +3,18 @@
 # Pundit policy for Activity board access and admin mutations.
 # Traceability: [REQ-ACT-001], [REQ-BLOCK-001], [REQ-ARCH-001]
 class ActivityPolicy < ApplicationPolicy
-  # [REQ-ACT-001] Authenticated users may list/create activities.
+  # [REQ-ACT-001] [REQ-AUTH-004] Authenticated confirmed users may list/create activities (O2A).
   def index?
-    user.present? && !user.discarded?
+    SocialAccessGate.allows?(user, :activities)
   end
 
   def create?
     index?
   end
 
-  # [REQ-ACT-001] [REQ-BLOCK-001] Board access for creator or invited/accepted participants; Block Wins.
+  # [REQ-ACT-001] [REQ-BLOCK-001] [REQ-AUTH-004] Board access for creator or invited/accepted participants; Block Wins.
   def show?
+    return false unless SocialAccessGate.allows?(user, :activities)
     return false if user.nil? || user.discarded? || record.nil? || record.cancelled?
     return true if creator?
     return false if blocked_from_activity?
@@ -24,15 +25,16 @@ class ActivityPolicy < ApplicationPolicy
     false
   end
 
-  # [REQ-ACT-001] [REQ-BLOCK-001] Accept/decline only for the invited user when not blocked.
+  # [REQ-ACT-001] [REQ-BLOCK-001] [REQ-AUTH-004] Accept/decline only for the invited user when not blocked.
   def join?
+    return false unless SocialAccessGate.allows?(user, :activities)
     return false if user.nil? || user.discarded? || record.nil? || record.cancelled? || record.sealed?
     return false if blocked_from_activity?
 
     record.participants.where(user_id: user.id, status: "invited").exists?
   end
 
-  # [REQ-ACT-001] Creator or co-organizer may manage invites/exclusions/draw.
+  # [REQ-ACT-001] [REQ-AUTH-004] Creator or co-organizer may manage invites/exclusions/draw.
   def manage?
     return false unless show?
 

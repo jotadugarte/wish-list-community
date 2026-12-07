@@ -5,9 +5,9 @@
 # access is completely denied.
 # Traceability: [REQ-BLOCK-001], [REQ-WISH-001]
 class UserPolicy < ApplicationPolicy
-  # [REQ-SOC-001] Permits any active authenticated user to search @username handles.
+  # [REQ-SOC-001] [REQ-AUTH-004] Permits search only when email is confirmed (O2A social lock).
   def search?
-    user.present? && !user.discarded?
+    SocialAccessGate.allows?(user, :search)
   end
 
   # [REQ-BLOCK-001] Permits viewing basic public @username card only if active and not blocked.

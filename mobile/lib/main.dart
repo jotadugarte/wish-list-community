@@ -15,6 +15,7 @@ import 'package:wish_list_mobile/core/theme/design_tokens.dart';
 import 'package:wish_list_mobile/core/values/domain_values.dart';
 import 'package:wish_list_mobile/core/values/share_payload.dart';
 import 'package:wish_list_mobile/features/auth/auth_repository.dart';
+import 'package:wish_list_mobile/features/auth/email_confirmation_banner.dart';
 import 'package:wish_list_mobile/features/auth/login_screen.dart';
 import 'package:wish_list_mobile/features/auth/profile_settings_screen.dart';
 import 'package:wish_list_mobile/features/items/item_form_screen.dart';
@@ -450,8 +451,29 @@ class _WishListAppState extends State<WishListApp> {
         AppNavDestination(icon: Icons.person_outline, label: s.navProfile),
         AppNavDestination(icon: Icons.celebration_outlined, label: s.navActivities),
       ],
-      body: _buildActiveScreen(s),
+      body: Column(
+        children: [
+          EmailConfirmationBanner(
+            tokens: t,
+            strings: s,
+            emailConfirmed: _currentUser!.emailConfirmed,
+            onResend: _resendConfirmation,
+          ),
+          Expanded(child: _buildActiveScreen(s)),
+        ],
+      ),
     );
+  }
+
+  Future<void> _resendConfirmation() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final s = AppStrings.forLocale(_currentUser?.locale ?? 'es');
+    try {
+      final msg = await widget.authRepository.resendConfirmationEmail();
+      messenger.showSnackBar(SnackBar(content: Text(msg.isEmpty ? s.emailConfirmResendButton : msg)));
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(s.emailConfirmResendButton)));
+    }
   }
 
   Widget _buildActiveScreen(AppStrings s) {
@@ -473,6 +495,9 @@ class _WishListAppState extends State<WishListApp> {
           giftRepository: widget.giftRepository,
         );
       case 2:
+        if (!_currentUser!.emailConfirmed) {
+          return EmailConfirmationSocialLock(tokens: widget.tokens, strings: s);
+        }
         return FriendsListScreen(
           tokens: widget.tokens,
           strings: s,
@@ -482,6 +507,9 @@ class _WishListAppState extends State<WishListApp> {
           giftRepository: widget.giftRepository,
         );
       case 3:
+        if (!_currentUser!.emailConfirmed) {
+          return EmailConfirmationSocialLock(tokens: widget.tokens, strings: s);
+        }
         return UserSearchScreen(
           tokens: widget.tokens,
           strings: s,
@@ -507,6 +535,9 @@ class _WishListAppState extends State<WishListApp> {
         );
       case 5:
       default:
+        if (!_currentUser!.emailConfirmed) {
+          return EmailConfirmationSocialLock(tokens: widget.tokens, strings: s);
+        }
         return ActivitiesListScreen(
           activityRepository: widget.activityRepository,
           strings: s,

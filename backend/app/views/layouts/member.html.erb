@@ -27,6 +27,12 @@
       <% if flash[:alert].present? %>
         <p class="mb-4 text-red-600" role="alert"><%= flash[:alert] %></p>
       <% end %>
+      <% if current_user && !current_user.email_confirmed? %>
+        <div class="mb-4 flex flex-wrap items-center gap-3 border border-amber-300 bg-amber-50 px-3 py-2" role="status">
+          <p><%= t("email_confirmation.resend.banner") %></p>
+          <%= button_to t("email_confirmation.resend.button"), member_email_confirmation_resend_path, method: :post %>
+        </div>
+      <% end %>
       <%= yield %>
     </main>
   </body>

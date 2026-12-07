@@ -23,9 +23,31 @@ module Member
       redirect_to new_session_path
     end
 
-    def hide_member_resource
+    # [REQ-BLOCK-001] [REQ-AUTH-004] Hide unauthorized resources; soft social lock flashes confirm copy.
+    def hide_member_resource(exception = nil)
       skip_authorization
+      if email_confirmation_gate_denial?(exception)
+        return redirect_to member_wishlists_path,
+                           alert: I18n.t("member.errors.email_unconfirmed"),
+                           status: :see_other
+      end
+
       redirect_to member_wishlists_path, alert: I18n.t("member.errors.not_found"), status: :see_other
+    end
+
+    def email_confirmation_gate_denial?(exception)
+      return false if current_user.nil? || SocialAccessGate.allows_social?(current_user)
+      return false if exception.nil?
+
+      policy = exception.policy
+      query = exception.query.to_s
+      case policy
+      when UserPolicy then query == "search?"
+      when FriendshipPolicy then %w[index? create? update?].include?(query)
+      when ActivityPolicy then true
+      when GroupCoGiftPolicy then %w[create? invite?].include?(query)
+      else false
+      end
     end
   end
 end

@@ -5,6 +5,7 @@ Rails.application.routes.draw do
 
   resource :session, only: %i[new create destroy]
   resource :signup, only: %i[new create], controller: "web_signups"
+  get "confirm-email", to: "email_confirmations#show", as: :email_confirmation
   get "terms", to: "legal_pages#terms", as: :terms
   get "privacy", to: "legal_pages#privacy", as: :privacy
 
@@ -60,6 +61,7 @@ Rails.application.routes.draw do
     end
     get "settings", to: "settings#show", as: :settings
     delete "settings/account", to: "settings#destroy_account", as: :settings_account
+    post "email_confirmation/resend", to: "email_confirmations#create", as: :email_confirmation_resend
     resource :notification_preferences, only: %i[show update],
              controller: "notification_preferences",
              path: "settings/notification_preferences"
@@ -110,6 +112,7 @@ Rails.application.routes.draw do
       resource :session, only: %i[create update destroy]
       resource :signup, only: %i[create]
       resource :passwords, only: %i[create]
+      post "email_confirmation/resend", to: "email_confirmations#create"
       resource :account, only: %i[destroy] do
         post :restore
       end

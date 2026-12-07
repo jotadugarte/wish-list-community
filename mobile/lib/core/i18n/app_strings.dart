@@ -160,6 +160,9 @@ class AppStrings {
   final String coGiftingDescription;
   final String coGiftingStart;
   final String coGiftingLeave;
+  final String emailConfirmBanner;
+  final String emailConfirmResendButton;
+  final String emailConfirmSocialLock;
 
   const AppStrings({
     required this.locale,
@@ -318,6 +321,9 @@ class AppStrings {
     required this.coGiftingDescription,
     required this.coGiftingStart,
     required this.coGiftingLeave,
+    required this.emailConfirmBanner,
+    required this.emailConfirmResendButton,
+    required this.emailConfirmSocialLock,
   });
 
   // [REQ-USER-002] Resolves localized strings for 'es' (default) or 'en'.
@@ -529,6 +535,11 @@ class AppStrings {
         'Comparte la reserva de tu regalo e invita a tus amigos a participar. El costo total se dividirá en partes iguales entre todas las personas que se sumen. ¡Un regalo especial, hecho entre todos!',
     coGiftingStart: 'Iniciar Regalo en Equipo',
     coGiftingLeave: 'Salir del Regalo en Equipo',
+    emailConfirmBanner:
+        'Confirma tu correo para desbloquear buscar, amistades y actividades.',
+    emailConfirmResendButton: 'Reenviar correo',
+    emailConfirmSocialLock:
+        'Confirma tu correo para usar buscar, amistades y actividades. Revisa tu bandeja o reenvía el correo.',
   );
 
   static const AppStrings _en = AppStrings(
@@ -691,5 +702,10 @@ class AppStrings {
         'Share your gift reservation and invite your friends to join in. The total cost will be split equally among everyone who participates. A special gift, made possible together!',
     coGiftingStart: 'Start Co-Gifting',
     coGiftingLeave: 'Leave Co-Gifting',
+    emailConfirmBanner:
+        'Confirm your email to unlock search, friendships, and activities.',
+    emailConfirmResendButton: 'Resend email',
+    emailConfirmSocialLock:
+        'Confirm your email to use search, friendships, and activities. Check your inbox or resend the email.',
   );
 }

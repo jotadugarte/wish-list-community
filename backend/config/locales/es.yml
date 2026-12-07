@@ -1,8 +1,27 @@
 es:
+
+  email_confirmation:
+    resend:
+      sent: "Te reenviamos el correo de confirmación."
+      button: Reenviar correo
+      banner: Confirma tu correo para desbloquear buscar, amistades y actividades.
+    mailer:
+      subject: "Confirma tu correo en AMANEE"
+      greeting: "Hola @%{username},"
+      body: "Toca el enlace para confirmar tu correo. Luego, al volver a la app, ya tendrás lo social."
+      ignore: "Si no creaste esta cuenta, ignora este mensaje."
+    page:
+      title: "Confirmación de correo"
+      success_heading: "Correo confirmado"
+      success_body: "Ya puedes usar buscar, amistades y actividades."
+      invalid_heading: "Enlace no válido"
+      invalid_body: "Este enlace venció o no es válido. Pide un reenvío desde la app o la web."
+      cta: "Ir a mi cuenta"
   hello: "Hola mundo"
   member:
     errors:
       not_found: "No encontrado"
+      email_unconfirmed: "Confirma tu correo para usar buscar, amistades y actividades."
       action_failed: "No se pudo completar esa acción."
     notifications:
       empty: "Aún no hay avisos."
@@ -131,6 +150,7 @@ es:
         unauthorized: "No autorizado"
         conflict: "Conflicto de recurso o solicitud duplicada"
         not_found: "No encontrado"
+        email_unconfirmed: "Confirma tu correo para usar buscar, amistades y actividades."
         invalid_credentials: "Correo electrónico o contraseña inválidos"
         terms_required: "Debes aceptar los Términos de Uso para crear una cuenta"
         invalid_search_query: "La búsqueda debe tener entre 2 y 30 caracteres válidos de @username"
