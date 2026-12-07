@@ -38,6 +38,10 @@ import 'package:wish_list_mobile/features/gifts/gift_repository.dart';
 import 'package:wish_list_mobile/features/reservations/reservation_repository.dart';
 import 'package:wish_list_mobile/features/activities/activity_repository.dart';
 import 'package:wish_list_mobile/features/activities/activities_list_screen.dart';
+import 'package:wish_list_mobile/features/home/events_home_repository.dart';
+import 'package:wish_list_mobile/features/home/events_home_screen.dart';
+import 'package:wish_list_mobile/features/notifications/inbox_screen.dart';
+import 'package:wish_list_mobile/features/reservations/my_reservations_screen.dart';
 
 // Entry point for Wish List Community mobile app (iOS & Android).
 // Run with: flutter run --dart-define=API_BASE_URL=https://your-server
@@ -136,7 +140,7 @@ class WishListApp extends StatefulWidget {
 class _WishListAppState extends State<WishListApp> {
   final GlobalKey<NavigatorState> _navKey = GlobalKey<NavigatorState>();
   UserProfile? _currentUser;
-  int _selectedIndex = 0;
+  int _selectedIndex = -1;
   bool _restoring = true;
   SharePayload? _pendingShare;
   UsernameVo? _pendingFriendUsername;
@@ -185,7 +189,7 @@ class _WishListAppState extends State<WishListApp> {
     if (!mounted) return;
     setState(() {
       _currentUser = null;
-      _selectedIndex = 0;
+      _selectedIndex = -1;
     });
   }
 
@@ -438,23 +442,43 @@ class _WishListAppState extends State<WishListApp> {
         onAuthenticated: _onAuthenticated,
       );
     }
+    final darkHome = DesignTokens.forConfiguration(isDark: true);
+    final shellTokens = _selectedIndex < 0 ? darkHome : t;
     return AppNavigationShell(
-      tokens: t,
-      currentIndex: _selectedIndex,
-      onDestinationSelected: (idx) => setState(() => _selectedIndex = idx),
-      appBar: AppBar(title: Text(t.appName)),
+      tokens: shellTokens,
+      currentIndex: _selectedIndex == 0 ? 0 : (_selectedIndex == 2 ? 2 : -1),
+      onDestinationSelected: _onShellDestinationSelected,
+      appBar: AppBar(
+        backgroundColor: shellTokens.surface,
+        foregroundColor: shellTokens.text,
+        title: GestureDetector(
+          onTap: () => setState(() => _selectedIndex = -1),
+          child: Text(t.appName, style: TextStyle(color: shellTokens.primary, fontWeight: FontWeight.w700)),
+        ),
+        actions: [
+          PopupMenuButton<String>(
+            tooltip: s.navAccount,
+            onSelected: _onAccountMenuSelected,
+            itemBuilder: (context) => [
+              PopupMenuItem(value: 'search', child: Text(s.navSearch)),
+              PopupMenuItem(value: 'shared', child: Text(s.navShared)),
+              PopupMenuItem(value: 'reservations', child: Text(s.navReservations)),
+              PopupMenuItem(value: 'notifications', child: Text(s.navNotifications)),
+              PopupMenuItem(value: 'activities', child: Text(s.navActivities)),
+              PopupMenuItem(value: 'profile', child: Text(s.navProfile)),
+            ],
+          ),
+        ],
+      ),
       items: [
-        AppNavDestination(icon: Icons.card_giftcard_outlined, label: s.navWishlists),
-        AppNavDestination(icon: Icons.share_outlined, label: s.navShared),
+        AppNavDestination(icon: Icons.list_alt_outlined, label: s.navWishlists),
+        AppNavDestination(icon: Icons.add_circle_outline, label: s.navAdd),
         AppNavDestination(icon: Icons.people_outline, label: s.navFriends),
-        AppNavDestination(icon: Icons.search, label: s.navSearch),
-        AppNavDestination(icon: Icons.person_outline, label: s.navProfile),
-        AppNavDestination(icon: Icons.celebration_outlined, label: s.navActivities),
       ],
       body: Column(
         children: [
           EmailConfirmationBanner(
-            tokens: t,
+            tokens: shellTokens,
             strings: s,
             emailConfirmed: _currentUser!.emailConfirmed,
             onResend: _resendConfirmation,
@@ -462,6 +486,64 @@ class _WishListAppState extends State<WishListApp> {
           Expanded(child: _buildActiveScreen(s)),
         ],
       ),
+    );
+  }
+
+  void _onShellDestinationSelected(int idx) {
+    if (idx == 1) {
+      _openAddSheet();
+      return;
+    }
+    setState(() => _selectedIndex = idx == 0 ? 0 : 2);
+  }
+
+  void _onAccountMenuSelected(String value) {
+    switch (value) {
+      case 'search':
+        setState(() => _selectedIndex = 3);
+      case 'shared':
+        setState(() => _selectedIndex = 1);
+      case 'reservations':
+        setState(() => _selectedIndex = 6);
+      case 'notifications':
+        setState(() => _selectedIndex = 7);
+      case 'activities':
+        setState(() => _selectedIndex = 5);
+      case 'profile':
+        setState(() => _selectedIndex = 4);
+      default:
+        break;
+    }
+  }
+
+  Future<void> _openAddSheet() async {
+    final s = AppStrings.forLocale(_currentUser?.locale ?? 'es');
+    await showModalBottomSheet<void>(
+      context: _navKey.currentContext ?? context,
+      builder: (ctx) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                title: Text(s.addNewList),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  setState(() => _selectedIndex = 0);
+                  // MyWishlistsScreen owns create; push a snack cue via temporary index.
+                },
+              ),
+              ListTile(
+                title: Text(s.addNewGift),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  setState(() => _selectedIndex = 0);
+                },
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -478,6 +560,13 @@ class _WishListAppState extends State<WishListApp> {
 
   Widget _buildActiveScreen(AppStrings s) {
     switch (_selectedIndex) {
+      case -1:
+        return EventsHomeScreen(
+          tokens: DesignTokens.forConfiguration(isDark: true),
+          strings: s,
+          repository: EventsHomeRepository(apiClient: widget.authRepository.apiClient),
+          onCreateList: () => setState(() => _selectedIndex = 0),
+        );
       case 0:
         return MyWishlistsScreen(
           tokens: widget.tokens,
@@ -528,13 +617,12 @@ class _WishListAppState extends State<WishListApp> {
             if (!mounted) return;
             setState(() {
               _currentUser = null;
-              _selectedIndex = 0;
+              _selectedIndex = -1;
             });
             _navKey.currentState?.popUntil((route) => route.isFirst);
           },
         );
       case 5:
-      default:
         if (!_currentUser!.emailConfirmed) {
           return EmailConfirmationSocialLock(tokens: widget.tokens, strings: s);
         }
@@ -542,6 +630,26 @@ class _WishListAppState extends State<WishListApp> {
           activityRepository: widget.activityRepository,
           strings: s,
           tokens: widget.tokens,
+        );
+      case 6:
+        return MyReservationsScreen(
+          tokens: widget.tokens,
+          strings: s,
+          reservationRepository: widget.reservationRepository,
+          giftRepository: widget.giftRepository,
+        );
+      case 7:
+        return InboxScreen(
+          tokens: widget.tokens,
+          strings: s,
+          notificationRepository: widget.notificationRepository,
+        );
+      default:
+        return EventsHomeScreen(
+          tokens: DesignTokens.forConfiguration(isDark: true),
+          strings: s,
+          repository: EventsHomeRepository(apiClient: widget.authRepository.apiClient),
+          onCreateList: () => setState(() => _selectedIndex = 0),
         );
     }
   }

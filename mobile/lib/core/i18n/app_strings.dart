@@ -27,9 +27,18 @@ class AppStrings {
   final String accountRestoreSubtitle;
   final String navFriends;
   final String navSearch;
+  final String navReservations;
+  final String navNotifications;
   final String navProfile;
   final String navWishlists;
   final String navAdd;
+  final String navAccount;
+  final String eventsHomeHeading;
+  final String eventsHomeEmpty;
+  final String eventsHomeEmptyCta;
+  final String eventsHomeView;
+  final String addNewList;
+  final String addNewGift;
   final String navShared;
   final String myWishlistsTitle;
   final String sharedWithMeTitle;
@@ -188,9 +197,18 @@ class AppStrings {
     required this.accountRestoreSubtitle,
     required this.navFriends,
     required this.navSearch,
+    required this.navReservations,
+    required this.navNotifications,
     required this.navProfile,
     required this.navWishlists,
     required this.navAdd,
+    required this.navAccount,
+    required this.eventsHomeHeading,
+    required this.eventsHomeEmpty,
+    required this.eventsHomeEmptyCta,
+    required this.eventsHomeView,
+    required this.addNewList,
+    required this.addNewGift,
     required this.navShared,
     required this.myWishlistsTitle,
     required this.sharedWithMeTitle,
@@ -400,9 +418,18 @@ class AppStrings {
         'Puedes restaurar tu cuenta dentro de los 30 días posteriores a la desactivación.',
     navFriends: 'Amigos',
     navSearch: 'Buscar',
+    navReservations: 'Reservaciones',
+    navNotifications: 'Avisos',
     navProfile: 'Perfil',
     navWishlists: 'Listas',
     navAdd: 'Agregar',
+    navAccount: 'Mi cuenta',
+    eventsHomeHeading: 'Eventos',
+    eventsHomeEmpty: 'Aún no hay eventos con fecha. Crea una lista con fecha para verla aquí.',
+    eventsHomeEmptyCta: 'Crear lista',
+    eventsHomeView: 'Ver',
+    addNewList: 'Nueva lista',
+    addNewGift: 'Nuevo regalo',
     navShared: 'Compartidas',
     myWishlistsTitle: 'Mis listas de deseos',
     sharedWithMeTitle: 'Compartidas conmigo',
@@ -567,9 +594,18 @@ class AppStrings {
         'You can restore your account within 30 days of deactivation.',
     navFriends: 'Friends',
     navSearch: 'Search',
+    navReservations: 'Reservations',
+    navNotifications: 'Notifications',
     navProfile: 'Profile',
     navWishlists: 'Lists',
     navAdd: 'Add',
+    navAccount: 'My account',
+    eventsHomeHeading: 'Events',
+    eventsHomeEmpty: 'No dated events yet. Create a list with a date to see it here.',
+    eventsHomeEmptyCta: 'Create list',
+    eventsHomeView: 'View',
+    addNewList: 'New list',
+    addNewGift: 'New gift',
     navShared: 'Shared',
     myWishlistsTitle: 'My wishlists',
     sharedWithMeTitle: 'Shared with me',
