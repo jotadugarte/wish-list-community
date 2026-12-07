@@ -52,9 +52,32 @@ module Api
       end
 
       # [REQ-BLOCK-001] Returns 404 Not Found on unauthorized/blocked resources to prevent existence leaks.
-      def handle_not_authorized
+      # [REQ-AUTH-004] Unconfirmed social-lock denials return 403 with stable error_key.
+      def handle_not_authorized(exception = nil)
         skip_policy_scope
+        if email_confirmation_gate_denial?(exception)
+          return render json: {
+            error: I18n.t("api.v1.errors.email_unconfirmed"),
+            error_key: SocialAccessGate::ERROR_KEY
+          }, status: :forbidden
+        end
+
         render json: { error: I18n.t("api.v1.errors.not_found") }, status: :not_found
+      end
+
+      def email_confirmation_gate_denial?(exception)
+        return false if current_user.nil? || SocialAccessGate.allows_social?(current_user)
+        return false if exception.nil?
+
+        policy = exception.policy
+        query = exception.query.to_s
+        case policy
+        when UserPolicy then query == "search?"
+        when FriendshipPolicy then %w[index? create? update?].include?(query)
+        when ActivityPolicy then true
+        when GroupCoGiftPolicy then %w[create? invite?].include?(query)
+        else false
+        end
       end
     end
   end

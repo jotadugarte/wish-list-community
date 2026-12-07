@@ -9,5 +9,11 @@ FactoryBot.define do
     locale { "es" }
     time_zone { "America/Bogota" }
     terms_accepted_at { Time.current }
+    # O3A: legacy / typical fixtures behave as already confirmed. New signups omit this.
+    email_confirmed_at { Time.current }
+
+    trait :unconfirmed do
+      email_confirmed_at { nil }
+    end
   end
 end

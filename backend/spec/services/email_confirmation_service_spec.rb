@@ -6,7 +6,7 @@ RSpec.describe "EmailConfirmationService token + mailer [REQ-AUTH-004] [REQ-AUTH
   include ActiveJob::TestHelper
   include ActiveSupport::Testing::TimeHelpers
 
-  let(:user) { create(:user) }
+  let(:user) { create(:user, :unconfirmed) }
 
   describe ".enqueue_confirmation! [REQ-AUTH-004] O4A O5A" do
     it "enqueues EmailConfirmationMailer for an unconfirmed user [REQ-AUTH-004]" do

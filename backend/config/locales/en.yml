@@ -17,6 +17,7 @@ en:
   member:
     errors:
       not_found: "Not found"
+      email_unconfirmed: "Confirm your email to use search, friendships, and activities."
       action_failed: "That action could not be completed."
     notifications:
       empty: "No notifications yet."
@@ -145,6 +146,7 @@ en:
         unauthorized: "Unauthorized"
         conflict: "Resource conflict or duplicate request"
         not_found: "Not found"
+        email_unconfirmed: "Confirm your email to use search, friendships, and activities."
         invalid_credentials: "Invalid email or password"
         terms_required: "You must accept the Terms of Use to create an account"
         invalid_search_query: "Search query must be between 2 and 30 valid @username characters"

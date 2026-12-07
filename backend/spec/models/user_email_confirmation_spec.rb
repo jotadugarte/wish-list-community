@@ -5,14 +5,14 @@ require "rails_helper"
 RSpec.describe User, "email confirmation [REQ-AUTH-004]" do
   describe "email_confirmed_at column and predicate [REQ-AUTH-004] O3A" do
     it "persists nil email_confirmed_at for new signups [REQ-AUTH-004]" do
-      user = create(:user)
+      user = create(:user, :unconfirmed)
 
       expect(user.email_confirmed_at).to be_nil
       expect(user.email_confirmed?).to be(false)
     end
 
     it "returns true from email_confirmed? when email_confirmed_at is set [REQ-AUTH-004]" do
-      user = create(:user, email_confirmed_at: Time.current)
+      user = create(:user)
 
       expect(user.email_confirmed?).to be(true)
     end

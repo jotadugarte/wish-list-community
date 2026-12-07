@@ -4,13 +4,14 @@
 # Enforces "Block Wins" and strict actor participation checks.
 # Traceability: [REQ-SOC-001], [REQ-BLOCK-001]
 class FriendshipPolicy < ApplicationPolicy
-  # [REQ-SOC-001] Any authenticated active user can list their own friendships.
+  # [REQ-SOC-001] [REQ-AUTH-004] List friendships only when email is confirmed (O2A).
   def index?
-    user.present? && !user.discarded?
+    SocialAccessGate.allows?(user, :friendships)
   end
 
-  # [REQ-SOC-001] [REQ-BLOCK-001] Only the requester can create a friendship if neither user is blocked.
+  # [REQ-SOC-001] [REQ-BLOCK-001] [REQ-AUTH-004] Only the requester can create a friendship if neither user is blocked.
   def create?
+    return false unless SocialAccessGate.allows?(user, :friendships)
     return false if user.nil? || record.nil? || record.addressee.nil?
     return false if user.id != record.requester_id || user.id == record.addressee_id
     return false if record.addressee.discarded?
@@ -19,8 +20,9 @@ class FriendshipPolicy < ApplicationPolicy
     true
   end
 
-  # [REQ-SOC-001] [REQ-BLOCK-001] Only the addressee of a pending request can accept it.
+  # [REQ-SOC-001] [REQ-BLOCK-001] [REQ-AUTH-004] Only the addressee of a pending request can accept it.
   def update?
+    return false unless SocialAccessGate.allows?(user, :friendships)
     return false if user.nil? || record.nil?
     return false unless record.status == "pending" && record.addressee_id == user.id
     return false if blocked_between?(record.requester)

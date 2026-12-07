@@ -3,7 +3,10 @@
 # Pundit policy for group co-gifting pools.
 # Traceability: [REQ-COGIFT-001], [REQ-COGIFT-002], [REQ-COGIFT-004]
 class GroupCoGiftPolicy < ApplicationPolicy
+  # [REQ-COGIFT-001] [REQ-AUTH-004] FC4 — co-gift create requires confirmed email.
   def create?
+    return false unless SocialAccessGate.allows?(user, :co_gift)
+
     user.present? && !user.discarded? && record.is_a?(Reservation) && record.user_id == user.id
   end
 
@@ -13,8 +16,9 @@ class GroupCoGiftPolicy < ApplicationPolicy
     record.viewer_may_see_pool?(user)
   end
 
-  # [REQ-COGIFT-002] O2 — reserver or accepted member with can_invite.
+  # [REQ-COGIFT-002] [REQ-AUTH-004] O2 / FC4 — reserver or accepted member with can_invite; confirmed email.
   def invite?
+    return false unless SocialAccessGate.allows?(user, :co_gift)
     return false unless show_open?
 
     return true if record.reservation.user_id == user.id

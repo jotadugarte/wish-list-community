@@ -17,6 +17,7 @@ es:
   member:
     errors:
       not_found: "No encontrado"
+      email_unconfirmed: "Confirma tu correo para usar buscar, amistades y actividades."
       action_failed: "No se pudo completar esa acción."
     notifications:
       empty: "Aún no hay avisos."
@@ -145,6 +146,7 @@ es:
         unauthorized: "No autorizado"
         conflict: "Conflicto de recurso o solicitud duplicada"
         not_found: "No encontrado"
+        email_unconfirmed: "Confirma tu correo para usar buscar, amistades y actividades."
         invalid_credentials: "Correo electrónico o contraseña inválidos"
         terms_required: "Debes aceptar los Términos de Uso para crear una cuenta"
         invalid_search_query: "La búsqueda debe tener entre 2 y 30 caracteres válidos de @username"
