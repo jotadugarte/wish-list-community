@@ -192,5 +192,5 @@ Rails.application.routes.draw do
     end
   end
 
-  root "rails/health#show"
+  root to: "root#show"
 end
