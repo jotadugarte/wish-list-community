@@ -41,8 +41,9 @@ gem "thruster", require: false
 
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
 # image_processing 2.x no longer depends on ruby-vips; we use ImageProcessing::Vips explicitly.
+# require: false — load only from ItemImageProcessor (scan_js/importmap jobs lack libvips).
 gem "image_processing", "~> 2.0"
-gem "ruby-vips", "~> 2.2"
+gem "ruby-vips", "~> 2.2", require: false
 
 group :development, :test do
   gem "webmock"
