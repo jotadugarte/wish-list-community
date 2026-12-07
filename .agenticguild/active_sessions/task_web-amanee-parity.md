@@ -262,3 +262,40 @@ Locks productivos: **O1A O2A O3A O4B O5A O6A O7A O8A O9A O10A O11A O12A O13(prod
 **Next:** owner launches **`start-task`** (separate run). This explore does not start implementation.
 
 
+
+
+## QA reviewer record — 2026-12-07 (Web + App AMANEE parity)
+
+**Delivery:** not posted  
+**Branch:** `cursor/web-amanee-parity-8e5a`  
+**PR:** https://github.com/jotadugarte/wish-list-community/pull/29  
+**Profile:** `docs/ai/qa_profile.md`  
+**Matrix:** `/cursor/stores/bc-32a5179f-cc50-4940-94d7-70abc32641c4/internal/web-amanee-parity-qa-matrix.md`  
+**Environment:** Ruby 3.4.13 + Postgres 16 + Flutter 3.50.2 / Dart 3.14.2 (ad-hoc install on bare cloud snapshot; no computerUse)
+
+### What was tested (cloud)
+| ID | Result | Evidence |
+| :--- | :--- | :--- |
+| QA-AM-01 | passed | `flutter test test_qa/smoke_amanee_parity_test.dart` LoginScreen light tokens |
+| QA-AM-02 | passed | same file — es/en events-home strings + Mon-first strip |
+| QA-AM-03 | passed | `amanee_css_pipeline_spec.rb` 2/0 |
+| QA-AM-04 | passed | `root_routing_spec.rb` 3/0 |
+| QA-AM-05 | passed | `events_home_feed_query_spec.rb` 4/0 |
+| QA-AM-06 | passed | `member_events_home_shell_spec.rb` 3/0 |
+| QA-AM-07 | passed | `member_agregar_flow_spec.rb` 3/0 |
+| QA-AM-08 | passed | `amanee_surface_smoke_spec.rb` 3/0 |
+| QA-AM-09 | passed | `api/v1/events_home_spec.rb` 2/0 |
+| QA-AM-10 | passed | `events_home_test.dart` 2/0 |
+| QA-AM-11 | passed | `app_screens_test.dart` 9/0 |
+| QA-AM-12 | passed | `flutter analyze` clean; `flutter test` **132 passed, 1 skipped** |
+| QA-AM-13 | passed | full RSpec **696 examples, 0 failures** |
+| QA-AM-14 | owner to run | real-browser visual vs Ñata mock |
+| QA-AM-15 | owner to run | Flutter simulator/device events home |
+| QA-AM-16 | out of scope | live SMTP/FCM/computerUse |
+
+### Notes
+- Initial Flutter smoke compile error was a **test-scaffolding mistake** in the temporary QA file (`DesignTokens.colors`); corrected in temp file only — no product code changed. Re-run passed.
+- Temp QA files removed after pass: `mobile/test_qa/smoke_amanee_parity_test.dart`.
+- **Product bugs found in cloud rows:** none.
+- Cloud environment lacked Ruby/Flutter/Postgres at start; installed ad-hoc for this pass. Prefer baking them into the Cursor Environment (dashboard) for future agents.
+
