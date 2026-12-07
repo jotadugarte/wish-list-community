@@ -15,7 +15,7 @@ Both clients consume the following semantic design tokens so the entire visual i
 | Token Category | Semantic Keys | Web Target (`Tailwind CSS`) | Mobile Target (`Flutter ThemeData`) |
 | :--- | :--- | :--- | :--- |
 | **Color Palette (Light & Dark)** | `bg`, `surface`, `text`, `muted`, `primary`, `primaryFg`, `accent`, `accentBg`, `border`, `specBg` | CSS Custom Properties (`--c-bg`, `--c-primary`, etc.) | `ColorScheme` + custom `AppColors` `ThemeExtension` |
-| **Typography** | `headingFont`, `bodyFont`, `headingWeight` | Google Fonts + `font-display` / `font-sans` | `google_fonts` package (`TextTheme`) |
+| **Typography** | `headingFont`, `bodyFont`, `headingWeight` | Google Fonts + `font-display` / `font-sans` | Bundled `pubspec` fonts (`Fredoka` / `Plus Jakarta Sans` via `TextTheme`) |
 | **Iconography** | `iconStyle` (`minimal`, `solid-pill`, `pastel-circle`, `brutalist-sticker`, `gradient-badge`, `filled-bold`, `dashed-tag`, `duotone-ring`) | SVG stroke/container utility classes | Custom `AppIconBadge` widget |
 | **Navigation Layout** | `navStructure` (`4-tabs`, `5-tabs-fab`, `floating-pill`, `3-tabs-top-bar`) | Responsive bottom/side navigation partial | `AppScaffold` navigation bar adapter |
 

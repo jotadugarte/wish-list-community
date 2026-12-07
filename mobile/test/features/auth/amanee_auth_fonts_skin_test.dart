@@ -9,7 +9,7 @@ import 'package:wish_list_mobile/features/auth/auth_repository.dart';
 import 'package:wish_list_mobile/features/auth/login_screen.dart';
 import 'package:wish_list_mobile/features/auth/sign_up_screen.dart';
 
-// [REQ-MOB-001] O3A/O9A — Fredoka/Plus Jakarta must resolve via google_fonts on auth.
+// [REQ-MOB-001] O3A/O9A — Fredoka/Plus Jakarta must resolve via bundled fonts on auth.
 AuthRepository _authRepo() {
   final storage = InMemoryTokenStorage();
   return AuthRepository(
