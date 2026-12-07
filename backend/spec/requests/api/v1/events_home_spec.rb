@@ -49,4 +49,18 @@ RSpec.describe "API v1 events home [REQ-ARCH-001] [REQ-WISH-007]", type: :reques
     expect(response.parsed_body["cards"]).to eq([])
     expect(response.parsed_body["empty"]).to eq(true)
   end
+
+  it "returns truncated true when more than 100 cards match the day [REQ-WISH-007]" do
+    max = EventsHomeFeed::MAX_CARDS
+    (max + 1).times do |i|
+      create(:wishlist, owner: user, title: "API Party #{i}", privacy_mode: "friends", event_date: today)
+    end
+
+    auth_get "/api/v1/events_home"
+    expect(response).to have_http_status(:ok)
+    body = response.parsed_body
+    expect(body["cards"].size).to eq(max)
+    expect(body["truncated"]).to eq(true)
+    expect(body["empty"]).to eq(false)
+  end
 end

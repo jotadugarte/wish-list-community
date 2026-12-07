@@ -63,4 +63,15 @@ RSpec.describe EventsHomeFeedQuery, type: :service do
     expect(feed.cards).to be_empty
     expect(Object.const_defined?(:Event)).to eq(false)
   end
+
+  it "caps cards at MAX_CARDS and sets truncated when more match [REQ-WISH-007]" do
+    max = EventsHomeFeed::MAX_CARDS
+    (max + 1).times do |i|
+      create(:wishlist, owner: viewer, title: "Party #{i}", privacy_mode: "friends", event_date: today)
+    end
+
+    feed = described_class.call(viewer: viewer, on_date: today)
+    expect(feed.cards.size).to eq(max)
+    expect(feed.truncated?).to eq(true)
+  end
 end

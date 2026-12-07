@@ -558,7 +558,7 @@ class _WishListAppState extends State<WishListApp> {
       return;
     }
     if (lists.isEmpty) {
-      _snack(s.shareNoWishlistsSnack);
+      _snack(s.giftPickerEmpty);
       setState(() => _selectedIndex = 0);
       return;
     }
@@ -636,98 +636,125 @@ class _WishListAppState extends State<WishListApp> {
   Widget _buildActiveScreen(AppStrings s) {
     switch (_selectedIndex) {
       case -1:
-        return EventsHomeScreen(
-          tokens: DesignTokens.forConfiguration(isDark: true),
-          strings: s,
-          repository: EventsHomeRepository(apiClient: widget.authRepository.apiClient),
-          onCreateList: () => setState(() => _selectedIndex = 0),
-          onOpenWishlist: _openWishlistFromEvents,
-        );
+        return _eventsHomeScreen(s);
       case 0:
-        return MyWishlistsScreen(
-          tokens: widget.tokens,
-          strings: s,
-          wishlistRepository: widget.wishlistRepository,
-          reservationRepository: widget.reservationRepository,
-          giftRepository: widget.giftRepository,
-        );
+        return _myWishlistsScreen(s);
       case 1:
-        return SharedWishlistsScreen(
-          tokens: widget.tokens,
-          strings: s,
-          wishlistRepository: widget.wishlistRepository,
-          reservationRepository: widget.reservationRepository,
-          giftRepository: widget.giftRepository,
-        );
+        return _sharedWishlistsScreen(s);
       case 2:
-        if (!_currentUser!.emailConfirmed) {
-          return EmailConfirmationSocialLock(tokens: widget.tokens, strings: s);
-        }
-        return FriendsListScreen(
-          tokens: widget.tokens,
-          strings: s,
-          socialRepository: widget.socialRepository,
-          wishlistRepository: widget.wishlistRepository,
-          reservationRepository: widget.reservationRepository,
-          giftRepository: widget.giftRepository,
-        );
+        return _friendsOrLock(s);
       case 3:
-        if (!_currentUser!.emailConfirmed) {
-          return EmailConfirmationSocialLock(tokens: widget.tokens, strings: s);
-        }
-        return UserSearchScreen(
-          tokens: widget.tokens,
-          strings: s,
-          socialRepository: widget.socialRepository,
-        );
+        return _searchOrLock(s);
       case 4:
-        return ProfileSettingsScreen(
-          tokens: widget.tokens,
-          strings: s,
-          user: _currentUser!,
-          authRepository: widget.authRepository,
-          notificationRepository: widget.notificationRepository,
-          onOpenLegalUri: _openLegalUri,
-          onSignedOut: () async {
-            await widget.pushRegistration.unregisterOnLogout();
-            if (!mounted) return;
-            setState(() {
-              _currentUser = null;
-              _selectedIndex = -1;
-            });
-            _navKey.currentState?.popUntil((route) => route.isFirst);
-          },
-        );
+        return _profileScreen(s);
       case 5:
-        if (!_currentUser!.emailConfirmed) {
-          return EmailConfirmationSocialLock(tokens: widget.tokens, strings: s);
-        }
-        return ActivitiesListScreen(
-          activityRepository: widget.activityRepository,
-          strings: s,
-          tokens: widget.tokens,
-        );
+        return _activitiesOrLock(s);
       case 6:
-        return MyReservationsScreen(
-          tokens: widget.tokens,
-          strings: s,
-          reservationRepository: widget.reservationRepository,
-          giftRepository: widget.giftRepository,
-        );
+        return _reservationsScreen(s);
       case 7:
-        return InboxScreen(
-          tokens: widget.tokens,
-          strings: s,
-          notificationRepository: widget.notificationRepository,
-        );
+        return _inboxScreen(s);
       default:
-        return EventsHomeScreen(
-          tokens: DesignTokens.forConfiguration(isDark: true),
-          strings: s,
-          repository: EventsHomeRepository(apiClient: widget.authRepository.apiClient),
-          onCreateList: () => setState(() => _selectedIndex = 0),
-          onOpenWishlist: _openWishlistFromEvents,
-        );
+        return _eventsHomeScreen(s);
     }
+  }
+
+  Widget _eventsHomeScreen(AppStrings s) {
+    return EventsHomeScreen(
+      tokens: DesignTokens.forConfiguration(isDark: true),
+      strings: s,
+      repository: EventsHomeRepository(apiClient: widget.authRepository.apiClient),
+      onCreateList: () => setState(() => _selectedIndex = 0),
+      onOpenWishlist: _openWishlistFromEvents,
+    );
+  }
+
+  Widget _myWishlistsScreen(AppStrings s) {
+    return MyWishlistsScreen(
+      tokens: widget.tokens,
+      strings: s,
+      wishlistRepository: widget.wishlistRepository,
+      reservationRepository: widget.reservationRepository,
+      giftRepository: widget.giftRepository,
+    );
+  }
+
+  Widget _sharedWishlistsScreen(AppStrings s) {
+    return SharedWishlistsScreen(
+      tokens: widget.tokens,
+      strings: s,
+      wishlistRepository: widget.wishlistRepository,
+      reservationRepository: widget.reservationRepository,
+      giftRepository: widget.giftRepository,
+    );
+  }
+
+  Widget _socialLock(AppStrings s) =>
+      EmailConfirmationSocialLock(tokens: widget.tokens, strings: s);
+
+  Widget _friendsOrLock(AppStrings s) {
+    if (!_currentUser!.emailConfirmed) return _socialLock(s);
+    return FriendsListScreen(
+      tokens: widget.tokens,
+      strings: s,
+      socialRepository: widget.socialRepository,
+      wishlistRepository: widget.wishlistRepository,
+      reservationRepository: widget.reservationRepository,
+      giftRepository: widget.giftRepository,
+    );
+  }
+
+  Widget _searchOrLock(AppStrings s) {
+    if (!_currentUser!.emailConfirmed) return _socialLock(s);
+    return UserSearchScreen(
+      tokens: widget.tokens,
+      strings: s,
+      socialRepository: widget.socialRepository,
+    );
+  }
+
+  Widget _profileScreen(AppStrings s) {
+    return ProfileSettingsScreen(
+      tokens: widget.tokens,
+      strings: s,
+      user: _currentUser!,
+      authRepository: widget.authRepository,
+      notificationRepository: widget.notificationRepository,
+      onOpenLegalUri: _openLegalUri,
+      onSignedOut: () async {
+        await widget.pushRegistration.unregisterOnLogout();
+        if (!mounted) return;
+        setState(() {
+          _currentUser = null;
+          _selectedIndex = -1;
+        });
+        _navKey.currentState?.popUntil((route) => route.isFirst);
+      },
+    );
+  }
+
+  Widget _activitiesOrLock(AppStrings s) {
+    if (!_currentUser!.emailConfirmed) return _socialLock(s);
+    return ActivitiesListScreen(
+      activityRepository: widget.activityRepository,
+      strings: s,
+      tokens: widget.tokens,
+    );
+  }
+
+  Widget _reservationsScreen(AppStrings s) {
+    return MyReservationsScreen(
+      tokens: widget.tokens,
+      strings: s,
+      reservationRepository: widget.reservationRepository,
+      giftRepository: widget.giftRepository,
+    );
+  }
+
+  Widget _inboxScreen(AppStrings s) {
+    return InboxScreen(
+      tokens: widget.tokens,
+      strings: s,
+      notificationRepository: widget.notificationRepository,
+    );
   }
 }

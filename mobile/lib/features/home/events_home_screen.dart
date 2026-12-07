@@ -126,6 +126,10 @@ class _EventsHomeScreenState extends State<EventsHomeScreen> {
                       onTap: () => widget.onOpenWishlist?.call(card.wishlistId),
                     ),
                   ),
+                if (feed.truncated) ...[
+                  const SizedBox(height: 12),
+                  Text(s.eventsHomeTruncated, style: TextStyle(color: t.text)),
+                ],
               ],
             ],
           );

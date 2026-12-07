@@ -37,8 +37,10 @@ class AppStrings {
   final String eventsHomeEmpty;
   final String eventsHomeEmptyCta;
   final String eventsHomeView;
+  final String eventsHomeTruncated;
   final String addNewList;
   final String addNewGift;
+  final String giftPickerEmpty;
   final String navShared;
   final String myWishlistsTitle;
   final String sharedWithMeTitle;
@@ -209,8 +211,10 @@ class AppStrings {
     required this.eventsHomeEmpty,
     required this.eventsHomeEmptyCta,
     required this.eventsHomeView,
+    required this.eventsHomeTruncated,
     required this.addNewList,
     required this.addNewGift,
+    required this.giftPickerEmpty,
     required this.navShared,
     required this.myWishlistsTitle,
     required this.sharedWithMeTitle,
@@ -445,8 +449,10 @@ class AppStrings {
     eventsHomeEmpty: 'Aún no hay eventos con fecha. Crea una lista con fecha para verla aquí.',
     eventsHomeEmptyCta: 'Crear lista',
     eventsHomeView: 'Ver',
+    eventsHomeTruncated: 'Hay más eventos este día; se muestran los primeros 100.',
     addNewList: 'Nueva lista',
     addNewGift: 'Nuevo regalo',
+    giftPickerEmpty: 'Primero crea una lista para poder agregar un regalo.',
     navShared: 'Compartidas',
     myWishlistsTitle: 'Mis listas de deseos',
     sharedWithMeTitle: 'Compartidas conmigo',
@@ -623,8 +629,10 @@ class AppStrings {
     eventsHomeEmpty: 'No dated events yet. Create a list with a date to see it here.',
     eventsHomeEmptyCta: 'Create list',
     eventsHomeView: 'View',
+    eventsHomeTruncated: 'More events exist for this day; showing the first 100.',
     addNewList: 'New list',
     addNewGift: 'New gift',
+    giftPickerEmpty: 'Create a list first so you can add a gift.',
     navShared: 'Shared',
     myWishlistsTitle: 'My wishlists',
     sharedWithMeTitle: 'Shared with me',
