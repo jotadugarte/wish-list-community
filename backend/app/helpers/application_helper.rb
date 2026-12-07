@@ -1,2 +1,26 @@
+# frozen_string_literal: true
+
+# Shared Hotwire view helpers. Traceability: [REQ-ARCH-001]
 module ApplicationHelper
+  AMANEE_APPEARANCES = %w[light dark].freeze
+
+  # [REQ-ARCH-001] Pre-condition: appearance is light|dark.
+  # Post-condition: returns an inline style attribute for AMANEE CSS variables.
+  def amanee_theme_style(appearance: "light")
+    key = appearance.to_s
+    raise ArgumentError, "Pre-condition failed: unknown AMANEE appearance" unless AMANEE_APPEARANCES.include?(key)
+
+    catalog = SharedDesignTokens.load
+    variables = catalog.css_variables(palette_id: catalog.default_palette_id, appearance: key)
+    style = variables.map { |name, value| "#{name}:#{value}" }.join(";")
+    raise "Post-condition failed: AMANEE theme style blank" if style.empty?
+
+    style
+  end
+
+  # [REQ-ARCH-001] Resolves light forms vs dark home (O3A) for the active layout.
+  def amanee_appearance
+    appearance = content_for?(:amanee_appearance) ? content_for(:amanee_appearance).to_s : "light"
+    AMANEE_APPEARANCES.include?(appearance) ? appearance : "light"
+  end
 end

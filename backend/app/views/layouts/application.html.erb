@@ -19,12 +19,13 @@
     <link rel="apple-touch-icon" href="/icon.png">
 
     <%# Includes all stylesheet files in app/assets/stylesheets %>
-    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+    <style>:root{<%= amanee_theme_style(appearance: amanee_appearance) %>}</style>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
-    <main class="container mx-auto mt-28 px-5 flex">
+  <body class="amanee-theme-light min-h-screen" style="background:var(--c-bg);color:var(--c-text)" data-amanee-appearance="<%= amanee_appearance %>">
+    <main class="container mx-auto mt-28 px-5 flex w-full">
       <%= yield %>
     </main>
   </body>

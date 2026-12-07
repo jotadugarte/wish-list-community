@@ -15,9 +15,11 @@ RSpec.describe "AMANEE web CSS pipeline [REQ-ARCH-001]", type: :request do
   ].freeze
 
   def stylesheet_href_from(html)
-    match = html.match(/href="([^"]+\.css[^"]*)"/)
-    expect(match).to be_present, "expected a stylesheet link on the page"
-    match[1]
+    hrefs = html.scan(/href="([^"]+\.css[^"]*)"/).flatten
+    expect(hrefs).not_to be_empty, "expected a stylesheet link on the page"
+    tailwind = hrefs.find { |href| href.include?("tailwind") }
+    expect(tailwind).to be_present, "expected a Tailwind stylesheet link (got #{hrefs.inspect})"
+    tailwind
   end
 
   def fetch_stylesheet!(href)

@@ -5,10 +5,11 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
-    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+    <style>:root{<%= amanee_theme_style(appearance: amanee_appearance) %>}</style>
     <%= javascript_importmap_tags %>
   </head>
-  <body>
+  <body class="amanee-theme-light min-h-screen" style="background:var(--c-bg);color:var(--c-text)" data-amanee-appearance="<%= amanee_appearance %>">
     <header class="container mx-auto px-5 py-4 border-b">
       <nav class="flex gap-4 items-center">
         <strong><%= t("admin.nav.brand") %></strong>

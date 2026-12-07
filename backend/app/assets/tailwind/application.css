@@ -1,1 +1,13 @@
 @import "tailwindcss";
+
+/*
+ * AMANEE bridge: CSS variables are injected on :root by layouts via SharedDesignTokens.
+ * Utility classes below map common surfaces without inventing a parallel palette.
+ */
+@layer base {
+  body.amanee-theme,
+  body.amanee-theme-light {
+    background-color: var(--c-bg);
+    color: var(--c-text);
+  }
+}
