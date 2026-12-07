@@ -118,6 +118,7 @@ Rails.application.routes.draw do
         post :restore
       end
       get "me" => "profiles#show"
+      get "events_home" => "events_home#show"
       get "users/search" => "users#search", as: :search_users
       get "users/:username/wishlists" => "user_wishlists#index", as: :user_wishlists
       get "users/:username" => "users#show", as: :user
