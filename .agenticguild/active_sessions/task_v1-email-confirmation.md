@@ -6,7 +6,7 @@
 **Base:** `origin/main` @ `70c4b7a` (Merge PR #24 — don't-repeat last year gift)  
 **Started:** 2026-11-28 (America/Costa_Rica)  
 **Resumed:** 2026-12-06 (America/Costa_Rica) — session file recreated from durable explore doc; **O1 LOCKED C** (Ceci / Trello 2026-12-05 CR)  
-**Status:** start-task **Phase 3 COMPLETE** (hands-off). All 12 plan steps green. Branch `cursor/v1-email-confirmation-b6f4`. Local: RSpec 672/0, flutter analyze clean, flutter test 130/0. Draft PR #28. Awaiting QA / finish-branch Ready + CI green → coordinator merges.
+**Status:** start-task **Phase 3 COMPLETE** (hands-off). All 12 steps green. Rebased onto `origin/main` @ `c1bfd61` (#26 naming + gem bumps). Head after rebase: see git. Local post-rebase: RSpec 675/0, flutter analyze clean, flutter test 130/0. PR #28 Ready — do not merge from worker; coordinator merges when CI green.
 **Durable explore doc:** `/cursor/stores/bc-32a5179f-cc50-4940-94d7-70abc32641c4/docs/explore-v1-email-confirmation.md`  
 **Owner language:** español cotidiano (“en cristiano”); teléfono vs web primero; una carta O* a la vez; A/B/C cortos.  
 **Paridad:** web (Hotwire) + Flutter — misma capacidad.  
