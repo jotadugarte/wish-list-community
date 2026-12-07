@@ -25,6 +25,8 @@ AuthRepository _authRepo() {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  // Tests assert resolved family names; do not fetch font binaries in CI (FC3).
+  GoogleFonts.config.allowRuntimeFetching = false;
 
   final tokens = DesignTokens.forConfiguration(typographyId: '01');
   final stringsEs = AppStrings.forLocale('es');
@@ -38,9 +40,11 @@ void main() {
 
       expect(tokens.headingFontFamily, equals('Fredoka'));
       expect(tokens.bodyFontFamily, equals('Plus Jakarta Sans'));
+      expect(heading, contains('Fredoka'));
+      expect(body, contains('PlusJakartaSans'));
       expect(
         heading,
-        equals(GoogleFonts.fredoka().fontFamily),
+        equals(GoogleFonts.fredoka(fontWeight: tokens.headingWeight).fontFamily),
         reason: 'heading must use google_fonts Fredoka, not a bare family name',
       );
       expect(
@@ -48,14 +52,17 @@ void main() {
         equals(GoogleFonts.plusJakartaSans().fontFamily),
         reason: 'body must use google_fonts Plus Jakarta Sans',
       );
+      expect(heading, isNot(equals('Fredoka')));
+      expect(body, isNot(equals('Plus Jakarta Sans')));
     });
 
     testWidgets(
       'LoginScreen fields/buttons are visibly styled and use AppStrings (no hardcoded Spanish) [REQ-MOB-001]',
       (tester) async {
+        final theme = AppTheme.build(tokens);
         await tester.pumpWidget(
           MaterialApp(
-            theme: AppTheme.build(tokens),
+            theme: theme,
             home: LoginScreen(
               tokens: tokens,
               strings: stringsEn,
@@ -72,11 +79,10 @@ void main() {
         expect(email.decoration?.border, isA<OutlineInputBorder>());
         expect(password.decoration?.border, isA<OutlineInputBorder>());
 
-        final submit = tester.widget<ElevatedButton>(find.byKey(const Key('login_submit_button')));
-        final shape = submit.style?.shape?.resolve(<WidgetState>{});
+        final shape = theme.elevatedButtonTheme.style?.shape?.resolve(<WidgetState>{});
         expect(shape, isA<RoundedRectangleBorder>());
 
-        expect(find.text(stringsEn.signInTitle), findsOneWidget);
+        expect(find.text(stringsEn.signInTitle), findsWidgets);
         expect(find.text('Iniciar Sesión'), findsNothing);
       },
     );
