@@ -43,8 +43,8 @@ class GroupCoGiftService
       GroupCoGiftNotifier.notify!(
         users: [ invitee ],
         event_key: "group_co_gift.invited",
-        title: I18n.t("notifications.group_co_gift.invited.title", default: "Shared gift invite"),
-        body: I18n.t("notifications.group_co_gift.invited.body", default: "You were invited to a shared gift."),
+        title: I18n.t("notifications.group_co_gift.invited.title", default: "Co-Gifting invite"),
+        body: I18n.t("notifications.group_co_gift.invited.body", default: "You were invited to a Co-Gifting pool."),
         payload: { group_co_gift_id: pool.id, membership_id: membership.id },
         exclude_user_ids: [ owner_id ]
       )
@@ -134,7 +134,7 @@ class GroupCoGiftService
     GroupCoGiftNotifier.notify!(
       users: [ member, pool.reservation.user ],
       event_key: "group_co_gift.removed",
-      title: I18n.t("notifications.group_co_gift.removed.title", default: "Removed from shared gift"),
+      title: I18n.t("notifications.group_co_gift.removed.title", default: "Removed from Co-Gifting"),
       body: I18n.t("notifications.group_co_gift.removed.body", default: ""),
       payload: { group_co_gift_id: pool.id, membership_id: membership.id },
       exclude_user_ids: [ pool.reservation.item.wishlist.owner_id, actor.id ]

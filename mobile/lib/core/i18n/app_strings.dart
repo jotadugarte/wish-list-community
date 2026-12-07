@@ -155,6 +155,10 @@ class AppStrings {
   final String activityStatusCancelledLabel;
   final String dialogCancelLabel;
   final String dialogOkLabel;
+  final String coGiftingLabel;
+  final String coGiftingDescription;
+  final String coGiftingStart;
+  final String coGiftingLeave;
 
   const AppStrings({
     required this.locale,
@@ -308,6 +312,10 @@ class AppStrings {
     required this.activityStatusCancelledLabel,
     required this.dialogCancelLabel,
     required this.dialogOkLabel,
+    required this.coGiftingLabel,
+    required this.coGiftingDescription,
+    required this.coGiftingStart,
+    required this.coGiftingLeave,
   });
 
   // [REQ-USER-002] Resolves localized strings for 'es' (default) or 'en'.
@@ -513,6 +521,11 @@ class AppStrings {
     legalOpenFailedSnack: 'No se pudo abrir el enlace',
     dialogCancelLabel: 'Cancelar',
     dialogOkLabel: 'OK',
+    coGiftingLabel: 'Regalo en Equipo',
+    coGiftingDescription:
+        'Comparte la reserva de tu regalo e invita a tus amigos a participar. El costo total se dividirá en partes iguales entre todas las personas que se sumen. ¡Un regalo especial, hecho entre todos!',
+    coGiftingStart: 'Iniciar Regalo en Equipo',
+    coGiftingLeave: 'Salir del Regalo en Equipo',
   );
 
   static const AppStrings _en = AppStrings(
@@ -669,5 +682,10 @@ class AppStrings {
     legalOpenFailedSnack: 'Could not open the link',
     dialogCancelLabel: 'Cancel',
     dialogOkLabel: 'OK',
+    coGiftingLabel: 'Co-Gifting',
+    coGiftingDescription:
+        'Share your gift reservation and invite your friends to join in. The total cost will be split equally among everyone who participates. A special gift, made possible together!',
+    coGiftingStart: 'Start Co-Gifting',
+    coGiftingLeave: 'Leave Co-Gifting',
   );
 }

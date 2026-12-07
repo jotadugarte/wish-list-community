@@ -1,49 +1,53 @@
 en:
   group_co_gifting:
-    label: "Shared gift (temp)"
-    start: "Start shared gift"
+    label: "Co-Gifting"
+    description: "Share your gift reservation and invite your friends to join in. The total cost will be split equally among everyone who participates. A special gift, made possible together!"
+    start: "Start Co-Gifting"
+    leave: "Leave Co-Gifting"
     invite: "Invite"
     invite_friend_id: "Friend user id"
+    started: "Co-Gifting started"
+    invited: "Invite sent"
   notifications:
     group_co_gift:
       invited:
-        title: "Shared gift invite"
-        body: "You were invited to join a shared gift."
+        title: "Co-Gifting invite"
+        body: "You were invited to join a Co-Gifting pool."
       accepted:
-        title: "Shared gift accepted"
-        body: "Someone accepted the shared gift invite."
+        title: "Co-Gifting accepted"
+        body: "Someone accepted the Co-Gifting invite."
       declined:
-        title: "Shared gift declined"
-        body: "Someone declined the shared gift invite."
+        title: "Co-Gifting declined"
+        body: "Someone declined the Co-Gifting invite."
       joined:
-        title: "Joined shared gift"
-        body: "A friend joined the shared gift."
+        title: "Joined Co-Gifting"
+        body: "A friend joined the Co-Gifting pool."
       left:
-        title: "Left shared gift"
-        body: "A friend left the shared gift."
+        title: "Left Co-Gifting"
+        body: "A friend left the Co-Gifting pool."
       removed:
-        title: "Removed from shared gift"
-        body: "A member was removed from the shared gift."
+        title: "Removed from Co-Gifting"
+        body: "A member was removed from the Co-Gifting pool."
       extended:
-        title: "Shared gift extended"
+        title: "Co-Gifting extended"
         body: "The reservation date was extended."
       canceled:
-        title: "Shared gift canceled"
-        body: "The shared gift reservation was canceled."
+        title: "Co-Gifting canceled"
+        body: "The Co-Gifting reservation was canceled."
       purchased:
-        title: "Shared gift purchased"
-        body: "The shared gift was marked purchased."
+        title: "Co-Gifting purchased"
+        body: "The Co-Gifting gift was marked purchased."
       delivered:
-        title: "Shared gift delivered"
-        body: "The shared gift was marked delivered."
+        title: "Co-Gifting delivered"
+        body: "The Co-Gifting gift was marked delivered."
       received:
-        title: "Shared gift received"
+        title: "Co-Gifting received"
         body: "The gift was confirmed received."
       grace_started:
-        title: "Shared gift in grace"
-        body: "The shared gift reservation entered grace."
+        title: "Co-Gifting in grace"
+        body: "The Co-Gifting reservation entered grace."
       auto_released:
-        title: "Shared gift released"
-        body: "The shared gift reservation was auto-released."
+        title: "Co-Gifting released"
+        body: "The Co-Gifting reservation was auto-released."
       thank_you:
         title: "Thank you"

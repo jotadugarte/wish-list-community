@@ -3,9 +3,10 @@
 ## Unreleased
 
 ### Added
+- Locked Group Co-Gifting product labels (Trello Ceci 2026-12-05): EN «Co-Gifting» / ES «Regalo en Equipo» plus share description copy in Rails locales + Flutter `AppStrings`; Hotwire + Flutter parity; domain ids unchanged (`GroupCoGift*`, `group_co_gifting.*` keys).
 - v1 don't-repeat last-year gift tip (PR #24): soft private tip of activity-scoped received gift titles when opening a peer list; join/create opt-out (`hide_received_gift_tip`); titles only (never gifter); API + Hotwire + Flutter parity (`REQ-ACT-006`).
 - Validate price against link (best-effort): OpenGraph/product/JSON-LD suggested `price_cents` + ISO currency on `POST /api/v1/link_previews` and Hotwire `POST /app/link_previews`; Flutter + Hotwire confirm fills form fields (`REQ-ITEM-006`).
-- v1 Group Co-Gifting (PR #22): personal-list shared-gift pools on one reservation (`GroupCoGift` / memberships), hybrid invite authorize, pool-only placeholder label, Path 1 reserver-only, leave/remove/Block+unfriend cleanup, full O6A notifs + thank-you fan-out, API + Hotwire + Flutter My Reservations parity. Product display name remains placeholder (Trello pending).
+- v1 Group Co-Gifting (PR #22): personal-list shared-gift pools on one reservation (`GroupCoGift` / memberships), hybrid invite authorize, pool-only label via stable `label_key`, Path 1 reserver-only, leave/remove/Block+unfriend cleanup, full O6A notifs + thank-you fan-out, API + Hotwire + Flutter My Reservations parity.
 - v1 Sprint B Activities (PR #21): activity-scoped wishlists, budget enforcement, visibility/seal gates, reservation limits (SS=1 / open N freeze), gift Path 1/2 + grace, FC2A cleanup, O6A notifications, API + Hotwire + Flutter board parity.
 - Sprint 9 Mobile Wrap-Up (PR #16): Flutter Share-to-App + deep links (friend/secret), client image compress + multipart, FCM bind/rebind/unbind, inbox + notification prefs; Hotwire Member `/app` shell parity; public bilingual `/terms` `/privacy`. Ops follow-ups: prod host swap, Google FCM keys, legal-text approval, owner device QA.
 - Admin Brand / Style Guide (PR #17): admin-only `GET /admin/style_guide` with shared `design/design_tokens.json` (web preview + HTML phone mock; Flutter additive catalog reader).

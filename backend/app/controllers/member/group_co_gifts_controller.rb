@@ -17,7 +17,7 @@ module Member
       reservation = Reservation.find(params[:reservation_id])
       authorize reservation, :create?, policy_class: GroupCoGiftPolicy
       GroupCoGiftService.create_pool!(reservation: reservation, actor: current_user)
-      redirect_to member_reservations_path, notice: t("group_co_gifting.started", default: "Shared gift started"), status: :see_other
+      redirect_to member_reservations_path, notice: t("group_co_gifting.started"), status: :see_other
     rescue GroupCoGiftService::Error => e
       skip_authorization unless @_pundit_policy_authorized
       redirect_to member_reservations_path, alert: e.message, status: :see_other
@@ -28,7 +28,7 @@ module Member
       authorize pool, :invite?
       invitee = User.kept.find(params.require(:invitee_id))
       GroupCoGiftService.invite!(pool: pool, actor: current_user, invitee: invitee)
-      redirect_to member_reservations_path, notice: t("group_co_gifting.invited", default: "Invite sent"), status: :see_other
+      redirect_to member_reservations_path, notice: t("group_co_gifting.invited"), status: :see_other
     rescue GroupCoGiftService::Error, ActiveRecord::RecordNotFound => e
       skip_authorization unless @_pundit_policy_authorized
       redirect_to member_reservations_path, alert: e.message, status: :see_other

@@ -58,7 +58,7 @@ class ReservationModel {
   }
 }
 
-// Group co-gifting pool payload (placeholder product label via label_key).
+// Group co-gifting pool payload (UI label via stable label_key → locale/AppStrings).
 // Traceability: [REQ-COGIFT-001], [REQ-COGIFT-004]
 class GroupCoGiftModel {
   final int id;

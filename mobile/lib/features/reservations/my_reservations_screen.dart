@@ -105,10 +105,8 @@ class _MyReservationsScreenState extends State<MyReservationsScreen> {
     final names = pool.memberships
         .map((m) => m.username == null ? '#${m.userId}' : '@${m.username}')
         .join(', ');
-    // Placeholder product copy until Trello name lands (never hard-code Cooperacha).
-    final label = widget.strings.locale == 'en'
-        ? 'Shared gift (temp)'
-        : 'Regalo compartido (temp)';
+    // Product label from AppStrings (Trello lock: Co-Gifting / Regalo en Equipo).
+    final label = widget.strings.coGiftingLabel;
     return names.isEmpty ? label : '$label · $names';
   }
 
@@ -133,11 +131,7 @@ class _MyReservationsScreenState extends State<MyReservationsScreen> {
       actions.add(
         TextButton(
           onPressed: () => _startSharedGift(row),
-          child: Text(
-            widget.strings.locale == 'en'
-                ? 'Start shared gift'
-                : 'Iniciar regalo compartido',
-          ),
+          child: Text(widget.strings.coGiftingStart),
         ),
       );
     }
@@ -145,11 +139,7 @@ class _MyReservationsScreenState extends State<MyReservationsScreen> {
       actions.add(
         TextButton(
           onPressed: () => _leaveSharedGift(row),
-          child: Text(
-            widget.strings.locale == 'en'
-                ? 'Leave shared gift'
-                : 'Salir del regalo compartido',
-          ),
+          child: Text(widget.strings.coGiftingLeave),
         ),
       );
     }
@@ -171,15 +161,20 @@ class _MyReservationsScreenState extends State<MyReservationsScreen> {
   }
 
   Widget _reservationTile(ReservationModel row, AppStrings s) {
+    final canStartShared = row.isReserver &&
+        row.groupCoGift == null &&
+        (row.status == 'active' || row.status == 'expired_grace') &&
+        row.activityId == null;
     return ListTile(
       title: Text(row.itemTitle ?? '#${row.itemId}'),
       subtitle: Text(
         [
           '${row.wishlistTitle ?? ''} · ${row.status} · ${row.estimatedDate}',
           if (row.groupCoGift != null) _sharedGiftLabel(row),
+          if (row.groupCoGift != null || canStartShared) s.coGiftingDescription,
         ].join('\n'),
       ),
-      isThreeLine: row.groupCoGift != null,
+      isThreeLine: row.groupCoGift != null || canStartShared,
       trailing: Wrap(spacing: 4, children: _reservationActions(row, s)),
     );
   }

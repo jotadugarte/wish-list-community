@@ -20,6 +20,9 @@ RSpec.describe "Member GroupCoGifts Hotwire [REQ-COGIFT-004]", type: :request do
     expect(GroupCoGift.open_pools.find_by(reservation_id: reservation.id)).to be_present
 
     get member_reservations_path
-    expect(response.body).to match(/Regalo compartido \(temp\)|Shared gift \(temp\)/)
+    expect(response.body).to match(/Regalo en Equipo|Co-Gifting/)
+    expect(response.body).to match(
+      /Comparte la reserva de tu regalo|Share your gift reservation/
+    )
   end
 end
