@@ -29,7 +29,7 @@ Stores core user identity, authentication credentials, localization preferences,
   * `index_users_on_discarded_at`: B-tree index supporting `User.kept` and `PiiPurgeJob` queries.
   * `index_users_on_suspended_at`: B-tree index supporting suspended-account auth checks.
   * `index_users_on_email_confirmed_at`: B-tree index supporting confirmation queries (`REQ-AUTH-004`).
-* **Attachments:** `has_one_attached :profile_photo` (ActiveStorage); optional; server WebP + EXIF/GPS strip via `ProfilePhotoProcessor` (`REQ-USER-005`).
+* **Attachments:** `has_one_attached :profile_photo` (ActiveStorage); optional; server WebP + EXIF/GPS strip via `ProfilePhotoProcessor` (`REQ-USER-005`). Owner-only `photo_url` + `initials` appear on auth/session and `GET /api/v1/me` (never on public user cards). PII anonymize / 30-day purge MUST detach the photo with a post-condition that no attachment remains.
 
 ---
 
