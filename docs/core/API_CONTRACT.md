@@ -116,12 +116,15 @@ Multipart upload/replace of the owner's profile photo (server resize ≤1600, We
 - **Auth Required:** Yes.
 - **Request:** `multipart/form-data` field `profile_photo`.
 - **Response (`200 OK`):** same shape as `GET /api/v1/me`.
-- **Errors:** `401` unauthenticated; `422` invalid/oversized image.
+- **Errors:** `401` unauthenticated; `422` invalid/oversized image; `429` when the write `rate_limit` is exceeded.
+- **Rate limit:** `20` / `3` minutes (`api_profile_photos_write`), keyed by `current_user.id` (IP fallback). Hotwire `POST|DELETE /app/settings/profile_photo` uses the same band (`member_profile_photo`).
 
 ### `DELETE /api/v1/me/profile_photo` (`[REQ-USER-005]`)
 Removes the owner's profile photo.
 - **Auth Required:** Yes.
 - **Response:** `204 No Content`.
+- **Errors:** `401` unauthenticated; `429` when the write `rate_limit` is exceeded.
+- **Rate limit:** same declaration as `POST` (`api_profile_photos_write`).
 
 ### `DELETE /api/v1/account` (`[REQ-LIFE-002]`)
 Soft-deletes the authenticated user's account, revokes all active credentials/tokens, and starts the 30-day restoration grace period before PII purge.
@@ -243,7 +246,7 @@ Submits a polymorphic abuse report (`ReportReason` Value Object: `spam`, `harass
   ```
 
 ### Mutation `rate_limit` (`[REQ-DISC-001]`, Sprint 7)
-Rails 8 `rate_limit` applies to API v1 **write** mutations (friendships, blocks, wishlists/shares/restore, items including restore/reorder, reservations, gifts, notification preferences update, notifications `mark_read`, session/account destroy, reports) and Hotwire Secret Link mutations (including report create), typically `10–20` / `3` minutes within the O2A tuning band. Authenticated caps key by `current_user.id` (IP fallback). Distinct `name:` per declaration when a controller has more than one. Existing auth (`login`/`signup`/`passwords`), account restore, and link-preview caps remain unchanged. Exceeding a cap returns `429` (JSON) or Hotwire redirect `:see_other` with flash wait copy.
+Rails 8 `rate_limit` applies to API v1 **write** mutations (friendships, blocks, wishlists/shares/restore, items including restore/reorder, reservations, gifts, notification preferences update, notifications `mark_read`, session/account destroy, reports, profile photo upload/delete) and Hotwire Secret Link mutations (including report create) plus Hotwire profile photo writes, typically `10–20` / `3` minutes within the O2A tuning band. Authenticated caps key by `current_user.id` (IP fallback). Distinct `name:` per declaration when a controller has more than one. Existing auth (`login`/`signup`/`passwords`), account restore, and link-preview caps remain unchanged. Exceeding a cap returns `429` (JSON) or Hotwire redirect `:see_other` with flash wait copy.
 
 ### Hotwire Secret Link report (`[REQ-DISC-001]`, `[REQ-WISH-002]`)
 - **`POST /s/:share_token/report`** — cookie session + CSRF; creates a pending Wishlist report for authenticated non-owners (same reasons). Guests are redirected to login with `return_to`. Soft-deleted / invalid token → `404`.

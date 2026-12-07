@@ -50,6 +50,10 @@ RSpec.describe "API v1 Account Soft-Delete & 30-Day Restoration", type: :request
 
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body["token"]).to be_present
+      restored_user = response.parsed_body.fetch("user")
+      expect(restored_user).to include("initials")
+      expect(restored_user).to have_key("photo_url")
+      expect(restored_user).to include("email_confirmed")
       expect(user.reload.discarded?).to be(false)
       expect(kept_list.reload).not_to be_discarded
       expect(kept_list.share_token).to be_present

@@ -6,19 +6,29 @@
     <%= link_to t("member.shell.app_name"), member_root_path,
           class: "amanee-logo text-2xl font-semibold",
           style: "color:var(--c-primary);font-family:var(--font-heading)" %>
-    <%= link_to member_settings_path, class: "amanee-home-avatar amanee-avatar inline-flex", aria: { label: t("member.shell.account_menu") } do %>
-      <% if current_user.profile_photo.attached? %>
-        <%= image_tag rails_blob_path(current_user.profile_photo, only_path: true),
-              alt: t("member.settings.photo_alt"),
-              class: "h-10 w-10 rounded-full object-cover border",
-              style: "border-color:var(--c-border)" %>
-      <% else %>
-        <span class="inline-flex h-10 w-10 items-center justify-center rounded-full text-sm font-semibold"
-              style="background:var(--c-pastel-mint);color:var(--c-primary)">
-          <%= ProfileInitials.for(current_user).value %>
-        </span>
-      <% end %>
-    <% end %>
+    <details class="amanee-account relative">
+      <summary class="amanee-home-avatar amanee-avatar cursor-pointer list-none inline-flex"
+               aria-label="<%= t("member.shell.account_menu") %>">
+        <% if current_user.profile_photo.attached? %>
+          <%= image_tag rails_blob_path(current_user.profile_photo, only_path: true),
+                alt: t("member.settings.photo_alt"),
+                class: "h-10 w-10 rounded-full object-cover border",
+                style: "border-color:var(--c-border)" %>
+        <% else %>
+          <span class="inline-flex h-10 w-10 items-center justify-center rounded-full text-sm font-semibold"
+                style="background:var(--c-pastel-mint);color:var(--c-primary)">
+            <%= ProfileInitials.for(current_user).value %>
+          </span>
+        <% end %>
+      </summary>
+      <div class="amanee-account-menu mt-2 flex flex-col gap-2">
+        <%= link_to t("member.shell.nav.notifications"), member_notifications_path %>
+        <%= link_to t("member.shell.nav.reservations"), member_reservations_path %>
+        <%= link_to t("member.shell.nav.shared"), member_shared_path %>
+        <%= link_to t("member.shell.nav.activities"), member_activities_path %>
+        <%= link_to t("member.shell.nav.settings"), member_settings_path %>
+      </div>
+    </details>
   </header>
 
   <nav class="weekday-strip flex flex-wrap gap-2" aria-label="<%= t("member.home.weekday_strip_label") %>">

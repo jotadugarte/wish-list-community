@@ -136,7 +136,7 @@ class User < ApplicationRecord
   end
   private_class_method :authenticate_within_scope
 
-  # [REQ-LIFE-002] Permanently anonymizes PII after the 30-day soft-delete grace window expires.
+  # [REQ-LIFE-002] [REQ-USER-005] Permanently anonymizes PII after the 30-day soft-delete grace window expires.
   def anonymize_pii!
     raise ArgumentError, "Pre-condition failed: user must be discarded > 30 days" if !discarded? || restorable?
 
@@ -146,8 +146,10 @@ class User < ApplicationRecord
       username: purged_slug.first(30),
       updated_at: Time.current
     )
+    profile_photo.purge if profile_photo.attached?
 
     raise "Post-condition failed: PII must be anonymized" unless email_address.start_with?("purged_")
+    raise "Post-condition failed: profile photo must be purged" if profile_photo.attached?
 
     true
   end
