@@ -1,6 +1,10 @@
 es:
 
   email_confirmation:
+    resend:
+      sent: "Te reenviamos el correo de confirmación."
+      button: Reenviar correo
+      banner: Confirma tu correo para desbloquear buscar, amistades y actividades.
     mailer:
       subject: "Confirma tu correo en AMANEE"
       greeting: "Hola @%{username},"

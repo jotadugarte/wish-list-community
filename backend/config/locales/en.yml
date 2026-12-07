@@ -1,6 +1,10 @@
 en:
 
   email_confirmation:
+    resend:
+      sent: "We resent the confirmation email."
+      button: Resend email
+      banner: Confirm your email to unlock search, friendships, and activities.
     mailer:
       subject: "Confirm your email for AMANEE"
       greeting: "Hi @%{username},"
