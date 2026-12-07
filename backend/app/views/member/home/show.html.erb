@@ -24,7 +24,7 @@
     <ul class="events-list space-y-4">
       <% @feed.cards.each do |card| %>
         <li class="event-card p-4 rounded"
-            style="background:var(--c-pastel-<%= card.pastel_key %>);color:var(--c-text)">
+            style="background:var(--c-pastel-<%= card.pastel_key %>);color:var(--c-primary)">
           <h2 class="text-lg font-semibold"><%= card.title %></h2>
           <p class="text-sm"><%= card.event_date.iso8601 %></p>
           <p class="text-sm">
