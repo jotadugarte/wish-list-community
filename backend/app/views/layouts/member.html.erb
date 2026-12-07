@@ -15,7 +15,20 @@
       <div class="mx-auto flex max-w-5xl items-center justify-between gap-3">
         <%= link_to t("member.shell.app_name"), member_root_path, class: "amanee-logo text-xl font-semibold", style: "color:var(--c-primary);font-family:var(--font-heading)" %>
         <details class="amanee-account relative">
-          <summary class="cursor-pointer list-none font-medium"><%= t("member.shell.account_menu") %></summary>
+          <summary class="amanee-home-avatar amanee-avatar cursor-pointer list-none inline-flex items-center gap-2 font-medium">
+            <% if current_user&.profile_photo&.attached? %>
+              <%= image_tag rails_blob_path(current_user.profile_photo, only_path: true),
+                    alt: t("member.settings.photo_alt"),
+                    class: "h-9 w-9 rounded-full object-cover border",
+                    style: "border-color:var(--c-border)" %>
+            <% elsif current_user %>
+              <span class="inline-flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold"
+                    style="background:var(--c-pastel-mint);color:var(--c-primary)">
+                <%= ProfileInitials.for(current_user).value %>
+              </span>
+            <% end %>
+            <span class="sr-only"><%= t("member.shell.account_menu") %></span>
+          </summary>
           <div class="amanee-account-menu mt-2 flex flex-col gap-2">
             <%= link_to t("member.shell.nav.notifications"), member_notifications_path %>
             <%= link_to t("member.shell.nav.reservations"), member_reservations_path %>
@@ -45,15 +58,31 @@
 
     <nav class="member-nav amanee-tab-bar fixed bottom-0 left-0 right-0 border-t border-stone-200 bg-white" aria-label="<%= t("member.shell.nav_label") %>">
       <div class="mx-auto flex max-w-5xl items-end justify-around px-4 py-2">
-        <%= link_to t("member.shell.tabs.lists"), member_wishlists_path, class: "tab-lists px-3 py-2" %>
+        <%= link_to member_wishlists_path, class: "tab-lists amanee-icon-star flex flex-col items-center gap-1 px-3 py-2 text-xs" do %>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <path d="M12 3l2.6 5.3 5.9.9-4.3 4.2 1 5.8L12 16.8 6.8 19.2l1-5.8L3.5 9.2l5.9-.9L12 3z"/>
+          </svg>
+          <span><%= t("member.shell.tabs.lists") %></span>
+        <% end %>
         <details class="amanee-add relative">
-          <summary class="tab-add cursor-pointer list-none px-3 py-2 font-semibold"><%= t("member.shell.tabs.add") %></summary>
+          <summary class="tab-add amanee-icon-plus cursor-pointer list-none px-3 py-2 font-semibold flex flex-col items-center gap-1 text-xs">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 8v8M8 12h8"/>
+            </svg>
+            <span><%= t("member.shell.tabs.add") %></span>
+          </summary>
           <div class="amanee-add-menu mb-2 flex flex-col gap-2 rounded bg-white p-3 shadow">
             <%= link_to t("member.shell.add_menu.new_list"), new_member_wishlist_path %>
             <%= link_to t("member.shell.add_menu.new_gift"), new_member_gift_picker_path %>
           </div>
         </details>
-        <%= link_to t("member.shell.tabs.friends"), member_friends_path, class: "tab-friends px-3 py-2" %>
+        <%= link_to member_friends_path, class: "tab-friends amanee-icon-heart flex flex-col items-center gap-1 px-3 py-2 text-xs" do %>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 5.6-7 10-7 10z"/>
+          </svg>
+          <span><%= t("member.shell.tabs.friends") %></span>
+        <% end %>
       </div>
     </nav>
   </body>

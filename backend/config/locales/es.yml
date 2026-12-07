@@ -156,6 +156,7 @@ es:
       empty: "Aún no hay eventos con fecha. Crea una lista con fecha para verla aquí."
       empty_cta: "Crear lista"
       view: "Ver"
+      upcoming_heading: "Próximos eventos"
       truncated: "Hay más eventos este día; se muestran los primeros 100."
       days_until:
         zero: "Hoy"

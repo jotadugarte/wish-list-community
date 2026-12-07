@@ -156,6 +156,7 @@ en:
       empty: "No dated events yet. Create a list with a date to see it here."
       empty_cta: "Create list"
       view: "View"
+      upcoming_heading: "Upcoming events"
       truncated: "More events exist for this day; showing the first 100."
       days_until:
         zero: "Today"
