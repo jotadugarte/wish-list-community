@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:wish_list_mobile/core/config/public_host_config.dart';
 import 'package:wish_list_mobile/core/i18n/app_strings.dart';
 import 'package:wish_list_mobile/core/theme/app_icon_badge.dart';
 import 'package:wish_list_mobile/core/theme/app_theme.dart';
@@ -6,13 +8,15 @@ import 'package:wish_list_mobile/core/theme/design_tokens.dart';
 import 'package:wish_list_mobile/features/auth/auth_repository.dart';
 
 // Registration screen with mandatory UGC terms acceptance.
-// Traceability: [REQ-AUTH-001], [REQ-AUTH-002], [REQ-USER-001], [REQ-USER-002]
+// Traceability: [REQ-AUTH-001], [REQ-AUTH-002], [REQ-AUTH-005], [REQ-USER-001], [REQ-USER-002]
 class SignUpScreen extends StatefulWidget {
   final DesignTokens tokens;
   final AppStrings strings;
   final AuthRepository authRepository;
   final ValueChanged<UserProfile> onRegistered;
   final Future<String?> Function()? resolveFcmToken;
+  final Future<void> Function(Uri uri)? onOpenLegalUri;
+  final VoidCallback? onPressFeedback;
 
   const SignUpScreen({
     super.key,
@@ -21,6 +25,8 @@ class SignUpScreen extends StatefulWidget {
     required this.authRepository,
     required this.onRegistered,
     this.resolveFcmToken,
+    this.onOpenLegalUri,
+    this.onPressFeedback,
   });
 
   @override
@@ -43,8 +49,28 @@ class _SignUpScreenState extends State<SignUpScreen> {
     super.dispose();
   }
 
+  // [REQ-AUTH-005] Visual + haptic press feedback on locked auth controls.
+  void _pressFeedback() {
+    final custom = widget.onPressFeedback;
+    if (custom != null) {
+      custom();
+      return;
+    }
+    HapticFeedback.lightImpact();
+  }
+
+  // [REQ-AUTH-005] Opens Terms/Privacy externally when an opener is provided.
+  Future<void> _openLegal(Uri uri) async {
+    final opener = widget.onOpenLegalUri;
+    if (opener == null) {
+      return;
+    }
+    await opener(uri);
+  }
+
   // [REQ-AUTH-002] Submits registration only when terms are accepted.
   Future<void> _submitSignUp() async {
+    _pressFeedback();
     setState(() {
       _isLoading = true;
       _errorMessage = null;
@@ -160,6 +186,17 @@ class _SignUpScreenState extends State<SignUpScreen> {
         onChanged: (value) {
           setState(() => _termsAccepted = value == true);
         },
+      ),
+      TextButton(
+        key: const Key('signup_legal_terms_link'),
+        onPressed: () => _openLegal(PublicHostConfig.termsUri(locale: s.locale)),
+        child: Text(s.termsLinkLabel),
+      ),
+      TextButton(
+        key: const Key('signup_legal_privacy_link'),
+        onPressed: () =>
+            _openLegal(PublicHostConfig.privacyUri(locale: s.locale)),
+        child: Text(s.privacyLinkLabel),
       ),
       if (_errorMessage != null) ...[
         const SizedBox(height: 12),

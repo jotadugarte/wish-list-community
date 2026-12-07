@@ -424,6 +424,8 @@ en:
     terms: "I accept the Terms of Use"
     login_submit: "Log in"
     signup_submit: "Create account"
+    signup_cta: "Create an account"
+    login_cta: "Already have an account? Log in"
   admin:
     notices:
       report_dismissed: "Report dismissed."

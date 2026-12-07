@@ -69,4 +69,15 @@
   body.amanee-theme-light summary.list-none::-webkit-details-marker {
     display: none;
   }
+
+  /* [REQ-AUTH-005] Visible pressed/active feedback on auth primary + Crear cuenta. */
+  .amanee-auth-press {
+    transition: filter 120ms ease, transform 120ms ease, opacity 120ms ease;
+  }
+
+  .amanee-auth-press:active {
+    filter: brightness(0.92);
+    transform: translateY(1px);
+    opacity: 0.92;
+  }
 }

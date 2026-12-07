@@ -441,6 +441,7 @@ class _WishListAppState extends State<WishListApp> {
         authRepository: widget.authRepository,
         resolveFcmToken: () => widget.pushRegistration.tokenSource.getToken(),
         onAuthenticated: _onAuthenticated,
+        onOpenLegalUri: _openLegalUri,
       );
     }
     return _authenticatedShell(t, s);

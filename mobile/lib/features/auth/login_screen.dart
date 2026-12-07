@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:wish_list_mobile/core/config/public_host_config.dart';
 import 'package:wish_list_mobile/core/i18n/app_strings.dart';
 import 'package:wish_list_mobile/core/theme/app_icon_badge.dart';
 import 'package:wish_list_mobile/core/theme/app_theme.dart';
@@ -9,13 +11,15 @@ import 'package:wish_list_mobile/features/auth/password_reset_screen.dart';
 import 'package:wish_list_mobile/features/auth/sign_up_screen.dart';
 
 // Login screen powered by DesignTokens, AppStrings, and AuthRepository.
-// Traceability: [REQ-AUTH-001], [REQ-AUTH-003], [REQ-LIFE-002], [REQ-USER-002]
+// Traceability: [REQ-AUTH-001], [REQ-AUTH-003], [REQ-AUTH-005], [REQ-LIFE-002], [REQ-USER-002]
 class LoginScreen extends StatefulWidget {
   final DesignTokens tokens;
   final AppStrings strings;
   final AuthRepository authRepository;
   final ValueChanged<UserProfile> onAuthenticated;
   final Future<String?> Function()? resolveFcmToken;
+  final Future<void> Function(Uri uri)? onOpenLegalUri;
+  final VoidCallback? onPressFeedback;
 
   const LoginScreen({
     super.key,
@@ -24,6 +28,8 @@ class LoginScreen extends StatefulWidget {
     required this.authRepository,
     required this.onAuthenticated,
     this.resolveFcmToken,
+    this.onOpenLegalUri,
+    this.onPressFeedback,
   });
 
   @override
@@ -43,8 +49,28 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
+  // [REQ-AUTH-005] Visual + haptic press feedback on locked auth controls.
+  void _pressFeedback() {
+    final custom = widget.onPressFeedback;
+    if (custom != null) {
+      custom();
+      return;
+    }
+    HapticFeedback.lightImpact();
+  }
+
+  // [REQ-AUTH-005] Opens Terms/Privacy in the external browser when wired.
+  Future<void> _openLegal(Uri uri) async {
+    final opener = widget.onOpenLegalUri;
+    if (opener == null) {
+      return;
+    }
+    await opener(uri);
+  }
+
   // [REQ-AUTH-001] Validates credentials via EmailAddressVo and submits login.
   Future<void> _submitLogin() async {
+    _pressFeedback();
     setState(() {
       _isLoading = true;
       _errorMessage = null;
@@ -70,8 +96,9 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  // [REQ-AUTH-002] Opens the registration screen with mandatory terms acceptance.
+  // [REQ-AUTH-002] [REQ-AUTH-005] Opens registration with quiet signup CTA feedback.
   void _openSignUp() {
+    _pressFeedback();
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => SignUpScreen(
@@ -79,6 +106,8 @@ class _LoginScreenState extends State<LoginScreen> {
           strings: widget.strings,
           authRepository: widget.authRepository,
           resolveFcmToken: widget.resolveFcmToken,
+          onOpenLegalUri: widget.onOpenLegalUri,
+          onPressFeedback: widget.onPressFeedback,
           onRegistered: (profile) {
             Navigator.of(context).pop();
             widget.onAuthenticated(profile);
@@ -194,6 +223,17 @@ class _LoginScreenState extends State<LoginScreen> {
         key: const Key('signup_link'),
         onPressed: _openSignUp,
         child: Text(s.signUpLink),
+      ),
+      TextButton(
+        key: const Key('login_legal_terms_link'),
+        onPressed: () => _openLegal(PublicHostConfig.termsUri(locale: s.locale)),
+        child: Text(s.termsLinkLabel),
+      ),
+      TextButton(
+        key: const Key('login_legal_privacy_link'),
+        onPressed: () =>
+            _openLegal(PublicHostConfig.privacyUri(locale: s.locale)),
+        child: Text(s.privacyLinkLabel),
       ),
       TextButton(
         key: const Key('forgot_password_link'),
