@@ -7,6 +7,14 @@ module Api
     class ProfilePhotosController < BaseController
       skip_after_action :verify_policy_scoped
 
+      rate_limit to: 20, within: 3.minutes, only: %i[create destroy],
+                 name: "api_profile_photos_write",
+                 by: -> { current_user&.id || request.remote_ip },
+                 with: -> {
+                   render json: { error: I18n.t("api.v1.errors.rate_limited") },
+                          status: :too_many_requests
+                 }
+
       # [REQ-USER-005] Multipart upload replaces the owner's profile photo.
       def create
         authorize current_user, :update_profile_photo?
@@ -19,8 +27,9 @@ module Api
           filename: file.original_filename
         )
         render json: current_user.auth_session_json, status: :ok
-      rescue ArgumentError => e
-        render json: { error: e.message }, status: :unprocessable_content
+      rescue ArgumentError, ImageProcessing::Error, Vips::Error => e
+        render json: { error: e.message.presence || I18n.t("api.v1.errors.unprocessable") },
+               status: :unprocessable_content
       end
 
       # [REQ-USER-005] Clears the owner's profile photo.

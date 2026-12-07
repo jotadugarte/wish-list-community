@@ -657,7 +657,7 @@ class _WishListAppState extends State<WishListApp> {
       strings: s,
       repository: EventsHomeRepository(apiClient: widget.authRepository.apiClient),
       currentUser: _currentUser,
-      onOpenAccount: () => setState(() => _selectedIndex = 5),
+      onOpenAccount: () => setState(() => _selectedIndex = 4),
       onCreateList: () => setState(() => _selectedIndex = 0),
       onOpenWishlist: _openWishlistFromEvents,
     );
@@ -715,6 +715,7 @@ class _WishListAppState extends State<WishListApp> {
       authRepository: widget.authRepository,
       notificationRepository: widget.notificationRepository,
       onOpenLegalUri: _openLegalUri,
+      onProfileUpdated: (profile) => setState(() => _currentUser = profile),
       onSignedOut: () async {
         await widget.pushRegistration.unregisterOnLogout();
         if (!mounted) return;

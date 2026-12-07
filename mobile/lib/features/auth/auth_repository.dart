@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:wish_list_mobile/core/network/api_client.dart';
+import 'package:wish_list_mobile/core/network/api_config.dart';
 import 'package:wish_list_mobile/core/network/token_storage.dart';
 import 'package:wish_list_mobile/core/values/domain_values.dart';
 import 'package:wish_list_mobile/features/auth/user_profile.dart';
@@ -107,7 +108,17 @@ class AuthRepository {
       throw StateError('Post-condition failed: token must be stored');
     }
 
-    return UserProfile.fromJson(response.body['user'] as Map<String, dynamic>);
+    return _profileFromJson(response.body['user'] as Map<String, dynamic>);
+  }
+
+  // [REQ-USER-005] Parse profile JSON and absolutize path-only photo_url for Image.network.
+  UserProfile _profileFromJson(Map<String, dynamic> json) {
+    final profile = UserProfile.fromJson(json);
+    final absolute = resolveAbsoluteMediaUrl(profile.photoUrl, apiClient.baseUrl);
+    if (absolute == null) {
+      return profile.copyWith(clearPhotoUrl: true);
+    }
+    return profile.copyWith(photoUrl: absolute);
   }
 
   // [REQ-AUTH-001] [REQ-NOTIF-002] Revokes API token and unbinds FCM device_token on server.
@@ -130,7 +141,7 @@ class AuthRepository {
   // [REQ-USER-001] Fetches the authenticated user's private profile via GET /api/v1/me.
   Future<UserProfile> fetchCurrentProfile() async {
     final response = await apiClient.request(method: 'GET', path: '/api/v1/me');
-    return UserProfile.fromJson(response.body);
+    return _profileFromJson(response.body);
   }
 
   // [REQ-USER-005] Uploads/replaces profile photo via multipart POST /api/v1/me/profile_photo.
@@ -158,7 +169,7 @@ class AuthRepository {
         ),
       ],
     );
-    return UserProfile.fromJson(response.body);
+    return _profileFromJson(response.body);
   }
 
   // [REQ-USER-005] Deletes profile photo via DELETE /api/v1/me/profile_photo.
@@ -213,6 +224,6 @@ class AuthRepository {
     final token = response.body['token'] as String;
     await tokenStorage.saveToken(token);
 
-    return UserProfile.fromJson(response.body['user'] as Map<String, dynamic>);
+    return _profileFromJson(response.body['user'] as Map<String, dynamic>);
   }
 }

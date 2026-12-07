@@ -78,4 +78,31 @@ RSpec.describe "User profile photo [REQ-USER-005]", type: :request do
     post "/api/v1/me/profile_photo", params: { profile_photo: png_upload }
     expect(response).to have_http_status(:unauthorized)
   end
+
+  it "API rejects corrupt image bytes with 422 instead of 500 [REQ-USER-005]" do
+    token = api_token_for(owner)
+    bad = Tempfile.new([ "bad", ".png" ])
+    bad.write("not-an-image")
+    bad.rewind
+    upload = Rack::Test::UploadedFile.new(bad.path, "image/png", original_filename: "bad.png")
+
+    post "/api/v1/me/profile_photo",
+         params: { profile_photo: upload },
+         headers: { "Authorization" => "Bearer #{token}" }
+    expect(response).to have_http_status(:unprocessable_content)
+  ensure
+    bad&.close!
+  end
+
+  it "member settings maps processor failures to I18n alerts [REQ-USER-005]" do
+    login_web!(owner)
+    I18n.with_locale(:es) do
+      allow(ProfilePhotoProcessor).to receive(:attach!).and_raise(ArgumentError, "image exceeds 5000000 bytes")
+      post "/app/settings/profile_photo", params: { profile_photo: png_upload }
+      expect(response).to have_http_status(:found).or have_http_status(:see_other)
+      follow_redirect! if response.redirect?
+      expect(response.body).to include(I18n.t("member.settings.photo_too_large", locale: :es))
+      expect(response.body).not_to include("image exceeds")
+    end
+  end
 end

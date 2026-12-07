@@ -43,6 +43,8 @@ es:
       photo_updated: "Foto de perfil actualizada."
       photo_removed: "Foto de perfil eliminada."
       photo_missing: "Elige una foto para subir."
+      photo_too_large: "Esa foto es demasiado grande."
+      photo_invalid: "No se pudo procesar esa foto."
       photo_alt: "Foto de perfil"
       initials_label: "Iniciales"
     reservations:

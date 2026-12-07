@@ -88,4 +88,28 @@ void main() {
       },
     );
   });
+
+  group('resolveAbsoluteMediaUrl [REQ-USER-005]', () {
+    test('joins path-only Active Storage URLs to the API base [REQ-USER-005]', () {
+      expect(
+        resolveAbsoluteMediaUrl(
+          '/rails/active_storage/blobs/redirect/abc',
+          'https://api.example.com',
+        ),
+        equals('https://api.example.com/rails/active_storage/blobs/redirect/abc'),
+      );
+    });
+
+    test('leaves absolute URLs unchanged and clears blanks [REQ-USER-005]', () {
+      expect(
+        resolveAbsoluteMediaUrl(
+          'https://cdn.example/a.webp',
+          'https://api.example.com',
+        ),
+        equals('https://cdn.example/a.webp'),
+      );
+      expect(resolveAbsoluteMediaUrl('  ', 'https://api.example.com'), isNull);
+      expect(resolveAbsoluteMediaUrl(null, 'https://api.example.com'), isNull);
+    });
+  });
 }
