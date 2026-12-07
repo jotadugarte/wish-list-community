@@ -81,6 +81,8 @@ en:
       invalid: "Unable to save item."
     wishlists:
       new: "New wishlist"
+      event_date: "Event date"
+      event_date_optional: "Optional — when set, it appears on the events home."
       create: "Create"
       edit: "Edit"
       save: "Save"
@@ -150,6 +152,10 @@ en:
         one: "1 day left"
         other: "%{count} days left"
       weekday_strip_label: "Weekdays"
+    gift_picker:
+      empty: "Create a list first so you can add a gift."
+      choose: "Choose the list for this gift."
+
   legal:
     placeholder_notice: "Placeholder text pending owner legal approval."
     terms:

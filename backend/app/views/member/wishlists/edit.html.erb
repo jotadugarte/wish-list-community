@@ -6,6 +6,11 @@
       <%= f.text_field :title, required: true %>
     </div>
     <div>
+      <%= f.label :event_date, t("member.wishlists.event_date") %>
+      <%= f.date_field :event_date %>
+      <p class="text-sm opacity-80"><%= t("member.wishlists.event_date_optional") %></p>
+    </div>
+    <div>
       <%= f.label :privacy_mode %>
       <%= f.select :privacy_mode, options_for_select(%w[friends shared], @wishlist.privacy_mode) %>
     </div>

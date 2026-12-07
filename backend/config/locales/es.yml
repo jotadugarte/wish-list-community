@@ -81,6 +81,8 @@ es:
       invalid: "No se pudo guardar el ítem."
     wishlists:
       new: "Nueva lista"
+      event_date: "Fecha del evento"
+      event_date_optional: "Opcional — si la pones, aparece en el home de eventos."
       create: "Crear"
       edit: "Editar"
       save: "Guardar"
@@ -150,6 +152,10 @@ es:
         one: "Falta 1 día"
         other: "Faltan %{count} días"
       weekday_strip_label: "Días de la semana"
+    gift_picker:
+      empty: "Primero crea una lista para poder agregar un regalo."
+      choose: "Elige la lista donde va el regalo."
+
   legal:
     placeholder_notice: "Texto provisional pendiente de aprobación legal del propietario."
     terms:
