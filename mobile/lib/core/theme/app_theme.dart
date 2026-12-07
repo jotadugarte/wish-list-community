@@ -7,18 +7,7 @@ class AppTheme {
   // [REQ-ARCH-001] [REQ-MOB-001] Converts DesignTokens into ThemeData with bundled brand fonts (O9A/FC3).
   static ThemeData build(DesignTokens tokens) {
     final brightness = tokens.isDark ? Brightness.dark : Brightness.light;
-    final colorScheme = ColorScheme(
-      brightness: brightness,
-      primary: tokens.primary,
-      onPrimary: tokens.primaryFg,
-      secondary: tokens.accent,
-      onSecondary: tokens.primaryFg,
-      error: const Color(0xFFD9383A),
-      onError: Colors.white,
-      surface: tokens.surface,
-      onSurface: tokens.text,
-    );
-
+    final colorScheme = _colorSchemeFor(tokens, brightness);
     final headingStyle = headingStyleFor(tokens);
 
     return ThemeData(
@@ -46,31 +35,51 @@ class AppTheme {
           side: BorderSide(color: tokens.border),
         ),
       ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: tokens.surface,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: tokens.border),
+      inputDecorationTheme: _inputDecorationTheme(tokens),
+      elevatedButtonTheme: _elevatedButtonTheme(tokens),
+    );
+  }
+
+  static ColorScheme _colorSchemeFor(DesignTokens tokens, Brightness brightness) {
+    return ColorScheme(
+      brightness: brightness,
+      primary: tokens.primary,
+      onPrimary: tokens.primaryFg,
+      secondary: tokens.accent,
+      onSecondary: tokens.primaryFg,
+      error: const Color(0xFFD9383A),
+      onError: Colors.white,
+      surface: tokens.surface,
+      onSurface: tokens.text,
+    );
+  }
+
+  static InputDecorationTheme _inputDecorationTheme(DesignTokens tokens) {
+    OutlineInputBorder borderFor(Color color, {double width = 1}) {
+      return OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: color, width: width),
+      );
+    }
+
+    return InputDecorationTheme(
+      filled: true,
+      fillColor: tokens.surface,
+      border: borderFor(tokens.border),
+      enabledBorder: borderFor(tokens.border),
+      focusedBorder: borderFor(tokens.primary, width: 1.5),
+    );
+  }
+
+  static ElevatedButtonThemeData _elevatedButtonTheme(DesignTokens tokens) {
+    return ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        backgroundColor: tokens.primary,
+        foregroundColor: tokens.primaryFg,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
         ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: tokens.border),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: tokens.primary, width: 1.5),
-        ),
-      ),
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: tokens.primary,
-          foregroundColor: tokens.primaryFg,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       ),
     );
   }

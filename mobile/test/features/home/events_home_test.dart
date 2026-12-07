@@ -4,6 +4,7 @@ import 'package:wish_list_mobile/core/i18n/app_strings.dart';
 import 'package:wish_list_mobile/core/network/api_client.dart';
 import 'package:wish_list_mobile/core/network/token_storage.dart';
 import 'package:wish_list_mobile/core/theme/design_tokens.dart';
+import 'package:wish_list_mobile/core/values/pastel_key.dart';
 import 'package:wish_list_mobile/features/home/events_home_models.dart';
 import 'package:wish_list_mobile/features/home/events_home_repository.dart';
 import 'package:wish_list_mobile/features/home/events_home_screen.dart';
@@ -128,6 +129,37 @@ void main() {
         'cards': [card],
         'featured_cards': [card, card, card],
         'upcoming_cards': <Map<String, dynamic>>[],
+      }),
+      throwsA(isA<StateError>()),
+    );
+  });
+
+
+  test('feed rejects oversized cards before mapping [REQ-WISH-007]', () {
+    final card = {
+      'wishlist_id': 1,
+      'title': 'A',
+      'event_date': '2026-12-07',
+      'days_until': 0,
+      'pastel_key': 'mint',
+    };
+    expect(
+      () => EventsHomeFeedData.fromJson({
+        'selected_date': '2026-12-07',
+        'empty': false,
+        'weekday_strip': mondayStrip,
+        'cards': List.generate(PastelKey.maxCards + 1, (_) => card),
+      }),
+      throwsA(isA<StateError>()),
+    );
+  });
+
+  test('weekday strip rejects wrong length before mapping [REQ-WISH-007]', () {
+    expect(
+      () => WeekdayStripData.fromJson({
+        'dates': ['2026-12-07'],
+        'labels_es': ['lun'],
+        'labels_en': ['Mon'],
       }),
       throwsA(isA<StateError>()),
     );

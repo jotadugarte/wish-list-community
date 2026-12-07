@@ -55,21 +55,19 @@ class WeekdayStripData {
   });
 
   factory WeekdayStripData.fromJson(Map<String, dynamic> json) {
-    final dates = (json['dates'] as List? ?? const [])
-        .map((e) => IsoDateVo(e.toString()))
-        .toList();
-    final labelsEs = (json['labels_es'] as List? ?? const []).map((e) => e.toString()).toList();
-    final labelsEn = (json['labels_en'] as List? ?? const []).map((e) => e.toString()).toList();
-    if (dates.length != 7) {
+    final rawDates = json['dates'] as List? ?? const [];
+    final rawLabelsEs = json['labels_es'] as List? ?? const [];
+    final rawLabelsEn = json['labels_en'] as List? ?? const [];
+    if (rawDates.length != 7) {
       throw StateError('Post-condition failed: strip must have 7 days');
     }
-    if (labelsEs.length != 7 || labelsEn.length != 7) {
+    if (rawLabelsEs.length != 7 || rawLabelsEn.length != 7) {
       throw StateError('Post-condition failed: weekday labels must have 7 entries');
     }
     return WeekdayStripData(
-      dates: dates,
-      labelsEs: labelsEs,
-      labelsEn: labelsEn,
+      dates: rawDates.map((e) => IsoDateVo(e.toString())).toList(),
+      labelsEs: rawLabelsEs.map((e) => e.toString()).toList(),
+      labelsEn: rawLabelsEn.map((e) => e.toString()).toList(),
     );
   }
 
@@ -102,12 +100,13 @@ class EventsHomeFeedData {
     final strip = WeekdayStripData.fromJson(
       Map<String, dynamic>.from(json['weekday_strip'] as Map? ?? const {}),
     );
-    final cards = (json['cards'] as List? ?? const [])
-        .map((e) => EventCardData.fromJson(Map<String, dynamic>.from(e as Map)))
-        .toList();
-    if (cards.length > maxCards) {
+    final rawCards = json['cards'] as List? ?? const [];
+    if (rawCards.length > maxCards) {
       throw StateError('Post-condition failed: too many cards');
     }
+    final cards = rawCards
+        .map((e) => EventCardData.fromJson(Map<String, dynamic>.from(e as Map)))
+        .toList();
     final selectedDate = IsoDateVo((json['selected_date'] ?? '').toString());
     List<EventCardData> parseList(String key, {required int max}) {
       final raw = json[key] as List?;
