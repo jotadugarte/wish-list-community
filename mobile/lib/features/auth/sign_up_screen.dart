@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:wish_list_mobile/core/config/public_host_config.dart';
 import 'package:wish_list_mobile/core/i18n/app_strings.dart';
 import 'package:wish_list_mobile/core/theme/app_icon_badge.dart';
@@ -59,13 +60,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
     HapticFeedback.lightImpact();
   }
 
-  // [REQ-AUTH-005] Opens Terms/Privacy externally when an opener is provided.
+  // [REQ-AUTH-005] Opens Terms/Privacy externally (injectable opener or launchUrl).
   Future<void> _openLegal(Uri uri) async {
     final opener = widget.onOpenLegalUri;
-    if (opener == null) {
+    if (opener != null) {
+      await opener(uri);
       return;
     }
-    await opener(uri);
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
   // [REQ-AUTH-002] Submits registration only when terms are accepted.
