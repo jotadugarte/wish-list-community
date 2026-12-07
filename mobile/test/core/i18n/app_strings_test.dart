@@ -7,6 +7,9 @@ void main() {
     test('resolves es by default and en when requested [REQ-USER-002]', () {
       expect(AppStrings.forLocale('es').navFriends, equals('Amigos'));
       expect(AppStrings.forLocale('EN').navFriends, equals('Friends'));
+      expect(AppStrings.forLocale('es').navWishlists, equals('Listas'));
+      expect(AppStrings.forLocale('es').navAdd, equals('Agregar'));
+      expect(AppStrings.forLocale('en').navAdd, equals('Add'));
       expect(AppStrings.forLocale('fr').locale, equals('es'));
       expect(
         AppStrings.forLocale('es').forgotPasswordLink,

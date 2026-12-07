@@ -37,12 +37,17 @@ module Admin
       @variables.map { |name, value| "#{name}:#{value}" }.join(";")
     end
 
-    # [REQ-ARCH-001] Post-condition: row count stays within the color-role bound.
+    # [REQ-ARCH-001] Post-condition: row count stays within color-role + pastel bound.
     def rows
       built = @variables.map { |name, value| { role: name.delete_prefix("--c-"), hex: value } }
-      raise "Post-condition failed: token row bound exceeded" if built.size > SharedDesignTokens::MAX_COLOR_ROLES
+      max_rows = SharedDesignTokens::MAX_COLOR_ROLES + SharedDesignTokens::MAX_PASTEL_SURFACES
+      raise "Post-condition failed: token row bound exceeded" if built.size > max_rows
 
       built
+    end
+
+    def nav_labels
+      @catalog.nav_labels(locale: @copy)
     end
 
     def path_for(appearance:, copy:, preview: @preview)

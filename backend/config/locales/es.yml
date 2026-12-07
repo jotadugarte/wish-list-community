@@ -451,8 +451,8 @@ es:
         spec: "Grande. Solo una muestra."
         button: "Agregar"
         tab_lists: "Listas"
+        tab_add: "Agregar"
         tab_friends: "Amigos"
-        tab_profile: "Perfil"
     errors:
       event_not_revertable: "Este evento de auditoría no se puede revertir."
       not_soft_deleted: "El registro no está eliminado temporalmente."

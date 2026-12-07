@@ -1,11 +1,15 @@
 {
-  "version": "2026-12-06.1",
+  "version": "2026-12-06.2",
   "defaults": {
     "palette_id": "01",
     "typography_id": "01",
     "icon_style_id": "01",
     "nav_structure_id": "D",
-    "app_name": "AMANEE"
+    "app_name": "AMANEE",
+    "nav_labels": {
+      "es": ["Listas", "Agregar", "Amigos"],
+      "en": ["Lists", "Add", "Friends"]
+    }
   },
   "color_roles": [
     "bg",
@@ -19,6 +23,12 @@
     "border",
     "specBg"
   ],
+  "pastel_surfaces": {
+    "cream": "#FFF4DF",
+    "rose": "#EED2CE",
+    "lavender": "#DCD4F8",
+    "mint": "#DCF0C3"
+  },
   "palettes": {
     "01": {
       "light": {

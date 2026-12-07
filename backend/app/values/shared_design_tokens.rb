@@ -5,6 +5,8 @@
 class SharedDesignTokens
   MAX_PALETTES = 20
   MAX_COLOR_ROLES = 10
+  MAX_PASTEL_SURFACES = 4
+  PASTEL_SURFACE_KEYS = %w[cream rose lavender mint].freeze
   APPEARANCES = %w[light dark].freeze
   ROLE_TO_CSS = {
     "bg" => "--c-bg",
@@ -17,6 +19,12 @@ class SharedDesignTokens
     "accentBg" => "--c-accent-bg",
     "border" => "--c-border",
     "specBg" => "--c-spec-bg"
+  }.freeze
+  PASTEL_TO_CSS = {
+    "cream" => "--c-pastel-cream",
+    "rose" => "--c-pastel-rose",
+    "lavender" => "--c-pastel-lavender",
+    "mint" => "--c-pastel-mint"
   }.freeze
   DEFAULT_PATH = File.expand_path("../../../design/design_tokens.json", __dir__)
 
@@ -41,7 +49,9 @@ class SharedDesignTokens
     @version = raw["version"].to_s.freeze
     @defaults = raw.fetch("defaults")
     @palettes = raw.fetch("palettes")
+    @pastel_surfaces = raw.fetch("pastel_surfaces")
     raise "Post-condition failed: palette catalog empty" if @palettes.empty?
+    raise "Post-condition failed: pastel surface bound exceeded" if @pastel_surfaces.size > MAX_PASTEL_SURFACES
   end
 
   def default_palette_id
@@ -62,6 +72,27 @@ class SharedDesignTokens
 
   def app_name
     @defaults.fetch("app_name")
+  end
+
+  # [REQ-ARCH-001] Pre-condition: locale is es or en.
+  # Post-condition: returns the AMANEE first-page chrome labels (3 tabs).
+  def nav_labels(locale: "es")
+    key = %w[es en].include?(locale.to_s) ? locale.to_s : "es"
+    labels = @defaults.fetch("nav_labels").fetch(key)
+    raise "Post-condition failed: nav label count must be 3" unless labels.size == 3
+
+    labels
+  end
+
+  # [REQ-ARCH-001] Pre-condition: pastel key is one of the AMANEE card surfaces.
+  # Post-condition: returns a 6-digit hex color.
+  def pastel_hex(name)
+    raise ArgumentError, "Pre-condition failed: unknown pastel surface" unless PASTEL_SURFACE_KEYS.include?(name)
+
+    value = @pastel_surfaces.fetch(name)
+    raise "Post-condition failed: hex missing" unless value.match?(/\A#[0-9A-F]{6}\z/)
+
+    value
   end
 
   # [REQ-ARCH-001] Pre-condition: appearance and role are known.
@@ -90,7 +121,10 @@ class SharedDesignTokens
     ROLE_TO_CSS.each do |role, css_name|
       variables[css_name] = hex(palette_id: palette_id, appearance: appearance, role: role)
     end
-    raise "Post-condition failed: css variable bound exceeded" if variables.size > MAX_COLOR_ROLES
+    PASTEL_TO_CSS.each do |name, css_name|
+      variables[css_name] = pastel_hex(name)
+    end
+    raise "Post-condition failed: css variable bound exceeded" if variables.size > (MAX_COLOR_ROLES + MAX_PASTEL_SURFACES)
 
     variables
   end

@@ -11,6 +11,24 @@ class DesignTokens {
   static const String defaultNavStructureId = 'D';
   static const String defaultAppName = 'AMANEE';
 
+  // AMANEE pastel card surfaces from zip `1.png` (not part of the 10 CSS roles).
+  static const Color pastelCream = Color(0xFFFFF4DF);
+  static const Color pastelRose = Color(0xFFEED2CE);
+  static const Color pastelLavender = Color(0xFFDCD4F8);
+  static const Color pastelMint = Color(0xFFDCF0C3);
+
+  // First-page chrome labels from zip `2.png`.
+  static const List<String> defaultNavLabelsEs = <String>[
+    'Listas',
+    'Agregar',
+    'Amigos',
+  ];
+  static const List<String> defaultNavLabelsEn = <String>[
+    'Lists',
+    'Add',
+    'Friends',
+  ];
+
   // Active defaults — locked from AMANEE.zip (Ñata 2026-12-05).
   static String activePaletteId = defaultPaletteId;
   static String activeTypographyId = defaultTypographyId;

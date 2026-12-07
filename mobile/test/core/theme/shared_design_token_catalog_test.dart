@@ -30,6 +30,13 @@ void main() {
         catalog.color(paletteId: '01', appearance: 'light', role: 'bg'),
         light.bg,
       );
+      expect(catalog.pastelSurface('cream'), DesignTokens.pastelCream);
+      expect(catalog.pastelSurface('lavender'), DesignTokens.pastelLavender);
+      expect(catalog.navLabels(), equals(DesignTokens.defaultNavLabelsEs));
+      expect(
+        catalog.navLabels(locale: 'en'),
+        equals(DesignTokens.defaultNavLabelsEn),
+      );
     },
   );
 }
