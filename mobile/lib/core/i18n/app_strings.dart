@@ -411,9 +411,11 @@ class AppStrings {
         case 409:
           return conflictError;
         case 422:
-          // Prefer the server body when the API distinguishes cases (e.g. photo_*).
+          // Prefer localized server copy (e.g. photo_*); never re-leak technical strings.
           final serverMessage = error.message.trim();
-          if (serverMessage.isNotEmpty) return serverMessage;
+          if (_isSafeServerValidationMessage(serverMessage)) {
+            return serverMessage;
+          }
           return invalidDataError;
         case 429:
           return rateLimitedError;
@@ -423,6 +425,25 @@ class AppStrings {
     }
     if (error is ArgumentError) return invalidInputError;
     return genericError;
+  }
+
+  // Rejects terse/technical 422 bodies (preconditions, Vips, short English codes).
+  static bool _isSafeServerValidationMessage(String message) {
+    if (message.length < 20) return false;
+    final lower = message.toLowerCase();
+    const banned = [
+      'pre-condition',
+      'post-condition',
+      'exception',
+      'argumenterror',
+      'vips',
+      'imageprocessing',
+      'stack trace',
+    ];
+    if (banned.any(lower.contains)) return false;
+    // All-lowercase terse codes like "reservation required" stay masked.
+    if (RegExp(r'^[a-z0-9_ :\-]+$').hasMatch(message)) return false;
+    return true;
   }
 
   static const AppStrings _es = AppStrings(

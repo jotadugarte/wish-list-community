@@ -77,12 +77,10 @@ class _EventsHomeScreenState extends State<EventsHomeScreen> {
       ),
       child: Material(
         color: t.bg,
-        child: SafeArea(
-          bottom: false,
-          child: FutureBuilder<EventsHomeFeedData>(
-            future: _future,
-            builder: (context, snapshot) => _buildFeed(snapshot),
-          ),
+        // Top inset is applied by the shell SafeArea when AppBar is omitted.
+        child: FutureBuilder<EventsHomeFeedData>(
+          future: _future,
+          builder: (context, snapshot) => _buildFeed(snapshot),
         ),
       ),
     );

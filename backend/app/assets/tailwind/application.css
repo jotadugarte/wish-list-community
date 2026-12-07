@@ -58,4 +58,15 @@
     white-space: nowrap;
     border-width: 0;
   }
+
+  /* Hide native disclosure markers on AMANEE account/add menus (list-none alone is not enough). */
+  body.amanee-theme summary.list-none,
+  body.amanee-theme-light summary.list-none {
+    list-style: none;
+  }
+
+  body.amanee-theme summary.list-none::-webkit-details-marker,
+  body.amanee-theme-light summary.list-none::-webkit-details-marker {
+    display: none;
+  }
 }

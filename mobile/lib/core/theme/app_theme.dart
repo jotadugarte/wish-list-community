@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:wish_list_mobile/core/theme/design_tokens.dart';
 
 // Builds a Material 3 ThemeData directly from the centralized DesignTokens.
 // Traceability: [REQ-ARCH-001] [REQ-MOB-001]
 class AppTheme {
-  // [REQ-ARCH-001] [REQ-MOB-001] Converts DesignTokens into ThemeData with loaded brand fonts (O9A).
+  // [REQ-ARCH-001] [REQ-MOB-001] Converts DesignTokens into ThemeData with bundled brand fonts (O9A/FC3).
   static ThemeData build(DesignTokens tokens) {
     final brightness = tokens.isDark ? Brightness.dark : Brightness.light;
     final colorScheme = ColorScheme(
@@ -20,7 +19,6 @@ class AppTheme {
       onSurface: tokens.text,
     );
 
-    final bodyFamily = GoogleFonts.plusJakartaSans().fontFamily;
     final headingStyle = headingStyleFor(tokens);
 
     return ThemeData(
@@ -28,7 +26,12 @@ class AppTheme {
       brightness: brightness,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: tokens.bg,
-      fontFamily: bodyFamily,
+      fontFamily: tokens.bodyFontFamily,
+      textTheme: ThemeData(brightness: brightness).textTheme.apply(
+        fontFamily: tokens.bodyFontFamily,
+        bodyColor: tokens.text,
+        displayColor: tokens.text,
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: tokens.surface,
         foregroundColor: tokens.text,
@@ -72,9 +75,10 @@ class AppTheme {
     );
   }
 
-  // [REQ-MOB-001] Heading TextStyle from google_fonts Fredoka (O9A).
+  // [REQ-MOB-001] Heading TextStyle from bundled Fredoka (O9A/FC3).
   static TextStyle headingStyleFor(DesignTokens tokens, {double fontSize = 20}) {
-    return GoogleFonts.fredoka(
+    return TextStyle(
+      fontFamily: tokens.headingFontFamily,
       fontWeight: tokens.headingWeight,
       fontSize: fontSize,
       color: tokens.text,
@@ -86,9 +90,10 @@ class AppTheme {
     return headingStyleFor(tokens, fontSize: fontSize);
   }
 
-  // [REQ-MOB-001] Body TextStyle from google_fonts Plus Jakarta Sans (O9A).
+  // [REQ-MOB-001] Body TextStyle from bundled Plus Jakarta Sans (O9A/FC3).
   static TextStyle bodyStyle(DesignTokens tokens, {double fontSize = 14}) {
-    return GoogleFonts.plusJakartaSans(
+    return TextStyle(
+      fontFamily: tokens.bodyFontFamily,
       fontSize: fontSize,
       color: tokens.text,
     );

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:wish_list_mobile/core/i18n/app_strings.dart';
 import 'package:wish_list_mobile/core/network/api_client.dart';
 import 'package:wish_list_mobile/core/network/token_storage.dart';
@@ -25,35 +24,20 @@ AuthRepository _authRepo() {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  // Tests assert resolved family names; do not fetch font binaries in CI (FC3).
-  GoogleFonts.config.allowRuntimeFetching = false;
-
   final tokens = DesignTokens.forConfiguration(typographyId: '01');
   final stringsEs = AppStrings.forLocale('es');
   final stringsEn = AppStrings.forLocale('en');
 
   group('AMANEE Flutter auth fonts + skin [REQ-MOB-001]', () {
-    test('AppTheme resolves Fredoka / Plus Jakarta Sans through google_fonts [REQ-MOB-001]', () {
+    test('AppTheme resolves Fredoka / Plus Jakarta Sans through bundled fonts [REQ-MOB-001]', () {
       final theme = AppTheme.build(tokens);
       final heading = theme.appBarTheme.titleTextStyle?.fontFamily;
       final body = theme.textTheme.bodyMedium?.fontFamily;
 
       expect(tokens.headingFontFamily, equals('Fredoka'));
       expect(tokens.bodyFontFamily, equals('Plus Jakarta Sans'));
-      expect(heading, contains('Fredoka'));
-      expect(body, contains('PlusJakartaSans'));
-      expect(
-        heading,
-        equals(GoogleFonts.fredoka(fontWeight: tokens.headingWeight).fontFamily),
-        reason: 'heading must use google_fonts Fredoka, not a bare family name',
-      );
-      expect(
-        body,
-        equals(GoogleFonts.plusJakartaSans().fontFamily),
-        reason: 'body must use google_fonts Plus Jakarta Sans',
-      );
-      expect(heading, isNot(equals('Fredoka')));
-      expect(body, isNot(equals('Plus Jakarta Sans')));
+      expect(heading, equals('Fredoka'));
+      expect(body, equals('Plus Jakarta Sans'));
     });
 
     testWidgets(

@@ -451,6 +451,17 @@ class _WishListAppState extends State<WishListApp> {
     final onHome = _selectedIndex < 0;
     final shellTokens =
         onHome ? DesignTokens.forConfiguration(isDark: true) : t;
+    final body = Column(
+      children: [
+        EmailConfirmationBanner(
+          tokens: shellTokens,
+          strings: s,
+          emailConfirmed: _currentUser!.emailConfirmed,
+          onResend: _resendConfirmation,
+        ),
+        Expanded(child: _buildActiveScreen(s)),
+      ],
+    );
     return AppNavigationShell(
       tokens: shellTokens,
       currentIndex: _selectedIndex == 0 ? 0 : (_selectedIndex == 2 ? 2 : -1),
@@ -461,17 +472,8 @@ class _WishListAppState extends State<WishListApp> {
         AppNavDestination(icon: Icons.add, label: s.navAdd),
         AppNavDestination(icon: Icons.favorite_border, label: s.navFriends),
       ],
-      body: Column(
-        children: [
-          EmailConfirmationBanner(
-            tokens: shellTokens,
-            strings: s,
-            emailConfirmed: _currentUser!.emailConfirmed,
-            onResend: _resendConfirmation,
-          ),
-          Expanded(child: _buildActiveScreen(s)),
-        ],
-      ),
+      // Dark home has no AppBar — keep banner + feed below the status bar.
+      body: onHome ? SafeArea(bottom: false, child: body) : body,
     );
   }
 
