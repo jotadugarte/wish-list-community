@@ -25,6 +25,7 @@ class WebSignupsController < ApplicationController
       return render :new, status: :unprocessable_content
     end
 
+    EmailConfirmationService.enqueue_confirmation!(@user)
     establish_web_session!(@user)
     redirect_to(@return_to.presence || root_path)
   end

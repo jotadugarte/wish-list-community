@@ -5,6 +5,7 @@ Rails.application.routes.draw do
 
   resource :session, only: %i[new create destroy]
   resource :signup, only: %i[new create], controller: "web_signups"
+  get "confirm-email", to: "email_confirmations#show", as: :email_confirmation
   get "terms", to: "legal_pages#terms", as: :terms
   get "privacy", to: "legal_pages#privacy", as: :privacy
 

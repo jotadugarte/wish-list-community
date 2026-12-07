@@ -1,4 +1,18 @@
 en:
+
+  email_confirmation:
+    mailer:
+      subject: "Confirm your email for AMANEE"
+      greeting: "Hi @%{username},"
+      body: "Tap the link to confirm your email. When you return to the app, social features unlock."
+      ignore: "If you did not create this account, ignore this message."
+    page:
+      title: "Email confirmation"
+      success_heading: "Email confirmed"
+      success_body: "You can now use search, friendships, and activities."
+      invalid_heading: "Invalid link"
+      invalid_body: "This link expired or is invalid. Request a resend from the app or web."
+      cta: "Go to my account"
   hello: "Hello world"
   member:
     errors:

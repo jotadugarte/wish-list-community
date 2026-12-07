@@ -1,0 +1,14 @@
+<% content_for :title, t("email_confirmation.page.title") %>
+
+<section class="mx-auto max-w-lg px-4 py-16 text-center">
+  <% if @result == :invalid %>
+    <h1 class="text-2xl font-semibold"><%= t("email_confirmation.page.invalid_heading") %></h1>
+    <p class="mt-3 text-base"><%= t("email_confirmation.page.invalid_body") %></p>
+  <% else %>
+    <h1 class="text-2xl font-semibold"><%= t("email_confirmation.page.success_heading") %></h1>
+    <p class="mt-3 text-base"><%= t("email_confirmation.page.success_body") %></p>
+  <% end %>
+  <p class="mt-8">
+    <%= link_to t("email_confirmation.page.cta"), member_root_path, class: "inline-block rounded bg-black px-4 py-2 text-white" %>
+  </p>
+</section>
