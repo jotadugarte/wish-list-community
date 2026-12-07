@@ -22,7 +22,7 @@ class WishlistRepository {
     return _parseList(response.body['wishlists']);
   }
 
-  // [REQ-WISH-001] Creates a wishlist (server defaults privacy_mode=friends).
+  // [REQ-WISH-001] [REQ-WISH-004] Creates a wishlist (server defaults privacy_mode=friends; optional event_date).
   Future<WishlistShell> createWishlist({
     required String title,
     String? eventDate,

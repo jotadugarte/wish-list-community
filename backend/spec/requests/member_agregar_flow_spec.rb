@@ -2,8 +2,8 @@
 
 require "rails_helper"
 
-# [REQ-WISH-001] O10A / FC2 / FC3 — Agregar menu flows.
-RSpec.describe "Member Agregar flows [REQ-WISH-001]", type: :request do
+# [REQ-WISH-001] [REQ-WISH-004] O10A / FC2 / FC3 — Agregar menu flows.
+RSpec.describe "Member Agregar flows [REQ-WISH-001] [REQ-WISH-004]", type: :request do
   let(:member) { create(:user, username: "agregar_member", locale: "es") }
 
   def login_web!(user)
@@ -15,7 +15,7 @@ RSpec.describe "Member Agregar flows [REQ-WISH-001]", type: :request do
 
   before { login_web!(member) }
 
-  it "Nueva lista opens wishlist new with optional event_date (FC2)" do
+  it "Nueva lista opens wishlist new with optional event_date (FC2) [REQ-WISH-004]" do
     get new_member_wishlist_path
     expect(response).to have_http_status(:ok)
     expect(response.body).to include("event_date").or include("name=\"wishlist[event_date]\"")

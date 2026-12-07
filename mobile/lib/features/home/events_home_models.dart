@@ -1,11 +1,14 @@
+import 'package:wish_list_mobile/core/values/iso_date_vo.dart';
+import 'package:wish_list_mobile/core/values/pastel_key.dart';
+
 // Events-home feed models mirrored from /api/v1/events_home.
 // Traceability: [REQ-WISH-007] O5A–O15A
 class EventCardData {
   final int wishlistId;
   final String title;
-  final String eventDate;
+  final IsoDateVo eventDate;
   final int daysUntil;
-  final String pastelKey;
+  final PastelKey pastelKey;
 
   const EventCardData({
     required this.wishlistId,
@@ -24,18 +27,24 @@ class EventCardData {
     if (title.isEmpty) {
       throw ArgumentError('Pre-condition failed: title blank');
     }
-    return EventCardData(
+    final eventDate = IsoDateVo((json['event_date'] ?? '').toString());
+    final pastelKey = PastelKey.parse(json['pastel_key']?.toString());
+    final card = EventCardData(
       wishlistId: id,
       title: title,
-      eventDate: (json['event_date'] ?? '').toString(),
+      eventDate: eventDate,
       daysUntil: (json['days_until'] as num?)?.toInt() ?? 0,
-      pastelKey: (json['pastel_key'] ?? 'cream').toString(),
+      pastelKey: pastelKey,
     );
+    if (card.eventDate.value.isEmpty) {
+      throw StateError('Post-condition failed: blank event date');
+    }
+    return card;
   }
 }
 
 class WeekdayStripData {
-  final List<String> dates;
+  final List<IsoDateVo> dates;
   final List<String> labelsEs;
   final List<String> labelsEn;
 
@@ -46,7 +55,9 @@ class WeekdayStripData {
   });
 
   factory WeekdayStripData.fromJson(Map<String, dynamic> json) {
-    final dates = (json['dates'] as List? ?? const []).map((e) => e.toString()).toList();
+    final dates = (json['dates'] as List? ?? const [])
+        .map((e) => IsoDateVo(e.toString()))
+        .toList();
     final labelsEs = (json['labels_es'] as List? ?? const []).map((e) => e.toString()).toList();
     final labelsEn = (json['labels_en'] as List? ?? const []).map((e) => e.toString()).toList();
     if (dates.length != 7) {
@@ -67,7 +78,9 @@ class WeekdayStripData {
 }
 
 class EventsHomeFeedData {
-  final String selectedDate;
+  static const int maxCards = PastelKey.maxCards;
+
+  final IsoDateVo selectedDate;
   final bool empty;
   final bool truncated;
   final WeekdayStripData weekdayStrip;
@@ -88,8 +101,12 @@ class EventsHomeFeedData {
     final cards = (json['cards'] as List? ?? const [])
         .map((e) => EventCardData.fromJson(Map<String, dynamic>.from(e as Map)))
         .toList();
+    if (cards.length > maxCards) {
+      throw StateError('Post-condition failed: too many cards');
+    }
+    final selectedDate = IsoDateVo((json['selected_date'] ?? '').toString());
     return EventsHomeFeedData(
-      selectedDate: (json['selected_date'] ?? '').toString(),
+      selectedDate: selectedDate,
       empty: json['empty'] == true || cards.isEmpty,
       truncated: json['truncated'] == true,
       weekdayStrip: strip,

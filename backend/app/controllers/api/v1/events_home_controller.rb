@@ -32,7 +32,7 @@ module Api
               title: card.title,
               event_date: card.event_date.iso8601,
               days_until: card.days_until,
-              pastel_key: card.pastel_key
+              pastel_key: card.pastel_key.value
             }
           end
         }

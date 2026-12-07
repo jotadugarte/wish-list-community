@@ -61,6 +61,27 @@ void main() {
       expect(created.shareToken, isNull);
     });
 
+    test('createWishlist sends optional event_date [REQ-WISH-004]', () async {
+      final client = buildMockClient((req) {
+        expect(req.method, equals('POST'));
+        expect(req.path, equals('/api/v1/wishlists'));
+        final wishlist = Map<String, dynamic>.from(req.body?['wishlist'] as Map);
+        expect(wishlist['event_date'], equals('2026-12-25'));
+        return ApiResponse(
+          statusCode: 201,
+          body: {
+            'wishlist': shellJson()..['event_date'] = '2026-12-25',
+          },
+        );
+      });
+      final repo = WishlistRepository(apiClient: client);
+      final created = await repo.createWishlist(
+        title: 'Cumpleaños',
+        eventDate: '2026-12-25',
+      );
+      expect(created.eventDate, equals('2026-12-25'));
+    });
+
     test('updateWishlist and rotateShareToken manage shared mode [REQ-WISH-002] [REQ-WISH-006]', () async {
       final client = buildMockClient((req) {
         if (req.path.endsWith('/share_token/rotate')) {

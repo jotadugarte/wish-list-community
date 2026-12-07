@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:wish_list_mobile/core/i18n/app_strings.dart';
 import 'package:wish_list_mobile/core/theme/design_tokens.dart';
+import 'package:wish_list_mobile/core/values/pastel_key.dart';
 import 'package:wish_list_mobile/features/home/events_home_models.dart';
 import 'package:wish_list_mobile/features/home/events_home_repository.dart';
 
@@ -43,16 +44,15 @@ class _EventsHomeScreenState extends State<EventsHomeScreen> {
     });
   }
 
-  Color _pastel(String key) {
+  Color _pastel(PastelKey key) {
     switch (key) {
-      case 'rose':
+      case PastelKey.rose:
         return DesignTokens.pastelRose;
-      case 'lavender':
+      case PastelKey.lavender:
         return DesignTokens.pastelLavender;
-      case 'mint':
+      case PastelKey.mint:
         return DesignTokens.pastelMint;
-      case 'cream':
-      default:
+      case PastelKey.cream:
         return DesignTokens.pastelCream;
     }
   }
@@ -79,7 +79,7 @@ class _EventsHomeScreenState extends State<EventsHomeScreen> {
       return Center(child: Text(s.genericError, style: TextStyle(color: t.text)));
     }
     final feed = snapshot.data!;
-    final selected = _selectedDate ?? feed.selectedDate;
+    final selected = _selectedDate ?? feed.selectedDate.value;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -113,8 +113,8 @@ class _EventsHomeScreenState extends State<EventsHomeScreen> {
         for (var i = 0; i < feed.weekdayStrip.dates.length; i++)
           ChoiceChip(
             label: Text(labels[i]),
-            selected: feed.weekdayStrip.dates[i] == selected,
-            onSelected: (_) => _selectDate(feed.weekdayStrip.dates[i]),
+            selected: feed.weekdayStrip.dates[i].value == selected,
+            onSelected: (_) => _selectDate(feed.weekdayStrip.dates[i].value),
           ),
       ],
     );
@@ -150,7 +150,7 @@ class _EventsHomeScreenState extends State<EventsHomeScreen> {
       borderRadius: BorderRadius.circular(8),
       child: ListTile(
         title: Text(card.title),
-        subtitle: Text('${card.eventDate} · ${s.daysUntilLabel(card.daysUntil)}'),
+        subtitle: Text('${card.eventDate.value} · ${s.daysUntilLabel(card.daysUntil)}'),
         trailing: Text(s.eventsHomeView),
         onTap: () => widget.onOpenWishlist?.call(card.wishlistId),
       ),

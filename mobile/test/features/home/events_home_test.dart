@@ -106,7 +106,8 @@ void main() {
         });
     final feed = await EventsHomeRepository(apiClient: client).fetchFeed();
     expect(feed.cards.single.title, 'Cumple');
-    expect(feed.weekdayStrip.dates.first, '2026-12-07');
+    expect(feed.weekdayStrip.dates.first.value, '2026-12-07');
+    expect(feed.cards.single.eventDate.value, '2026-12-07');
     expect(feed.weekdayStrip.labelsEs.length, 7);
   });
 }

@@ -3,7 +3,6 @@
 # UI value object for one events-home card (wishlist with event_date).
 # Traceability: [REQ-WISH-007] O6A
 class EventCard
-  PASTEL_CYCLE = %w[cream rose lavender mint].freeze
   MAX_TITLE = 120
 
   attr_reader :wishlist_id, :title, :event_date, :pastel_key, :days_until
@@ -19,7 +18,7 @@ class EventCard
       wishlist_id: wishlist.id,
       title: wishlist.title.to_s.strip,
       event_date: wishlist.event_date,
-      pastel_key: PASTEL_CYCLE[wishlist.id % PASTEL_CYCLE.size],
+      pastel_key: PastelKey.for_wishlist_id(wishlist.id),
       days_until: (wishlist.event_date - today).to_i
     )
     raise "Post-condition failed: blank title" if card.title.empty?
@@ -29,10 +28,15 @@ class EventCard
   end
 
   def initialize(wishlist_id:, title:, event_date:, pastel_key:, days_until:)
+    key = pastel_key.is_a?(PastelKey) ? pastel_key : PastelKey.parse(pastel_key)
     @wishlist_id = wishlist_id
     @title = title.to_s[0, MAX_TITLE]
     @event_date = event_date
-    @pastel_key = pastel_key
+    @pastel_key = key
     @days_until = days_until
+  end
+
+  def pastel_key_value
+    pastel_key.value
   end
 end

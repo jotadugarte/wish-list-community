@@ -549,6 +549,7 @@ class _WishListAppState extends State<WishListApp> {
   }
 
   Future<void> _openGiftPickerFlow() async {
+    const maxLists = 100;
     final s = _strings;
     List<WishlistShell> lists;
     try {
@@ -562,6 +563,7 @@ class _WishListAppState extends State<WishListApp> {
       setState(() => _selectedIndex = 0);
       return;
     }
+    final capped = lists.take(maxLists).toList(growable: false);
     if (!mounted) return;
     final nav = _navKey.currentState;
     if (nav == null) return;
@@ -571,7 +573,7 @@ class _WishListAppState extends State<WishListApp> {
         return SimpleDialog(
           title: Text(s.sharePickWishlistTitle),
           children: [
-            for (final list in lists)
+            for (final list in capped)
               SimpleDialogOption(
                 onPressed: () => Navigator.of(dialogCtx).pop(list),
                 child: Text(list.title),
@@ -634,28 +636,19 @@ class _WishListAppState extends State<WishListApp> {
   }
 
   Widget _buildActiveScreen(AppStrings s) {
-    switch (_selectedIndex) {
-      case -1:
-        return _eventsHomeScreen(s);
-      case 0:
-        return _myWishlistsScreen(s);
-      case 1:
-        return _sharedWishlistsScreen(s);
-      case 2:
-        return _friendsOrLock(s);
-      case 3:
-        return _searchOrLock(s);
-      case 4:
-        return _profileScreen(s);
-      case 5:
-        return _activitiesOrLock(s);
-      case 6:
-        return _reservationsScreen(s);
-      case 7:
-        return _inboxScreen(s);
-      default:
-        return _eventsHomeScreen(s);
-    }
+    final builders = <int, Widget Function()>{
+      -1: () => _eventsHomeScreen(s),
+      0: () => _myWishlistsScreen(s),
+      1: () => _sharedWishlistsScreen(s),
+      2: () => _friendsOrLock(s),
+      3: () => _searchOrLock(s),
+      4: () => _profileScreen(s),
+      5: () => _activitiesOrLock(s),
+      6: () => _reservationsScreen(s),
+      7: () => _inboxScreen(s),
+    };
+    final build = builders[_selectedIndex] ?? (() => _eventsHomeScreen(s));
+    return build();
   }
 
   Widget _eventsHomeScreen(AppStrings s) {
