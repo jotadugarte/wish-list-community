@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:wish_list_mobile/core/network/api_client.dart';
 import 'package:wish_list_mobile/core/network/token_storage.dart';
 import 'package:wish_list_mobile/core/values/domain_values.dart';
@@ -129,6 +131,39 @@ class AuthRepository {
   Future<UserProfile> fetchCurrentProfile() async {
     final response = await apiClient.request(method: 'GET', path: '/api/v1/me');
     return UserProfile.fromJson(response.body);
+  }
+
+  // [REQ-USER-005] Uploads/replaces profile photo via multipart POST /api/v1/me/profile_photo.
+  Future<UserProfile> uploadProfilePhoto({
+    required List<int> bytes,
+    required String filename,
+    String contentType = 'image/jpeg',
+  }) async {
+    if (bytes.isEmpty) {
+      throw ArgumentError('Pre-condition failed: photo bytes empty');
+    }
+    if (filename.trim().isEmpty) {
+      throw ArgumentError('Pre-condition failed: filename required');
+    }
+    final response = await apiClient.request(
+      method: 'POST',
+      path: '/api/v1/me/profile_photo',
+      multipart: true,
+      files: [
+        MultipartFilePart(
+          fieldName: 'profile_photo',
+          filename: filename,
+          contentType: contentType,
+          bytes: Uint8List.fromList(bytes),
+        ),
+      ],
+    );
+    return UserProfile.fromJson(response.body);
+  }
+
+  // [REQ-USER-005] Deletes profile photo via DELETE /api/v1/me/profile_photo.
+  Future<void> deleteProfilePhoto() async {
+    await apiClient.request(method: 'DELETE', path: '/api/v1/me/profile_photo');
   }
 
   // [REQ-AUTH-003] Requests an anti-enumeration password reset via POST /api/v1/passwords.

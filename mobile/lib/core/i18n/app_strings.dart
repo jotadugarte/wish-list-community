@@ -95,6 +95,9 @@ class AppStrings {
   final String softDeleteAccountButton;
   final String languageLabel;
   final String timeZoneLabel;
+  final String photoHeading;
+  final String photoUploadLabel;
+  final String photoRemoveLabel;
   final String networkError;
   final String unauthorizedError;
   final String notFoundError;
@@ -269,6 +272,9 @@ class AppStrings {
     required this.softDeleteAccountButton,
     required this.languageLabel,
     required this.timeZoneLabel,
+    required this.photoHeading,
+    required this.photoUploadLabel,
+    required this.photoRemoveLabel,
     required this.networkError,
     required this.unauthorizedError,
     required this.notFoundError,
@@ -507,6 +513,9 @@ class AppStrings {
     softDeleteAccountButton: 'Desactivar Cuenta (30 días para restaurar)',
     languageLabel: 'Idioma',
     timeZoneLabel: 'Zona horaria',
+    photoHeading: 'Foto de perfil',
+    photoUploadLabel: 'Subir foto',
+    photoRemoveLabel: 'Quitar foto',
     networkError: 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.',
     unauthorizedError: 'Credenciales inválidas o sesión expirada.',
     notFoundError: 'No se encontró lo que buscabas.',
@@ -687,6 +696,9 @@ class AppStrings {
     softDeleteAccountButton: 'Deactivate Account (30-day restore window)',
     languageLabel: 'Language',
     timeZoneLabel: 'Time zone',
+    photoHeading: 'Profile photo',
+    photoUploadLabel: 'Upload photo',
+    photoRemoveLabel: 'Remove photo',
     networkError: 'Cannot reach the server. Check your internet connection and try again.',
     unauthorizedError: 'Invalid credentials or expired session.',
     notFoundError: 'We could not find what you were looking for.',

@@ -61,6 +61,8 @@ Rails.application.routes.draw do
       end
     end
     get "settings", to: "settings#show", as: :settings
+    post "settings/profile_photo", to: "profile_photos#create", as: :settings_profile_photo
+    delete "settings/profile_photo", to: "profile_photos#destroy"
     delete "settings/account", to: "settings#destroy_account", as: :settings_account
     post "email_confirmation/resend", to: "email_confirmations#create", as: :email_confirmation_resend
     resource :notification_preferences, only: %i[show update],
@@ -118,6 +120,8 @@ Rails.application.routes.draw do
         post :restore
       end
       get "me" => "profiles#show"
+      post "me/profile_photo" => "profile_photos#create"
+      delete "me/profile_photo" => "profile_photos#destroy"
       get "events_home" => "events_home#show"
       get "users/search" => "users#search", as: :search_users
       get "users/:username/wishlists" => "user_wishlists#index", as: :user_wishlists
