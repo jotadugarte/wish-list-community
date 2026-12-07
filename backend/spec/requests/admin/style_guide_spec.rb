@@ -61,7 +61,7 @@ RSpec.describe "Admin style guide gate [REQ-ADM-001]", type: :request do
       expect(response.body).to include(I18n.t("admin.nav.reports"))
       expect(response.body).to include("brand-guide")
       expect(response.body).to include(catalog.version)
-      expect(response.body).to include("--c-primary:#1F4037")
+      expect(response.body).to include("--c-primary:#4A5F30")
       expect(response.body).to include(I18n.t("admin.style_guide.toggles.dark"))
       expect(response.body).to include(I18n.t("admin.style_guide.toggles.english"))
       expect(response.body).to include("<table")
@@ -71,7 +71,7 @@ RSpec.describe "Admin style guide gate [REQ-ADM-001]", type: :request do
       get "/admin/style_guide", params: { appearance: "dark" }
 
       expect(response.body).to include('data-appearance="dark"')
-      expect(response.body).to include("--c-primary:#4E8C73")
+      expect(response.body).to include("--c-primary:#4A5F30")
     end
 
     it "switches the guide copy to English [REQ-ARCH-001]" do

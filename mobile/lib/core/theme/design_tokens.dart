@@ -7,11 +7,11 @@ import 'package:flutter/material.dart';
 class DesignTokens {
   static const String defaultPaletteId = '01';
   static const String defaultTypographyId = '01';
-  static const String defaultIconStyleId = '02';
-  static const String defaultNavStructureId = 'A';
-  static const String defaultAppName = 'Wish List';
+  static const String defaultIconStyleId = '01';
+  static const String defaultNavStructureId = 'D';
+  static const String defaultAppName = 'AMANEE';
 
-  // Active defaults — update these 5 constants when Ñata's completed HTML arrives.
+  // Active defaults — locked from AMANEE.zip (Ñata 2026-12-05).
   static String activePaletteId = defaultPaletteId;
   static String activeTypographyId = defaultTypographyId;
   static String activeIconStyleId = defaultIconStyleId;
@@ -129,9 +129,9 @@ class DesignTokens {
 
   static const Map<String, _TypographyPreset> _typographies = {
     '01': _TypographyPreset(
+      'Fredoka',
       'Plus Jakarta Sans',
-      'Plus Jakarta Sans',
-      FontWeight.w700,
+      FontWeight.w600,
     ),
     '02': _TypographyPreset('Fraunces', 'DM Sans', FontWeight.w700),
     '03': _TypographyPreset('Syne', 'Plus Jakarta Sans', FontWeight.w800),
@@ -157,28 +157,28 @@ class DesignTokens {
   static const Map<String, _PaletteDual> _palettes = {
     '01': _PaletteDual(
       light: _ColorSet(
-        bg: Color(0xFFF6F5F0),
+        bg: Color(0xFFEBF3F6),
         surface: Color(0xFFFFFFFF),
-        text: Color(0xFF1A211E),
-        muted: Color(0xFF636B66),
-        primary: Color(0xFF1F4037),
+        text: Color(0xFF4A5F30),
+        muted: Color(0xFF6B735C),
+        primary: Color(0xFF4A5F30),
         primaryFg: Color(0xFFFFFFFF),
-        accent: Color(0xFFC86D51),
-        accentBg: Color(0xFFFAEDE8),
-        border: Color(0xFFE4E2DA),
-        specBg: Color(0xFFF3EFE6),
+        accent: Color(0xFFEED2CE),
+        accentBg: Color(0xFFFFF4DF),
+        border: Color(0xFFD5DDE1),
+        specBg: Color(0xFFDCF0C3),
       ),
       dark: _ColorSet(
-        bg: Color(0xFF121715),
-        surface: Color(0xFF1B221F),
+        bg: Color(0xFF000000),
+        surface: Color(0xFF1A1C14),
         text: Color(0xFFF3F2EE),
-        muted: Color(0xFF9CA39E),
-        primary: Color(0xFF4E8C73),
+        muted: Color(0xFFA3A890),
+        primary: Color(0xFF4A5F30),
         primaryFg: Color(0xFFFFFFFF),
-        accent: Color(0xFFE08266),
-        accentBg: Color(0xFF36231E),
-        border: Color(0xFF2D3833),
-        specBg: Color(0xFF252E2A),
+        accent: Color(0xFFEED2CE),
+        accentBg: Color(0xFF2A2818),
+        border: Color(0xFF2E3224),
+        specBg: Color(0xFF1F2418),
       ),
     ),
     '02': _PaletteDual(

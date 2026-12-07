@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- AMANEE visual tokens (Ñata): retokenize shared `design/design_tokens.json` defaults to AMANEE brand — olive `#4A5F30`, fondo `#EBF3F6`, named `pastel_surfaces` (cream/rose/lavender/mint), Fredoka + Plus Jakarta Sans, minimal icons, nav structure D + chrome labels Listas/Agregar/Amigos; Flutter parity (`REQ-ARCH-001`, `REQ-ADM-001`).
 - Locked Group Co-Gifting product labels (Trello Ceci 2026-12-05): EN «Co-Gifting» / ES «Regalo en Equipo» plus share description copy in Rails locales + Flutter `AppStrings`; Hotwire + Flutter parity; domain ids unchanged (`GroupCoGift*`, `group_co_gifting.*` keys).
 - v1 don't-repeat last-year gift tip (PR #24): soft private tip of activity-scoped received gift titles when opening a peer list; join/create opt-out (`hide_received_gift_tip`); titles only (never gifter); API + Hotwire + Flutter parity (`REQ-ACT-006`).
 - Validate price against link (best-effort): OpenGraph/product/JSON-LD suggested `price_cents` + ISO currency on `POST /api/v1/link_previews` and Hotwire `POST /app/link_previews`; Flutter + Hotwire confirm fills form fields (`REQ-ITEM-006`).
