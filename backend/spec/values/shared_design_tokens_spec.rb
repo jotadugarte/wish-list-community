@@ -45,5 +45,16 @@ RSpec.describe SharedDesignTokens do
       expect(variables.fetch("--c-pastel-lavender")).to eq("#DCD4F8")
       expect(variables.size).to be <= SharedDesignTokens::MAX_COLOR_ROLES + SharedDesignTokens::MAX_PASTEL_SURFACES
     end
+
+    it "exposes Fredoka / Plus Jakarta Sans typography CSS variables [REQ-ARCH-001]" do
+      catalog = described_class.load
+      families = catalog.typography_families
+      variables = catalog.typography_css_variables
+
+      expect(families.fetch("heading")).to eq("Fredoka")
+      expect(families.fetch("body")).to eq("Plus Jakarta Sans")
+      expect(variables.fetch("--font-heading")).to include("Fredoka")
+      expect(variables.fetch("--font-body")).to include("Plus Jakarta Sans")
+    end
   end
 end

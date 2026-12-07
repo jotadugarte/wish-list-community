@@ -6,13 +6,14 @@
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
-    <style>:root{<%= amanee_theme_style(appearance: amanee_appearance) %>}</style>
+    <%= amanee_webfont_link_tag %>
+    <style>:root{<%= amanee_theme_style(appearance: amanee_appearance) %>;<%= amanee_typography_style %>}</style>
     <%= javascript_importmap_tags %>
   </head>
-  <body class="amanee-theme min-h-screen" style="background:var(--c-bg);color:var(--c-text)" data-amanee-appearance="<%= amanee_appearance %>">
+  <body class="amanee-theme min-h-screen" style="background:var(--c-bg);color:var(--c-text);font-family:var(--font-body)" data-amanee-appearance="<%= amanee_appearance %>">
     <header class="border-b border-stone-200 px-4 py-3">
       <div class="mx-auto flex max-w-5xl items-center justify-between gap-3">
-        <%= link_to t("member.shell.app_name"), member_root_path, class: "amanee-logo text-xl font-semibold", style: "color:var(--c-primary)" %>
+        <%= link_to t("member.shell.app_name"), member_root_path, class: "amanee-logo text-xl font-semibold", style: "color:var(--c-primary);font-family:var(--font-heading)" %>
         <details class="amanee-account relative">
           <summary class="cursor-pointer list-none font-medium"><%= t("member.shell.account_menu") %></summary>
           <div class="amanee-account-menu mt-2 flex flex-col gap-2">

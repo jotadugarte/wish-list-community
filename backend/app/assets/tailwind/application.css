@@ -9,5 +9,15 @@
   body.amanee-theme-light {
     background-color: var(--c-bg);
     color: var(--c-text);
+    font-family: var(--font-body), system-ui, sans-serif;
+  }
+
+  body.amanee-theme h1,
+  body.amanee-theme h2,
+  body.amanee-theme-light h1,
+  body.amanee-theme-light h2,
+  body.amanee-theme .amanee-logo,
+  body.amanee-theme-light .amanee-logo {
+    font-family: var(--font-heading), system-ui, sans-serif;
   }
 }

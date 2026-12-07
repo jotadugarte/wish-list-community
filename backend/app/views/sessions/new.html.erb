@@ -1,18 +1,24 @@
-<section class="amanee-auth-card w-full max-w-md mx-auto space-y-4 rounded p-6" style="background:var(--c-surface);border:1px solid var(--c-border)">
-  <h1 class="text-2xl font-semibold"><%= t("web_auth.login_title") %></h1>
+<section class="amanee-auth-card w-full max-w-md mx-auto space-y-4 rounded-lg p-6" style="background:var(--c-surface);border:1px solid var(--c-border)">
+  <h1 class="text-2xl font-semibold" style="font-family:var(--font-heading)"><%= t("web_auth.login_title") %></h1>
   <% if flash[:notice].present? %><p class="text-green-800" role="status"><%= flash[:notice] %></p><% end %>
   <% if flash[:alert].present? %><p class="text-red-600" role="alert"><%= flash[:alert] %></p><% end %>
-  <%= form_with url: session_path, method: :post do |f| %>
+  <%= form_with url: session_path, method: :post, class: "space-y-4" do |f| %>
     <%= hidden_field_tag :return_to, @return_to if @return_to.present? %>
-    <div>
-      <%= label_tag :email_address, t("web_auth.email") %>
-      <%= email_field_tag :email_address, params[:email_address], required: true %>
+    <div class="space-y-1">
+      <%= label_tag :email_address, t("web_auth.email"), class: "text-sm font-semibold" %>
+      <%= email_field_tag :email_address, params[:email_address], required: true,
+            class: "mt-1 w-full rounded-lg border bg-white px-3 py-2",
+            style: "border-color:var(--c-border);color:var(--c-text)" %>
     </div>
-    <div>
-      <%= label_tag :password, t("web_auth.password") %>
-      <%= password_field_tag :password, nil, required: true %>
+    <div class="space-y-1">
+      <%= label_tag :password, t("web_auth.password"), class: "text-sm font-semibold" %>
+      <%= password_field_tag :password, nil, required: true,
+            class: "mt-1 w-full rounded-lg border bg-white px-3 py-2",
+            style: "border-color:var(--c-border);color:var(--c-text)" %>
     </div>
-    <%= submit_tag t("web_auth.login_submit") %>
+    <%= submit_tag t("web_auth.login_submit"),
+          class: "w-full rounded-full px-4 py-2 font-semibold",
+          style: "background:var(--c-primary);color:var(--c-primary-fg)" %>
   <% end %>
   <p class="text-sm space-x-3">
     <%= link_to t("legal.links.terms"), terms_path %>

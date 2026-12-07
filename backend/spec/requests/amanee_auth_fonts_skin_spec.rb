@@ -51,11 +51,12 @@ RSpec.describe "AMANEE auth fonts and form skin [REQ-ARCH-001]", type: :request 
     expect(field_markup).to match(/\bpx-\d|\bpy-\d|\bp-\d|\bpadding/i),
                             "auth inputs need padding so they are tappable/readable"
 
-    submit_markup = html.scan(/<(?:input|button)[^>]*(?:type=["']submit["']|name=["']commit["'])[^>]*>/i).join("\n")
-    submit_markup = html[/<%=?\s*submit_tag.*?%>/] if submit_markup.blank?
-    expect(html).to match(/type=["']submit["'][^>]*class=["'][^"']*\b(bg-|rounded)/i)
-      .or match(/class=["'][^"']*\b(bg-|rounded)[^"']*["'][^>]*type=["']submit["']/i),
-      "auth submit needs visible button skin classes"
+    submit_markup = html.scan(/<(?:input|button)\b[^>]*>/i).find do |tag|
+      tag.match?(/type=["']submit["']/i) || tag.match?(/name=["']commit["']/i)
+    end.to_s
+    expect(submit_markup).not_to be_blank, "expected a submit control on the auth form"
+    expect(submit_markup).to match(/\b(rounded-full|rounded-lg|bg-)/i),
+                             "auth submit needs visible button skin classes"
   end
 
   shared_examples "auth page with fonts and visible controls" do |path|
