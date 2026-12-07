@@ -4,8 +4,8 @@
 
 ---
 
-## 1. `users` (`[REQ-USER-001]`, `[REQ-USER-002]`, `[REQ-USER-003]`, `[REQ-AUTH-002]`, `[REQ-LIFE-002]`, `[REQ-ADM-001]`)
-Stores core user identity, authentication credentials, localization preferences, UGC terms acceptance, soft-delete lifecycle state, and admin suspend state.
+## 1. `users` (`[REQ-USER-001]`, `[REQ-USER-002]`, `[REQ-USER-003]`, `[REQ-AUTH-002]`, `[REQ-AUTH-004]`, `[REQ-LIFE-002]`, `[REQ-ADM-001]`)
+Stores core user identity, authentication credentials, localization preferences, UGC terms acceptance, email confirmation state, soft-delete lifecycle state, and admin suspend state.
 
 | Column | Type | Null | Default | Business Semantics |
 | :--- | :--- | :--- | :--- | :--- |
@@ -19,6 +19,7 @@ Stores core user identity, authentication credentials, localization preferences,
 | `time_zone` | `string` | `false` | `"UTC"` | User's IANA time zone for accurate reservation expiration and event dates (`REQ-USER-003`). |
 | `username_changed_at` | `datetime` | `true` | `nil` | Timestamp of the last `@username` change; enforces the 30-day cooldown window (`REQ-USER-001`). |
 | `terms_accepted_at` | `datetime` | `false` | — | Mandatory timestamp recording UGC EULA/Terms acceptance for App Store & Google Play compliance (`REQ-AUTH-002`). |
+| `email_confirmed_at` | `datetime` | `true` | `nil` | When the email was confirmed. New signups stay `nil` until web redeem; O3A migration backfills kept legacy rows (`REQ-AUTH-004`). |
 | `discarded_at` | `datetime` | `true` | `nil` | Soft-delete timestamp (`SoftDeletable`). Accounts can be restored within 30 days before permanent PII purge (`REQ-LIFE-002`). |
 | `created_at` / `updated_at` | `datetime` | `false` | — | Standard audit timestamps. |
 
@@ -27,6 +28,7 @@ Stores core user identity, authentication credentials, localization preferences,
   * `idx_users_on_lower_username`: Unique functional index on `LOWER(username)`.
   * `index_users_on_discarded_at`: B-tree index supporting `User.kept` and `PiiPurgeJob` queries.
   * `index_users_on_suspended_at`: B-tree index supporting suspended-account auth checks.
+  * `index_users_on_email_confirmed_at`: B-tree index supporting confirmation queries (`REQ-AUTH-004`).
 
 ---
 

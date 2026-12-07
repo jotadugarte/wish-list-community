@@ -71,6 +71,10 @@
 | BM-MOB-005 | Client image before upload | ImageCompressor | Best-effort ≤2MB / ≤1600; max 3; server libvips still mandatory | Flutter | REQ-MOB-001, REQ-ITEM-002 | image compressor tests | automated |
 | BM-WEB-001 | Guest | `GET /terms`, `GET /privacy` | 200 public bilingual content | Web | REQ-AUTH-002, REQ-LIFE-002 | `spec/requests/legal_pages_spec.rb` | automated |
 | BM-WEB-002 | Logged-in member | `GET /app` shell | Nav sections lists/shared/friends/reservations/notifications/settings | Web | REQ-ARCH-001 | MemberWebShell request specs | automated |
+| BM-AUTH-004a | New signup (web or API) | Register | `email_confirmed_at` nil; confirmation mail enqueued; lists allowed | Domain / API / Web | REQ-AUTH-004 | `spec/models/user_email_confirmation_spec.rb`, `spec/services/email_confirmation_service_spec.rb` | automated |
+| BM-AUTH-004b | Unconfirmed user | Search / friendships / activities / co-gift create | Denied; API `403` + `error_key=email_unconfirmed` | Policy / API | REQ-AUTH-004 | `spec/services/social_access_gate_spec.rb`, `spec/requests/email_confirmations_spec.rb` | automated |
+| BM-AUTH-004c | Valid confirmation token | `GET /confirm-email?token=` | Short success + CTA; user confirmed | Web | REQ-AUTH-004 | `spec/requests/email_confirmations_spec.rb` | automated |
+| BM-AUTH-004d | Unconfirmed mobile session | Open friends/search/activities; resend | Social lock UI; resend posts `/api/v1/email_confirmation/resend`; password reset unchanged stub | Flutter | REQ-AUTH-004, REQ-MOB-001 | `mobile/test/features/auth/email_confirmation_test.dart` | automated |
 
 | COGIFT-01 | Personal active reservation | Create pool + invite friend with list access | Pool open; membership pending | domain/API | REQ-COGIFT-002 | spec/services/group_co_gift_service_invite_spec.rb | covered |
 | COGIFT-02 | Accepted pool member | Owner confirms received with thank-you | Member gets thank-you; owner never sees pool | domain | REQ-COGIFT-005 | spec/services/group_co_gift_fulfillment_spec.rb | covered |

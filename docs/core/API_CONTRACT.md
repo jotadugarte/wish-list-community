@@ -47,8 +47,8 @@ Rebinds the FCM `device_token` on the current authenticated API token (used afte
 - **Request Body:** `{ "device_token": "fcm_token" }` (`fcm_token` alias accepted).
 - **Response:** `204 No Content`.
 
-### `POST /api/v1/signup` (`[REQ-AUTH-001]`, `[REQ-AUTH-002]`, `[REQ-AUTH-003]`, `[REQ-USER-001]`, `[REQ-USER-002]`, `[REQ-USER-003]`)
-Registers a new user with mandatory UGC Terms/EULA acceptance (`terms_accepted` → `terms_accepted_at`), then issues a SHA-256-backed API token (same response shape as session create).
+### `POST /api/v1/signup` (`[REQ-AUTH-001]`, `[REQ-AUTH-002]`, `[REQ-AUTH-003]`, `[REQ-AUTH-004]`, `[REQ-USER-001]`, `[REQ-USER-002]`, `[REQ-USER-003]`)
+Registers a new user with mandatory UGC Terms/EULA acceptance (`terms_accepted` → `terms_accepted_at`), enqueues confirmation email (`email_confirmed_at` stays nil), then issues a SHA-256-backed API token (same response shape as session create).
 - **Auth Required:** No (Rate-limited: 10 req / 3 min per IP).
 - **Request Body:**
   ```json
@@ -71,7 +71,8 @@ Registers a new user with mandatory UGC Terms/EULA acceptance (`terms_accepted` 
     "user": {
       "id": 1,
       "username": "nata_24",
-      "created_at": "2026-11-26T12:00:00Z"
+      "created_at": "2026-11-26T12:00:00Z",
+      "email_confirmed": false
     }
   }
   ```
@@ -82,25 +83,30 @@ Revokes the current API bearer token and immediately destroys any bound FCM `Dev
 - **Auth Required:** Yes.
 - **Response:** `204 No Content`.
 
-### `POST /api/v1/passwords` (`[REQ-AUTH-003]`)
-Initiates a password reset with strict anti-enumeration (always returns `200 OK` regardless of whether the email exists).
+### `POST /api/v1/passwords` (`[REQ-AUTH-003]`, `[REQ-AUTH-004]` O6A)
+Initiates a password reset with strict anti-enumeration (always returns `200 OK` regardless of whether the email exists). **Does not send mail** in this delivery — confirmation mail is separate (`REQ-AUTH-004`).
 - **Auth Required:** No (Rate-limited: 5 req / 3 min per IP).
 - **Request Body:** `{ "email_address": "user@example.com" }`
 - **Response (`200 OK`):** `{ "message": "<localized generic confirmation>" }`
 
-### `GET /api/v1/me` (`[REQ-USER-001]`, `[REQ-USER-002]`, `[REQ-USER-003]`)
-Returns the authenticated user's full private profile.
+### `POST /api/v1/email_confirmation/resend` (`[REQ-AUTH-004]` O5A)
+Enqueues another confirmation email for the authenticated unconfirmed user.
+- **Auth Required:** Yes (Rate-limited: 5 req / 3 min per user id).
+- **Response (`200 OK`):** `{ "message": "<localized resent copy>" }`
+
+### `GET /api/v1/me` (`[REQ-USER-001]`, `[REQ-USER-002]`, `[REQ-USER-003]`, `[REQ-AUTH-004]`)
+Returns the authenticated user's session profile card including confirmation flag for thin clients.
 - **Auth Required:** Yes.
 - **Response (`200 OK`):**
   ```json
   {
     "id": 1,
-    "email_address": "user@example.com",
     "username": "nata_24",
-    "locale": "es",
-    "time_zone": "America/Bogota"
+    "created_at": "2026-11-26T12:00:00Z",
+    "email_confirmed": true
   }
   ```
+- Unconfirmed social routes (search / friendships / activities / co-gift create|invite) return `403` with `{ "error_key": "email_unconfirmed" }` while lists/profile/block/report remain available.
 
 ### `DELETE /api/v1/account` (`[REQ-LIFE-002]`)
 Soft-deletes the authenticated user's account, revokes all active credentials/tokens, and starts the 30-day restoration grace period before PII purge.
@@ -310,6 +316,8 @@ Policy-scoped wishlists for `@username` (O3A). Strangers get `[]`; block → `40
 ### Web Secret Link (Hotwire, not `/api/v1`)
 - `GET /s/:share_token` — guest OG invitation *"Lista de deseos de @username"*; logged-in upserts `WishlistShare(source: secret_link)` (`[REQ-WISH-005]`, `[REQ-WISH-003]`).
 - `GET|POST /session` and `GET|POST /signup` — HTML auth with allowlisted `return_to` matching `\A/s/[A-Za-z0-9\-_]+\z` (`[REQ-WISH-005]`, `[REQ-AUTH-001]`).
+- `GET /confirm-email?token=` — public email confirmation redeem with short success/failure page (`[REQ-AUTH-004]` O4A/O7A).
+- `POST /app/email_confirmation/resend` — authenticated Hotwire resend with rate limit (`[REQ-AUTH-004]` O5A).
 
 ---
 

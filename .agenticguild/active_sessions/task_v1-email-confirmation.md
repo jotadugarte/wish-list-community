@@ -131,7 +131,7 @@ _(Feature — firm; O1C…O7A + FC1–FC7 **ACCEPT all** locked 2026-12-06 Ameri
   <step status="complete" id="8">Implement Hotwire confirmation success page + resend banner/button and API confirm/resend endpoints until step 7 green.</step>
   <step status="complete" id="9">Write failing Flutter tests: after signup, unconfirmed user sees confirm/resend affordance; social entry points (search/friends/activities) blocked or explained until `email_confirmed`; after confirmed flag from API/me, social unlocks; no password-reset mail changes. Trace [REQ-MOB-001], [REQ-AUTH-004], O2A, O5A.</step>
   <step status="complete" id="10">Implement Flutter auth/session + UI gates until step 9 green (headless/fakes; no Ñata retokenize; no app deep-link confirm — O4A web-only).</step>
-  <step status="pending" id="11">Update living docs for start-task truth: SPEC (+ glossary if needed), API_CONTRACT, SYSTEM_ARCHITECTURE, SCHEMA_REFERENCE, BEHAVIOUR_MATRIX planned/automated rows — with [REQ-AUTH-004] tags. Do not mark ROADMAP Done in this plan.</step>
+  <step status="complete" id="11">Update living docs for start-task truth: SPEC (+ glossary if needed), API_CONTRACT, SYSTEM_ARCHITECTURE, SCHEMA_REFERENCE, BEHAVIOUR_MATRIX planned/automated rows — with [REQ-AUTH-004] tags. Do not mark ROADMAP Done in this plan.</step>
   <step status="pending" id="12">Run full backend RSpec + flutter analyze / flutter test; fix until green. End of start-task implementation scope.</step>
 </implementation_plan>
 
