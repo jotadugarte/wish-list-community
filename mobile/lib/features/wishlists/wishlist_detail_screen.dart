@@ -322,15 +322,14 @@ class _WishlistDetailScreenState extends State<WishlistDetailScreen> {
       case 'reserved_by_me':
         return s.availabilityReservedByMe;
       case 'shared_gift':
-        // Placeholder product copy until Trello name lands.
-        return s.locale == 'en' ? 'Shared gift (temp)' : 'Regalo compartido (temp)';
+        return s.coGiftingLabel;
       case 'unavailable':
         return s.availabilityUnavailable;
       case 'available':
         return s.availabilityAvailable;
       default:
         if (groupCoGiftLabelKey != null) {
-          return s.locale == 'en' ? 'Shared gift (temp)' : 'Regalo compartido (temp)';
+          return s.coGiftingLabel;
         }
         return '';
     }

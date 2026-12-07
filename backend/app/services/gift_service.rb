@@ -67,8 +67,8 @@ class GiftService
     GroupCoGiftNotifier.notify!(
       users: GroupCoGiftNotifier.pool_members(pool),
       event_key: "group_co_gift.purchased",
-      title: I18n.t("notifications.group_co_gift.purchased.title", default: "Gift purchased"),
-      body: I18n.t("notifications.group_co_gift.purchased.body", default: "The shared gift was marked purchased."),
+      title: I18n.t("notifications.group_co_gift.purchased.title", default: "Co-Gifting purchased"),
+      body: I18n.t("notifications.group_co_gift.purchased.body", default: "The Co-Gifting gift was marked purchased."),
       payload: { gift_id: gift.id, group_co_gift_id: pool.id },
       exclude_user_ids: [ owner_id ]
     )
@@ -202,7 +202,7 @@ class GiftService
     GroupCoGiftNotifier.notify!(
       users: members + [ gift.gifter ].compact,
       event_key: "group_co_gift.received",
-      title: I18n.t("notifications.group_co_gift.received.title", default: "Gift received"),
+      title: I18n.t("notifications.group_co_gift.received.title", default: "Co-Gifting received"),
       body: I18n.t("notifications.group_co_gift.received.body", default: "The gift was confirmed received."),
       payload: { gift_id: gift.id, group_co_gift_id: pool.id },
       exclude_user_ids: [ owner_id ]

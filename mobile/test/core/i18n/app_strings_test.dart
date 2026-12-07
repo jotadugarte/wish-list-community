@@ -28,6 +28,23 @@ void main() {
         AppStrings.forLocale('es').termsAcceptedLabel,
         equals('Acepto los Términos de Uso'),
       );
+      expect(AppStrings.forLocale('en').coGiftingLabel, equals('Co-Gifting'));
+      expect(
+        AppStrings.forLocale('es').coGiftingLabel,
+        equals('Regalo en Equipo'),
+      );
+      expect(
+        AppStrings.forLocale('en').coGiftingDescription,
+        contains('split equally'),
+      );
+      expect(
+        AppStrings.forLocale('es').coGiftingDescription,
+        contains('partes iguales'),
+      );
+      expect(
+        AppStrings.forLocale('en').coGiftingLabel.toLowerCase(),
+        isNot(contains('cooperacha')),
+      );
     });
 
     test('maps errors to friendly localized messages without leaking technical text [REQ-USER-002]', () {

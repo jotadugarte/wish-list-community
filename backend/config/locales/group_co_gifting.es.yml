@@ -1,49 +1,53 @@
 es:
   group_co_gifting:
-    label: "Regalo compartido (temp)"
-    start: "Iniciar regalo compartido"
+    label: "Regalo en Equipo"
+    description: "Comparte la reserva de tu regalo e invita a tus amigos a participar. El costo total se dividirá en partes iguales entre todas las personas que se sumen. ¡Un regalo especial, hecho entre todos!"
+    start: "Iniciar Regalo en Equipo"
+    leave: "Salir del Regalo en Equipo"
     invite: "Invitar"
     invite_friend_id: "ID de amigo"
+    started: "Regalo en Equipo iniciado"
+    invited: "Invitación enviada"
   notifications:
     group_co_gift:
       invited:
-        title: "Invitación a regalo compartido"
-        body: "Te invitaron a un regalo compartido."
+        title: "Invitación a Regalo en Equipo"
+        body: "Te invitaron a un Regalo en Equipo."
       accepted:
         title: "Invitación aceptada"
-        body: "Alguien aceptó la invitación al regalo compartido."
+        body: "Alguien aceptó la invitación al Regalo en Equipo."
       declined:
         title: "Invitación rechazada"
-        body: "Alguien rechazó la invitación al regalo compartido."
+        body: "Alguien rechazó la invitación al Regalo en Equipo."
       joined:
-        title: "Se unió al regalo compartido"
-        body: "Un amigo se unió al regalo compartido."
+        title: "Se unió al Regalo en Equipo"
+        body: "Un amigo se unió al Regalo en Equipo."
       left:
-        title: "Salió del regalo compartido"
-        body: "Un amigo salió del regalo compartido."
+        title: "Salió del Regalo en Equipo"
+        body: "Un amigo salió del Regalo en Equipo."
       removed:
-        title: "Removido del regalo compartido"
-        body: "Se removió a alguien del regalo compartido."
+        title: "Removido del Regalo en Equipo"
+        body: "Se removió a alguien del Regalo en Equipo."
       extended:
-        title: "Regalo compartido extendido"
+        title: "Regalo en Equipo extendido"
         body: "Se extendió la fecha de la reserva."
       canceled:
-        title: "Regalo compartido cancelado"
-        body: "Se canceló la reserva del regalo compartido."
+        title: "Regalo en Equipo cancelado"
+        body: "Se canceló la reserva del Regalo en Equipo."
       purchased:
-        title: "Regalo compartido comprado"
-        body: "El regalo compartido se marcó como comprado."
+        title: "Regalo en Equipo comprado"
+        body: "El Regalo en Equipo se marcó como comprado."
       delivered:
-        title: "Regalo compartido entregado"
-        body: "El regalo compartido se marcó como entregado."
+        title: "Regalo en Equipo entregado"
+        body: "El Regalo en Equipo se marcó como entregado."
       received:
-        title: "Regalo compartido recibido"
+        title: "Regalo en Equipo recibido"
         body: "Se confirmó la recepción del regalo."
       grace_started:
-        title: "Regalo compartido en gracia"
-        body: "La reserva del regalo compartido entró en gracia."
+        title: "Regalo en Equipo en gracia"
+        body: "La reserva del Regalo en Equipo entró en gracia."
       auto_released:
-        title: "Regalo compartido liberado"
-        body: "La reserva del regalo compartido se liberó automáticamente."
+        title: "Regalo en Equipo liberado"
+        body: "La reserva del Regalo en Equipo se liberó automáticamente."
       thank_you:
         title: "Gracias"

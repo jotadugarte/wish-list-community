@@ -177,9 +177,9 @@ Personal wishlists are **never** exposed to strangers who merely search or guess
 * **`REQ-ACT-006`**: Soft private tip on activity person/list open: titles of gifts the target already received in activities (any prior activity; Path 2 included); never gifter identity; join/create-time opt-out only (`hide_received_gift_tip`, default false = tip ON); Hotwire + Flutter + API parity; title cap ~10 (implementation).
 
 ### Group Co-Gifting (personal lists)
-* **`REQ-COGIFT-001`**: `GroupCoGift` pool on one personal `Reservation` (not activity-scoped); soft max accepted members; neutral technical ids / placeholder UI label only (never bake final Spanish product name or «Cooperacha» into logic/enums/columns).
+* **`REQ-COGIFT-001`**: `GroupCoGift` pool on one personal `Reservation` (not activity-scoped); soft max accepted members; neutral technical ids (`GroupCoGift*`, `group_co_gifting.*` keys). Locked UI labels via locales/AppStrings only: EN «Co-Gifting», ES «Regalo en Equipo» (never «Cooperacha»; never bake product name into logic/enums/DB columns).
 * **`REQ-COGIFT-002`**: Reserver creates pool and invites first; may authorize accepted members to invite; invitees must already have wishlist access; invite window is reservation `active` or `expired_grace` only.
 * **`REQ-COGIFT-003`**: Members may leave; reserver may remove; Block Wins / unfriend / lost access cleans membership; reserver↔owner block dissolves pool with existing hold cancel; cancel/auto-release dissolves pool.
-* **`REQ-COGIFT-004`**: Pool roster + placeholder label visible only to reserver and accepted members; third parties see unified unavailable; recipient never sees pool; private reservation note remains reserver-only.
+* **`REQ-COGIFT-004`**: Pool roster + product label (via stable `label_key`) visible only to reserver and accepted members; third parties see unified unavailable; recipient never sees pool; private reservation note remains reserver-only.
 * **`REQ-COGIFT-005`**: Only reservation owner mutates Path 1; Path 2 received notifies pool without identities to owner; optional thank-you fans out to accepted members still in pool at confirm; then pool dissolves.
 * **`REQ-COGIFT-006`**: Full group co-gift notification catalog + prefs; recipient never receives pool alerts (`REQ-NOTIF-001`).

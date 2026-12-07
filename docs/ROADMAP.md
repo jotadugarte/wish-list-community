@@ -106,11 +106,12 @@ Things done and things left to do. Update this when finishing branches; use `roa
   - [x] Activity-scoped wishlists (ensure-on-accept; board-only / no Secret Link), visibility/seal gate, gift Path 1/2 + 72h grace, FC2A cleanup, O6A notifications, API + Hotwire + Flutter parity — 2026-11-28
   - Ops risks remaining (do not block Done): owner-device activity board QA; live SMTP/FCM B fan-out; Ñata DesignTokens retokenize
 
-- [x] **v1 — Group Co-Gifting (placeholder product name)** — 2026-11-28 — Branch: `cursor/v1-group-co-gifting-de3c` — Draft PR #22
+- [x] **v1 — Group Co-Gifting (EN Co-Gifting / ES Regalo en Equipo)** — 2026-11-28 — Branch: `cursor/v1-group-co-gifting-de3c` — Draft PR #22
   - [x] Personal-list shared reservation pools (no amounts; activities out) (`REQ-COGIFT-001`..`006`) — 2026-11-28
   - [x] Hybrid invite authorize, pool-only label, Path 1 reserver-only, leave/remove/Block+unfriend cleanup, full notifs, thank-you fan-out (`O1A`–`O7B`, `FC1B`) — 2026-11-28
   - [x] API + Hotwire My Reservations + Flutter parity; living docs — 2026-11-28
-  - Ops risks remaining (do not block Done): final Spanish product name from Trello; owner-device QA; richer invite picker; live SMTP/FCM fan-out
+  - [x] Locked product name + share copy in locales/AppStrings (Trello Ceci 2026-12-05) — keep domain ids `GroupCoGift*`
+  - Ops risks remaining (do not block Done): owner-device QA; richer invite picker; live SMTP/FCM fan-out; move Trello naming card → Hecho after merge
 - [x] **Backlog v1 — Activities: "don't repeat last year's gift" (optional)** — 2026-11-28 — Branch: `cursor/v1-dont-repeat-last-year-gift-759d` — PR #24
   - [x] Soft tip of activity-received gift titles when opening a peer list; never gifter identity (`REQ-ACT-006`) — 2026-11-28
   - [x] Join/create opt-out (`hide_received_gift_tip`, default tip ON); immutable after join; API + Hotwire + Flutter parity — 2026-11-28
