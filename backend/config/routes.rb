@@ -11,6 +11,7 @@ Rails.application.routes.draw do
 
   namespace :member, path: "app" do
     root to: "home#show"
+    resource :gift_picker, only: %i[new], controller: "gift_pickers"
     resources :link_previews, only: %i[create]
     resources :activities, only: %i[index show new create] do
       member do

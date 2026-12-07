@@ -114,16 +114,25 @@ es:
       declined_notice: "Solicitud de amistad rechazada."
       removed_notice: "Amistad eliminada."
     shell:
-      app_name: "Wish List Community"
+      app_name: "AMANEE"
       nav_label: "Navegación de miembro"
       empty_shell: "Esta sección está lista — el contenido llega después."
+      account_menu: "Mi cuenta"
+      tabs:
+        lists: "Listas"
+        add: "Agregar"
+        friends: "Amigos"
+      add_menu:
+        new_list: "Nueva lista"
+        new_gift: "Nuevo regalo"
       nav:
-        wishlists: "Mis listas"
+        wishlists: "Listas"
         shared: "Compartidas"
         friends: "Amigos"
         reservations: "Reservaciones"
         notifications: "Avisos"
         settings: "Ajustes"
+        activities: "Actividades"
       sections:
         wishlists: "Mis listas"
         shared: "Compartidas"
@@ -131,6 +140,16 @@ es:
         reservations: "Reservaciones"
         notifications: "Avisos"
         settings: "Ajustes"
+    home:
+      heading: "Eventos"
+      empty: "Aún no hay eventos con fecha. Crea una lista con fecha para verla aquí."
+      empty_cta: "Crear lista"
+      view: "Ver"
+      days_until:
+        zero: "Hoy"
+        one: "Falta 1 día"
+        other: "Faltan %{count} días"
+      weekday_strip_label: "Días de la semana"
   legal:
     placeholder_notice: "Texto provisional pendiente de aprobación legal del propietario."
     terms:
