@@ -28,24 +28,13 @@ module Member
       )
       redirect_to member_settings_path, notice: I18n.t("member.settings.photo_updated"), status: :see_other
     rescue ArgumentError, ImageProcessing::Error, Vips::Error => e
-      redirect_to member_settings_path, alert: photo_alert_for(e), status: :see_other
+      redirect_to member_settings_path, alert: ProfilePhotoErrorMessage.for(e), status: :see_other
     end
 
     def destroy
       authorize current_user, :update_profile_photo?
       current_user.purge_profile_photo!
       redirect_to member_settings_path, notice: I18n.t("member.settings.photo_removed"), status: :see_other
-    end
-
-    private
-
-    # [REQ-USER-005] Never surface raw English processor/precondition text to the UI.
-    def photo_alert_for(error)
-      message = error.message.to_s
-      return I18n.t("member.settings.photo_too_large") if message.match?(/exceeds/i)
-      return I18n.t("member.settings.photo_missing") if message.match?(/empty|required|Pre-condition/i)
-
-      I18n.t("member.settings.photo_invalid")
     end
   end
 end

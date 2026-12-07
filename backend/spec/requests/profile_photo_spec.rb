@@ -103,7 +103,7 @@ RSpec.describe "User profile photo [REQ-USER-005]", type: :request do
       post "/app/settings/profile_photo", params: { profile_photo: png_upload }
       expect(response).to have_http_status(:found).or have_http_status(:see_other)
       follow_redirect! if response.redirect?
-      expect(response.body).to include(I18n.t("member.settings.photo_too_large", locale: :es))
+      expect(response.body).to include(I18n.t("api.v1.errors.photo_too_large", locale: :es))
       expect(response.body).not_to include("image exceeds")
     end
   end

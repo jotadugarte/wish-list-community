@@ -100,6 +100,58 @@ void main() {
     },
   );
 
+  testWidgets(
+    'EventsHomeScreen keeps brand/avatar while loading and exposes account menu [REQ-MOB-001] [REQ-USER-005]',
+    (tester) async {
+      final client = ApiClient(
+        baseUrl: 'http://example.test',
+        tokenStorage: _MemoryTokens(),
+        transport: (_) async {
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+          return ApiResponse(
+            statusCode: 200,
+            body: {
+              'selected_date': '2026-12-07',
+              'empty': true,
+              'weekday_strip': strip,
+              'cards': <Map<String, dynamic>>[],
+              'featured_cards': <Map<String, dynamic>>[],
+              'upcoming_cards': <Map<String, dynamic>>[],
+            },
+          );
+        },
+      );
+      final tokens = DesignTokens.forConfiguration(isDark: true);
+      final profile = UserProfile(
+        id: 1,
+        username: UsernameVo('alice_wonder'),
+        initials: 'AW',
+      );
+      final strings = AppStrings.forLocale('es');
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: EventsHomeScreen(
+            tokens: tokens,
+            strings: strings,
+            repository: EventsHomeRepository(apiClient: client),
+            currentUser: profile,
+            onAccountMenuSelected: (_) {},
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.text(tokens.appName), findsOneWidget);
+      expect(find.byType(ProfileAvatar), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byTooltip(strings.navAccount), findsOneWidget);
+
+      await tester.pumpAndSettle();
+      expect(find.byType(ProfileAvatar), findsOneWidget);
+      expect(find.byTooltip(strings.navAccount), findsOneWidget);
+    },
+  );
+
   testWidgets('AppNavigationShell AMANEE tabs use star/+/heart [REQ-MOB-001]', (tester) async {
     final tokens = DesignTokens.forConfiguration();
     final items = [

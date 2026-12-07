@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:wish_list_mobile/core/i18n/app_strings.dart';
 import 'package:wish_list_mobile/core/theme/app_theme.dart';
 import 'package:wish_list_mobile/core/theme/design_tokens.dart';
@@ -69,11 +70,20 @@ class _EventsHomeScreenState extends State<EventsHomeScreen> {
   @override
   Widget build(BuildContext context) {
     final t = widget.tokens;
-    return Material(
-      color: t.bg,
-      child: FutureBuilder<EventsHomeFeedData>(
-        future: _future,
-        builder: (context, snapshot) => _buildFeed(snapshot),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light.copyWith(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+      ),
+      child: Material(
+        color: t.bg,
+        child: SafeArea(
+          bottom: false,
+          child: FutureBuilder<EventsHomeFeedData>(
+            future: _future,
+            builder: (context, snapshot) => _buildFeed(snapshot),
+          ),
+        ),
       ),
     );
   }
@@ -81,22 +91,31 @@ class _EventsHomeScreenState extends State<EventsHomeScreen> {
   Widget _buildFeed(AsyncSnapshot<EventsHomeFeedData> snapshot) {
     final t = widget.tokens;
     final s = widget.strings;
-    if (snapshot.connectionState != ConnectionState.done) {
-      return const Center(child: CircularProgressIndicator());
-    }
-    if (snapshot.hasError || snapshot.data == null) {
-      return Center(child: Text(s.genericError, style: TextStyle(color: t.text)));
-    }
-    final feed = snapshot.data!;
-    final selected = _selectedDate ?? feed.selectedDate.value;
+    final loading = snapshot.connectionState != ConnectionState.done;
+    final failed = !loading && (snapshot.hasError || snapshot.data == null);
+    final feed = failed ? null : snapshot.data;
+    final selected = feed == null ? null : (_selectedDate ?? feed.selectedDate.value);
+
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         _brandRow(s, t),
         const SizedBox(height: 12),
-        _weekdayStrip(feed, selected, s, t),
-        const SizedBox(height: 16),
-        if (feed.empty) _emptyState(s, t) else ..._cardSection(feed, s, t),
+        if (loading)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 48),
+            child: Center(child: CircularProgressIndicator()),
+          )
+        else if (failed || feed == null)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 48),
+            child: Center(child: Text(s.genericError, style: TextStyle(color: t.text))),
+          )
+        else ...[
+          _weekdayStrip(feed, selected!, s, t),
+          const SizedBox(height: 16),
+          if (feed.empty) _emptyState(s, t) else ..._cardSection(feed, s, t),
+        ],
       ],
     );
   }

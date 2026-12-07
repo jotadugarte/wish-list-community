@@ -53,6 +53,7 @@ RSpec.describe "Member events home composition [REQ-WISH-007]", type: :request d
     expect(body).to include("proximos").or include("upcoming").or include("Próximos").or include("Upcoming")
     expect(body.scan(/event-card/).size).to be >= 2
     expect(body).to include("gift").or include("card_giftcard").or include("amanee-gift-icon")
+    expect(body).to include("color-mix").or include("var(--c-primary)")
     expect(body).to match(/tab-lists[^>]*(star|★|icon-star)|icon-star|nav-star/i)
       .or include("amanee-icon-star")
     expect(body).to include("amanee-icon-plus").or match(/tab-add[^>]*\+|icon-plus/)

@@ -28,7 +28,7 @@ module Api
         )
         render json: current_user.auth_session_json, status: :ok
       rescue ArgumentError, ImageProcessing::Error, Vips::Error => e
-        render json: { error: photo_error_for(e) }, status: :unprocessable_content
+        render json: { error: ProfilePhotoErrorMessage.for(e) }, status: :unprocessable_content
       end
 
       # [REQ-USER-005] Clears the owner's profile photo.
@@ -36,17 +36,6 @@ module Api
         authorize current_user, :update_profile_photo?
         current_user.purge_profile_photo!
         head :no_content
-      end
-
-      private
-
-      # [REQ-USER-005] Localized API errors — never leak English processor strings.
-      def photo_error_for(error)
-        message = error.message.to_s
-        return I18n.t("api.v1.errors.photo_too_large") if message.match?(/exceeds/i)
-        return I18n.t("api.v1.errors.photo_missing") if message.match?(/empty|required|Pre-condition/i)
-
-        I18n.t("api.v1.errors.photo_invalid")
       end
     end
   end

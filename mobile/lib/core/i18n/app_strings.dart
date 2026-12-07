@@ -411,6 +411,9 @@ class AppStrings {
         case 409:
           return conflictError;
         case 422:
+          // Prefer the server body when the API distinguishes cases (e.g. photo_*).
+          final serverMessage = error.message.trim();
+          if (serverMessage.isNotEmpty) return serverMessage;
           return invalidDataError;
         case 429:
           return rateLimitedError;
