@@ -89,7 +89,7 @@ void main() {
     expect(find.text('Martes fiesta'), findsOneWidget);
   });
 
-  test('repository parses events_home payload [REQ-WISH-004]', () async {
+  test('repository parses events_home payload [REQ-WISH-007]', () async {
     final client = clientFor((_) => {
           'selected_date': '2026-12-07',
           'empty': false,

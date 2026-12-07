@@ -45,6 +45,8 @@ class AppStrings {
   final String friendWishlistsTitle;
   final String wishlistDetailTitle;
   final String wishlistTitleLabel;
+  final String eventDateLabel;
+  final String clearEventDateLabel;
   final String createWishlistButton;
   final String noWishlistsYet;
   final String noSharedWishlists;
@@ -215,6 +217,8 @@ class AppStrings {
     required this.friendWishlistsTitle,
     required this.wishlistDetailTitle,
     required this.wishlistTitleLabel,
+    required this.eventDateLabel,
+    required this.clearEventDateLabel,
     required this.createWishlistButton,
     required this.noWishlistsYet,
     required this.noSharedWishlists,
@@ -345,6 +349,19 @@ class AppStrings {
   });
 
   // [REQ-USER-002] Resolves localized strings for 'es' (default) or 'en'.
+  // Countdown copy for events-home cards (past / today / future).
+  String daysUntilLabel(int days) {
+    final en = locale.startsWith('en');
+    if (days < 0) {
+      final n = -days;
+      if (en) return n == 1 ? '1 day ago' : '$n days ago';
+      return n == 1 ? 'Hace 1 día' : 'Hace $n días';
+    }
+    if (days == 0) return en ? 'Today' : 'Hoy';
+    if (en) return days == 1 ? '1 day left' : '$days days left';
+    return days == 1 ? 'Falta 1 día' : 'Faltan $days días';
+  }
+
   factory AppStrings.forLocale(String rawLocale) {
     final normalized = rawLocale.trim().toLowerCase();
     return normalized == 'en' ? _en : _es;
@@ -436,6 +453,8 @@ class AppStrings {
     friendWishlistsTitle: 'Listas del amigo',
     wishlistDetailTitle: 'Lista de deseos',
     wishlistTitleLabel: 'Título de la lista',
+    eventDateLabel: 'Fecha del evento (opcional)',
+    clearEventDateLabel: 'Quitar fecha',
     createWishlistButton: 'Crear lista',
     noWishlistsYet: 'Aún no tienes listas',
     noSharedWishlists: 'Nadie ha compartido listas contigo todavía',
@@ -612,6 +631,8 @@ class AppStrings {
     friendWishlistsTitle: "Friend's wishlists",
     wishlistDetailTitle: 'Wishlist',
     wishlistTitleLabel: 'Wishlist title',
+    eventDateLabel: 'Event date (optional)',
+    clearEventDateLabel: 'Clear date',
     createWishlistButton: 'Create list',
     noWishlistsYet: 'You have no wishlists yet',
     noSharedWishlists: 'Nothing shared with you yet',

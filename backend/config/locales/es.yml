@@ -147,11 +147,23 @@ es:
       empty: "Aún no hay eventos con fecha. Crea una lista con fecha para verla aquí."
       empty_cta: "Crear lista"
       view: "Ver"
+      truncated: "Hay más eventos este día; se muestran los primeros 100."
       days_until:
         zero: "Hoy"
         one: "Falta 1 día"
         other: "Faltan %{count} días"
+      days_until_past:
+        one: "Hace 1 día"
+        other: "Hace %{count} días"
       weekday_strip_label: "Días de la semana"
+      weekday_abbreviations:
+        - "lun"
+        - "mar"
+        - "mié"
+        - "jue"
+        - "vie"
+        - "sáb"
+        - "dom"
     gift_picker:
       empty: "Primero crea una lista para poder agregar un regalo."
       choose: "Elige la lista donde va el regalo."

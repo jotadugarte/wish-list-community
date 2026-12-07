@@ -9,7 +9,7 @@ import 'package:wish_list_mobile/features/reservations/my_reservations_screen.da
 import 'package:wish_list_mobile/features/gifts/gift_repository.dart';
 
 // Lists the owner's wishlists and supports create with default friends privacy.
-// Traceability: [REQ-WISH-001], [REQ-USER-002]
+// Traceability: [REQ-WISH-001], [REQ-WISH-004], [REQ-WISH-007], [REQ-USER-002]
 class MyWishlistsScreen extends StatefulWidget {
   final DesignTokens tokens;
   final AppStrings strings;
@@ -35,6 +35,7 @@ class _MyWishlistsScreenState extends State<MyWishlistsScreen> {
   String? _error;
   bool _loading = true;
   final _titleController = TextEditingController();
+  DateTime? _eventDate;
 
   @override
   void initState() {
@@ -63,12 +64,35 @@ class _MyWishlistsScreenState extends State<MyWishlistsScreen> {
     }
   }
 
+  Future<void> _pickEventDate() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _eventDate ?? now,
+      firstDate: DateTime(now.year - 1),
+      lastDate: DateTime(now.year + 10),
+    );
+    if (picked != null && mounted) {
+      setState(() => _eventDate = picked);
+    }
+  }
+
+  String? get _eventDateIso {
+    final d = _eventDate;
+    if (d == null) return null;
+    final mm = d.month.toString().padLeft(2, '0');
+    final dd = d.day.toString().padLeft(2, '0');
+    return '${d.year}-$mm-$dd';
+  }
+
   Future<void> _create() async {
     try {
       await widget.wishlistRepository.createWishlist(
         title: _titleController.text,
+        eventDate: _eventDateIso,
       );
       _titleController.clear();
+      setState(() => _eventDate = null);
       await _load();
     } catch (e) {
       if (mounted) setState(() => _error = widget.strings.errorMessage(e));
@@ -108,6 +132,26 @@ class _MyWishlistsScreenState extends State<MyWishlistsScreen> {
           decoration: InputDecoration(labelText: s.wishlistTitleLabel),
         ),
         const SizedBox(height: 8),
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(s.eventDateLabel),
+          subtitle: Text(_eventDateIso ?? '—'),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (_eventDate != null)
+                TextButton(
+                  onPressed: () => setState(() => _eventDate = null),
+                  child: Text(s.clearEventDateLabel),
+                ),
+              IconButton(
+                onPressed: _pickEventDate,
+                icon: const Icon(Icons.calendar_today),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
         FilledButton(onPressed: _create, child: Text(s.createWishlistButton)),
         if (_error != null) ...[
           const SizedBox(height: 8),
@@ -119,7 +163,10 @@ class _MyWishlistsScreenState extends State<MyWishlistsScreen> {
           return ListTile(
             title: Text(w.title),
             subtitle: Text(
-              w.isShared ? s.privacySharedLabel : s.privacyFriendsLabel,
+              [
+                w.isShared ? s.privacySharedLabel : s.privacyFriendsLabel,
+                if (w.eventDate != null && w.eventDate!.isNotEmpty) w.eventDate!,
+              ].join(' · '),
             ),
             onTap: () {
               Navigator.of(context).push(

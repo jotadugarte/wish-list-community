@@ -1,5 +1,5 @@
 // Events-home feed models mirrored from /api/v1/events_home.
-// Traceability: [REQ-WISH-004] O5A–O15A
+// Traceability: [REQ-WISH-007] O5A–O15A
 class EventCardData {
   final int wishlistId;
   final String title;
@@ -47,13 +47,18 @@ class WeekdayStripData {
 
   factory WeekdayStripData.fromJson(Map<String, dynamic> json) {
     final dates = (json['dates'] as List? ?? const []).map((e) => e.toString()).toList();
+    final labelsEs = (json['labels_es'] as List? ?? const []).map((e) => e.toString()).toList();
+    final labelsEn = (json['labels_en'] as List? ?? const []).map((e) => e.toString()).toList();
     if (dates.length != 7) {
       throw StateError('Post-condition failed: strip must have 7 days');
     }
+    if (labelsEs.length != 7 || labelsEn.length != 7) {
+      throw StateError('Post-condition failed: weekday labels must have 7 entries');
+    }
     return WeekdayStripData(
       dates: dates,
-      labelsEs: (json['labels_es'] as List? ?? const []).map((e) => e.toString()).toList(),
-      labelsEn: (json['labels_en'] as List? ?? const []).map((e) => e.toString()).toList(),
+      labelsEs: labelsEs,
+      labelsEn: labelsEn,
     );
   }
 
@@ -64,12 +69,14 @@ class WeekdayStripData {
 class EventsHomeFeedData {
   final String selectedDate;
   final bool empty;
+  final bool truncated;
   final WeekdayStripData weekdayStrip;
   final List<EventCardData> cards;
 
   const EventsHomeFeedData({
     required this.selectedDate,
     required this.empty,
+    required this.truncated,
     required this.weekdayStrip,
     required this.cards,
   });
@@ -84,6 +91,7 @@ class EventsHomeFeedData {
     return EventsHomeFeedData(
       selectedDate: (json['selected_date'] ?? '').toString(),
       empty: json['empty'] == true || cards.isEmpty,
+      truncated: json['truncated'] == true,
       weekdayStrip: strip,
       cards: cards,
     );

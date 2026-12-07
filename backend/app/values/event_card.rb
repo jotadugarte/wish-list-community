@@ -1,14 +1,14 @@
 # frozen_string_literal: true
 
 # UI value object for one events-home card (wishlist with event_date).
-# Traceability: [REQ-WISH-004] O6A
+# Traceability: [REQ-WISH-007] O6A
 class EventCard
   PASTEL_CYCLE = %w[cream rose lavender mint].freeze
   MAX_TITLE = 120
 
   attr_reader :wishlist_id, :title, :event_date, :pastel_key, :days_until
 
-  # [REQ-WISH-004] Pre-condition: wishlist kept with event_date.
+  # [REQ-WISH-007] Pre-condition: wishlist kept with event_date.
   # Post-condition: card exposes openable wishlist id + non-blank title.
   def self.from_wishlist(wishlist, today:)
     raise ArgumentError, "Pre-condition failed: wishlist required" unless wishlist.is_a?(Wishlist)

@@ -5,7 +5,7 @@ import 'package:wish_list_mobile/features/home/events_home_models.dart';
 import 'package:wish_list_mobile/features/home/events_home_repository.dart';
 
 // Dark events-home landing with Mon-first weekday strip (O3A/O5A–O15A).
-// Traceability: [REQ-MOB-001], [REQ-WISH-004]
+// Traceability: [REQ-MOB-001], [REQ-WISH-007]
 class EventsHomeScreen extends StatefulWidget {
   final DesignTokens tokens;
   final AppStrings strings;
@@ -61,9 +61,10 @@ class _EventsHomeScreenState extends State<EventsHomeScreen> {
   Widget build(BuildContext context) {
     final t = widget.tokens;
     final s = widget.strings;
-    return Scaffold(
-      backgroundColor: t.bg,
-      body: FutureBuilder<EventsHomeFeedData>(
+    // Shell already provides Scaffold — use Material (not nested Scaffold).
+    return Material(
+      color: t.bg,
+      child: FutureBuilder<EventsHomeFeedData>(
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
@@ -113,17 +114,19 @@ class _EventsHomeScreenState extends State<EventsHomeScreen> {
                     ),
                   ],
                 )
-              else
+              else ...[
                 for (final card in feed.cards)
-                  Card(
+                  Material(
                     color: _pastel(card.pastelKey),
+                    borderRadius: BorderRadius.circular(8),
                     child: ListTile(
                       title: Text(card.title),
-                      subtitle: Text('${card.eventDate} · ${card.daysUntil}'),
+                      subtitle: Text('${card.eventDate} · ${s.daysUntilLabel(card.daysUntil)}'),
                       trailing: Text(s.eventsHomeView),
                       onTap: () => widget.onOpenWishlist?.call(card.wishlistId),
                     ),
                   ),
+              ],
             ],
           );
         },
@@ -131,4 +134,3 @@ class _EventsHomeScreenState extends State<EventsHomeScreen> {
     );
   }
 }
-

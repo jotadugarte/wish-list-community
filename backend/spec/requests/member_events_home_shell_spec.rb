@@ -2,8 +2,8 @@
 
 require "rails_helper"
 
-# [REQ-ARCH-001] O5A–O15A / O12A / FC5 — events home + 3-tab member chrome.
-RSpec.describe "Member events home shell [REQ-ARCH-001]", type: :request do
+# [REQ-ARCH-001] [REQ-WISH-007] O5A–O15A / O12A / FC5 — events home + 3-tab member chrome.
+RSpec.describe "Member events home shell [REQ-ARCH-001] [REQ-WISH-007]", type: :request do
   include ActiveSupport::Testing::TimeHelpers
 
   let(:member) { create(:user, username: "events_home_member", locale: "es") }

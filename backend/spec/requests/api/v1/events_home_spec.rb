@@ -2,8 +2,8 @@
 
 require "rails_helper"
 
-# [REQ-ARCH-001] [REQ-WISH-004] O6A/O2A — Flutter events-home feed endpoint.
-RSpec.describe "API v1 events home [REQ-ARCH-001]", type: :request do
+# [REQ-ARCH-001] [REQ-WISH-007] O6A/O2A — Flutter events-home feed endpoint.
+RSpec.describe "API v1 events home [REQ-ARCH-001] [REQ-WISH-007]", type: :request do
   include ActiveSupport::Testing::TimeHelpers
 
   let(:user) { create(:user, username: "api_events_home") }

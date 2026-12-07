@@ -33,6 +33,7 @@ import 'package:wish_list_mobile/features/social/user_search_screen.dart';
 import 'package:wish_list_mobile/features/wishlists/friend_wishlists_screen.dart';
 import 'package:wish_list_mobile/features/wishlists/my_wishlists_screen.dart';
 import 'package:wish_list_mobile/features/wishlists/shared_wishlists_screen.dart';
+import 'package:wish_list_mobile/features/wishlists/wishlist_detail_screen.dart';
 import 'package:wish_list_mobile/features/wishlists/wishlist_repository.dart';
 import 'package:wish_list_mobile/features/gifts/gift_repository.dart';
 import 'package:wish_list_mobile/features/reservations/reservation_repository.dart';
@@ -529,21 +530,95 @@ class _WishListAppState extends State<WishListApp> {
                 title: Text(s.addNewList),
                 onTap: () {
                   Navigator.pop(ctx);
+                  // Explicit create path with optional event_date (MyWishlists form).
                   setState(() => _selectedIndex = 0);
-                  // MyWishlistsScreen owns create; push a snack cue via temporary index.
                 },
               ),
               ListTile(
                 title: Text(s.addNewGift),
                 onTap: () {
                   Navigator.pop(ctx);
-                  setState(() => _selectedIndex = 0);
+                  _openGiftPickerFlow();
                 },
               ),
             ],
           ),
         );
       },
+    );
+  }
+
+  Future<void> _openGiftPickerFlow() async {
+    final s = _strings;
+    List<WishlistShell> lists;
+    try {
+      lists = await widget.wishlistRepository.fetchMyWishlists();
+    } catch (_) {
+      _snack(s.genericError);
+      return;
+    }
+    if (lists.isEmpty) {
+      _snack(s.shareNoWishlistsSnack);
+      setState(() => _selectedIndex = 0);
+      return;
+    }
+    if (!mounted) return;
+    final nav = _navKey.currentState;
+    if (nav == null) return;
+    final chosen = await showDialog<WishlistShell>(
+      context: nav.context,
+      builder: (dialogCtx) {
+        return SimpleDialog(
+          title: Text(s.sharePickWishlistTitle),
+          children: [
+            for (final list in lists)
+              SimpleDialogOption(
+                onPressed: () => Navigator.of(dialogCtx).pop(list),
+                child: Text(list.title),
+              ),
+          ],
+        );
+      },
+    );
+    if (chosen == null || !mounted) return;
+    final navAfter = _navKey.currentState;
+    if (navAfter == null) return;
+    await navAfter.push<bool>(
+      MaterialPageRoute(
+        builder: (_) => ItemFormScreen(
+          tokens: widget.tokens,
+          strings: s,
+          itemRepository: ItemRepository(apiClient: widget.authRepository.apiClient),
+          wishlistId: chosen.id,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openWishlistFromEvents(int wishlistId) async {
+    final nav = _navKey.currentState;
+    if (nav == null) return;
+    var canManage = false;
+    try {
+      final mine = await widget.wishlistRepository.fetchMyWishlists();
+      canManage = mine.any((w) => w.id == wishlistId);
+    } catch (_) {
+      canManage = false;
+    }
+    if (!mounted) return;
+    await nav.push<void>(
+      MaterialPageRoute(
+        builder: (_) => WishlistDetailScreen(
+          tokens: widget.tokens,
+          strings: _strings,
+          wishlistRepository: widget.wishlistRepository,
+          itemRepository: ItemRepository(apiClient: widget.authRepository.apiClient),
+          reservationRepository: widget.reservationRepository,
+          giftRepository: widget.giftRepository,
+          wishlistId: wishlistId,
+          canManage: canManage,
+        ),
+      ),
     );
   }
 
@@ -566,6 +641,7 @@ class _WishListAppState extends State<WishListApp> {
           strings: s,
           repository: EventsHomeRepository(apiClient: widget.authRepository.apiClient),
           onCreateList: () => setState(() => _selectedIndex = 0),
+          onOpenWishlist: _openWishlistFromEvents,
         );
       case 0:
         return MyWishlistsScreen(
@@ -650,6 +726,7 @@ class _WishListAppState extends State<WishListApp> {
           strings: s,
           repository: EventsHomeRepository(apiClient: widget.authRepository.apiClient),
           onCreateList: () => setState(() => _selectedIndex = 0),
+          onOpenWishlist: _openWishlistFromEvents,
         );
     }
   }

@@ -2,13 +2,13 @@ import 'package:wish_list_mobile/core/network/api_client.dart';
 import 'package:wish_list_mobile/features/home/events_home_models.dart';
 
 // Loads the events-home feed for Flutter parity with Hotwire.
-// Traceability: [REQ-ARCH-001], [REQ-WISH-004]
+// Traceability: [REQ-ARCH-001], [REQ-WISH-007]
 class EventsHomeRepository {
   final ApiClient apiClient;
 
   const EventsHomeRepository({required this.apiClient});
 
-  // [REQ-WISH-004] Fetches cards + weekday strip for an optional ISO date.
+  // [REQ-WISH-007] Fetches cards + weekday strip for an optional ISO date.
   Future<EventsHomeFeedData> fetchFeed({String? date}) async {
     final response = await apiClient.request(
       method: 'GET',

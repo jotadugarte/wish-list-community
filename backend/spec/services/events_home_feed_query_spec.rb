@@ -2,7 +2,7 @@
 
 require "rails_helper"
 
-# [REQ-WISH-002] [REQ-WISH-004] O6A / O14A / FC1 — events home feed from wishlists.event_date.
+# [REQ-WISH-002] [REQ-WISH-007] O6A / O14A / FC1 — events home feed from wishlists.event_date.
 RSpec.describe EventsHomeFeedQuery, type: :service do
   include ActiveSupport::Testing::TimeHelpers
 

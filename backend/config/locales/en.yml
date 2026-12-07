@@ -147,11 +147,23 @@ en:
       empty: "No dated events yet. Create a list with a date to see it here."
       empty_cta: "Create list"
       view: "View"
+      truncated: "More events exist for this day; showing the first 100."
       days_until:
         zero: "Today"
         one: "1 day left"
         other: "%{count} days left"
+      days_until_past:
+        one: "1 day ago"
+        other: "%{count} days ago"
       weekday_strip_label: "Weekdays"
+      weekday_abbreviations:
+        - "Mon"
+        - "Tue"
+        - "Wed"
+        - "Thu"
+        - "Fri"
+        - "Sat"
+        - "Sun"
     gift_picker:
       empty: "Create a list first so you can add a gift."
       choose: "Choose the list for this gift."
