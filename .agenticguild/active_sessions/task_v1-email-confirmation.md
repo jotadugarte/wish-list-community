@@ -6,7 +6,7 @@
 **Base:** `origin/main` @ `70c4b7a` (Merge PR #24 — don't-repeat last year gift)  
 **Started:** 2026-11-28 (America/Costa_Rica)  
 **Resumed:** 2026-12-06 (America/Costa_Rica) — session file recreated from durable explore doc; **O1 LOCKED C** (Ceci / Trello 2026-12-05 CR)  
-**Status:** explore-task Phase **2.1** — **DISCOVERY COMPLETE / HANDOFF.** Owner **ACCEPT all** + **CONFIRM PLAN** (2026-12-06 America/Costa_Rica). Spec locked. Coordinator launches `start-task` on a **separate worker**. This explore does not start-task.  
+**Status:** start-task **Phase 3 COMPLETE** (hands-off). All 12 plan steps green. Branch `cursor/v1-email-confirmation-b6f4`. Local: RSpec 672/0, flutter analyze clean, flutter test 130/0. Draft PR #28. Awaiting QA / finish-branch Ready + CI green → coordinator merges.
 **Durable explore doc:** `/cursor/stores/bc-32a5179f-cc50-4940-94d7-70abc32641c4/docs/explore-v1-email-confirmation.md`  
 **Owner language:** español cotidiano (“en cristiano”); teléfono vs web primero; una carta O* a la vez; A/B/C cortos.  
 **Paridad:** web (Hotwire) + Flutter — misma capacidad.  
@@ -132,7 +132,7 @@ _(Feature — firm; O1C…O7A + FC1–FC7 **ACCEPT all** locked 2026-12-06 Ameri
   <step status="complete" id="9">Write failing Flutter tests: after signup, unconfirmed user sees confirm/resend affordance; social entry points (search/friends/activities) blocked or explained until `email_confirmed`; after confirmed flag from API/me, social unlocks; no password-reset mail changes. Trace [REQ-MOB-001], [REQ-AUTH-004], O2A, O5A.</step>
   <step status="complete" id="10">Implement Flutter auth/session + UI gates until step 9 green (headless/fakes; no Ñata retokenize; no app deep-link confirm — O4A web-only).</step>
   <step status="complete" id="11">Update living docs for start-task truth: SPEC (+ glossary if needed), API_CONTRACT, SYSTEM_ARCHITECTURE, SCHEMA_REFERENCE, BEHAVIOUR_MATRIX planned/automated rows — with [REQ-AUTH-004] tags. Do not mark ROADMAP Done in this plan.</step>
-  <step status="pending" id="12">Run full backend RSpec + flutter analyze / flutter test; fix until green. End of start-task implementation scope.</step>
+  <step status="complete" id="12">Run full backend RSpec + flutter analyze / flutter test; fix until green. End of start-task implementation scope.</step>
 </implementation_plan>
 
 **Lock checklist:** triad recorded; Feature stamped; Domain Model filled; Final check **ACCEPT all**; O1…O7 locked; plan TDD Feature validated (no finish-branch/PR/QA/merge steps). File updated on disk.

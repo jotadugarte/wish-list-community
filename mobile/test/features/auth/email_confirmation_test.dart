@@ -6,7 +6,6 @@ import 'package:wish_list_mobile/core/network/token_storage.dart';
 import 'package:wish_list_mobile/core/theme/design_tokens.dart';
 import 'package:wish_list_mobile/features/auth/auth_repository.dart';
 import 'package:wish_list_mobile/features/auth/email_confirmation_banner.dart';
-import 'package:wish_list_mobile/features/auth/user_profile.dart';
 
 void main() {
   group('Email confirmation Flutter gates [REQ-AUTH-004] [REQ-MOB-001]', () {
