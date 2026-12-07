@@ -424,6 +424,8 @@ es:
     terms: "Acepto los Términos de Uso"
     login_submit: "Iniciar sesión"
     signup_submit: "Crear cuenta"
+    signup_cta: "Crear cuenta"
+    login_cta: "¿Ya tienes cuenta? Iniciar sesión"
   admin:
     notices:
       report_dismissed: "Reporte descartado."
