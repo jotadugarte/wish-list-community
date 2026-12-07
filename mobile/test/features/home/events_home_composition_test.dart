@@ -88,7 +88,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(ProfileAvatar), findsOneWidget);
-      expect(find.byKey(const Key('weekday_chip_circle')), findsWidgets);
+      expect(find.byKey(const Key('weekday_chip_circle_0')), findsOneWidget);
+      expect(find.byKey(const Key('weekday_chip_circle_6')), findsOneWidget);
       expect(find.byKey(const Key('events_featured')), findsOneWidget);
       expect(find.byKey(const Key('events_proximos')), findsOneWidget);
       expect(find.byIcon(Icons.card_giftcard_outlined), findsWidgets);

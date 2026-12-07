@@ -78,7 +78,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Eventos'), findsOneWidget);
+    expect(find.text('AMANEE'), findsOneWidget);
     expect(find.text('lun'), findsOneWidget);
     expect(find.text('dom'), findsOneWidget);
     expect(find.textContaining('Aún no hay eventos'), findsOneWidget);

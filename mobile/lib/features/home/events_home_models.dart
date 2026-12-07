@@ -85,6 +85,8 @@ class EventsHomeFeedData {
   final bool truncated;
   final WeekdayStripData weekdayStrip;
   final List<EventCardData> cards;
+  final List<EventCardData> featuredCards;
+  final List<EventCardData> upcomingCards;
 
   const EventsHomeFeedData({
     required this.selectedDate,
@@ -92,6 +94,8 @@ class EventsHomeFeedData {
     required this.truncated,
     required this.weekdayStrip,
     required this.cards,
+    required this.featuredCards,
+    required this.upcomingCards,
   });
 
   factory EventsHomeFeedData.fromJson(Map<String, dynamic> json) {
@@ -105,12 +109,28 @@ class EventsHomeFeedData {
       throw StateError('Post-condition failed: too many cards');
     }
     final selectedDate = IsoDateVo((json['selected_date'] ?? '').toString());
+    List<EventCardData> parseList(String key) {
+      final raw = json[key] as List?;
+      if (raw == null) return const <EventCardData>[];
+      return raw
+          .map((e) => EventCardData.fromJson(Map<String, dynamic>.from(e as Map)))
+          .toList();
+    }
+
+    final featured = parseList('featured_cards');
+    final upcoming = parseList('upcoming_cards');
+    final resolvedFeatured = featured.isNotEmpty ? featured : cards.take(2).toList();
+    final resolvedUpcoming =
+        upcoming.isNotEmpty ? upcoming : cards.skip(2).toList();
+
     return EventsHomeFeedData(
       selectedDate: selectedDate,
       empty: json['empty'] == true || cards.isEmpty,
       truncated: json['truncated'] == true,
       weekdayStrip: strip,
       cards: cards,
+      featuredCards: resolvedFeatured,
+      upcomingCards: resolvedUpcoming,
     );
   }
 }

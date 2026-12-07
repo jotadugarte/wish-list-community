@@ -38,6 +38,7 @@ class AppStrings {
   final String eventsHomeEmptyCta;
   final String eventsHomeView;
   final String eventsHomeTruncated;
+  final String eventsHomeUpcoming;
   final String addNewList;
   final String addNewGift;
   final String giftPickerEmpty;
@@ -215,6 +216,7 @@ class AppStrings {
     required this.eventsHomeEmptyCta,
     required this.eventsHomeView,
     required this.eventsHomeTruncated,
+    required this.eventsHomeUpcoming,
     required this.addNewList,
     required this.addNewGift,
     required this.giftPickerEmpty,
@@ -456,6 +458,7 @@ class AppStrings {
     eventsHomeEmptyCta: 'Crear lista',
     eventsHomeView: 'Ver',
     eventsHomeTruncated: 'Hay más eventos este día; se muestran los primeros 100.',
+    eventsHomeUpcoming: 'Próximos eventos',
     addNewList: 'Nueva lista',
     addNewGift: 'Nuevo regalo',
     giftPickerEmpty: 'Primero crea una lista para poder agregar un regalo.',
@@ -639,6 +642,7 @@ class AppStrings {
     eventsHomeEmptyCta: 'Create list',
     eventsHomeView: 'View',
     eventsHomeTruncated: 'More events exist for this day; showing the first 100.',
+    eventsHomeUpcoming: 'Upcoming events',
     addNewList: 'New list',
     addNewGift: 'New gift',
     giftPickerEmpty: 'Create a list first so you can add a gift.',

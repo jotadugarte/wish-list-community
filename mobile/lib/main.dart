@@ -472,9 +472,9 @@ class _WishListAppState extends State<WishListApp> {
         ],
       ),
       items: [
-        AppNavDestination(icon: Icons.list_alt_outlined, label: s.navWishlists),
-        AppNavDestination(icon: Icons.add_circle_outline, label: s.navAdd),
-        AppNavDestination(icon: Icons.people_outline, label: s.navFriends),
+        AppNavDestination(icon: Icons.star_border, label: s.navWishlists),
+        AppNavDestination(icon: Icons.add, label: s.navAdd),
+        AppNavDestination(icon: Icons.favorite_border, label: s.navFriends),
       ],
       body: Column(
         children: [
@@ -656,6 +656,8 @@ class _WishListAppState extends State<WishListApp> {
       tokens: DesignTokens.forConfiguration(isDark: true),
       strings: s,
       repository: EventsHomeRepository(apiClient: widget.authRepository.apiClient),
+      currentUser: _currentUser,
+      onOpenAccount: () => setState(() => _selectedIndex = 5),
       onCreateList: () => setState(() => _selectedIndex = 0),
       onOpenWishlist: _openWishlistFromEvents,
     );

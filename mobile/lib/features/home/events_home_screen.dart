@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:wish_list_mobile/core/i18n/app_strings.dart';
+import 'package:wish_list_mobile/core/theme/app_theme.dart';
 import 'package:wish_list_mobile/core/theme/design_tokens.dart';
 import 'package:wish_list_mobile/core/values/pastel_key.dart';
+import 'package:wish_list_mobile/core/widgets/profile_avatar.dart';
+import 'package:wish_list_mobile/features/auth/user_profile.dart';
 import 'package:wish_list_mobile/features/home/events_home_models.dart';
 import 'package:wish_list_mobile/features/home/events_home_repository.dart';
 
-// Dark events-home landing with Mon-first weekday strip (O3A/O5A–O15A).
+// Dark events-home landing with Ñata composition (O4A–O8A).
 // Traceability: [REQ-MOB-001], [REQ-WISH-007]
 class EventsHomeScreen extends StatefulWidget {
   final DesignTokens tokens;
@@ -13,6 +16,8 @@ class EventsHomeScreen extends StatefulWidget {
   final EventsHomeRepository repository;
   final ValueChanged<int>? onOpenWishlist;
   final VoidCallback? onCreateList;
+  final UserProfile? currentUser;
+  final VoidCallback? onOpenAccount;
 
   const EventsHomeScreen({
     super.key,
@@ -21,6 +26,8 @@ class EventsHomeScreen extends StatefulWidget {
     required this.repository,
     this.onOpenWishlist,
     this.onCreateList,
+    this.currentUser,
+    this.onOpenAccount,
   });
 
   @override
@@ -83,38 +90,75 @@ class _EventsHomeScreenState extends State<EventsHomeScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        _heading(s, t),
+        _brandRow(s, t),
         const SizedBox(height: 12),
-        _weekdayStrip(feed, selected, s),
+        _weekdayStrip(feed, selected, s, t),
         const SizedBox(height: 16),
         if (feed.empty) _emptyState(s, t) else ..._cardSection(feed, s, t),
       ],
     );
   }
 
-  Widget _heading(AppStrings s, DesignTokens t) {
-    return Text(
-      s.eventsHomeHeading,
-      style: TextStyle(
-        color: t.text,
-        fontSize: 24,
-        fontWeight: FontWeight.w700,
-        fontFamily: t.headingFontFamily,
-      ),
+  Widget _brandRow(AppStrings s, DesignTokens t) {
+    final user = widget.currentUser;
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            t.appName,
+            style: AppTheme.headingStyle(t, fontSize: 24).copyWith(color: t.primary),
+          ),
+        ),
+        if (user != null)
+          ProfileAvatar(
+            tokens: t,
+            initials: user.initials,
+            photoUrl: user.photoUrl,
+            size: 40,
+            onTap: widget.onOpenAccount,
+          ),
+      ],
     );
   }
 
-  Widget _weekdayStrip(EventsHomeFeedData feed, String selected, AppStrings s) {
+  Widget _weekdayStrip(
+    EventsHomeFeedData feed,
+    String selected,
+    AppStrings s,
+    DesignTokens t,
+  ) {
     final labels = feed.weekdayStrip.labelsFor(s.locale);
     return Wrap(
       spacing: 8,
       runSpacing: 8,
       children: [
         for (var i = 0; i < feed.weekdayStrip.dates.length; i++)
-          ChoiceChip(
-            label: Text(labels[i]),
-            selected: feed.weekdayStrip.dates[i].value == selected,
-            onSelected: (_) => _selectDate(feed.weekdayStrip.dates[i].value),
+          InkWell(
+            key: Key('weekday_chip_circle_$i'),
+            onTap: () => _selectDate(feed.weekdayStrip.dates[i].value),
+            customBorder: const CircleBorder(),
+            child: Container(
+              width: 44,
+              height: 44,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: feed.weekdayStrip.dates[i].value == selected
+                    ? DesignTokens.pastelMint
+                    : t.surface,
+                border: Border.all(color: t.border),
+              ),
+              child: Text(
+                labels[i],
+                style: TextStyle(
+                  color: t.primary,
+                  fontWeight: feed.weekdayStrip.dates[i].value == selected
+                      ? FontWeight.w700
+                      : FontWeight.w500,
+                  fontSize: 12,
+                ),
+              ),
+            ),
           ),
       ],
     );
@@ -136,7 +180,36 @@ class _EventsHomeScreenState extends State<EventsHomeScreen> {
 
   List<Widget> _cardSection(EventsHomeFeedData feed, AppStrings s, DesignTokens t) {
     return [
-      for (final card in feed.cards) _eventCard(card, s),
+      Column(
+        key: const Key('events_featured'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final card in feed.featuredCards) ...[
+            _featuredCard(card, s, t),
+            const SizedBox(height: 12),
+          ],
+        ],
+      ),
+      if (feed.upcomingCards.isNotEmpty) ...[
+        Text(s.eventsHomeUpcoming, style: AppTheme.headingStyle(t, fontSize: 18)),
+        const SizedBox(height: 8),
+        SizedBox(
+          key: const Key('events_proximos'),
+          height: 140,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: feed.upcomingCards.length,
+            separatorBuilder: (context, index) => const SizedBox(width: 12),
+            itemBuilder: (context, index) {
+              final card = feed.upcomingCards[index];
+              return SizedBox(
+                width: 180,
+                child: _upcomingCard(card, s, t),
+              );
+            },
+          ),
+        ),
+      ],
       if (feed.truncated) ...[
         const SizedBox(height: 12),
         Text(s.eventsHomeTruncated, style: TextStyle(color: t.text)),
@@ -144,15 +217,55 @@ class _EventsHomeScreenState extends State<EventsHomeScreen> {
     ];
   }
 
-  Widget _eventCard(EventCardData card, AppStrings s) {
+  Widget _featuredCard(EventCardData card, AppStrings s, DesignTokens t) {
     return Material(
       color: _pastel(card.pastelKey),
-      borderRadius: BorderRadius.circular(8),
-      child: ListTile(
-        title: Text(card.title),
-        subtitle: Text('${card.eventDate.value} · ${s.daysUntilLabel(card.daysUntil)}'),
-        trailing: Text(s.eventsHomeView),
-        onTap: () => widget.onOpenWishlist?.call(card.wishlistId),
+      borderRadius: BorderRadius.circular(20),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.card_giftcard_outlined, color: t.primary, size: 28),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(card.title, style: AppTheme.headingStyle(t, fontSize: 18)),
+                  Text('${card.eventDate.value} · ${s.daysUntilLabel(card.daysUntil)}'),
+                  const SizedBox(height: 8),
+                  FilledButton(
+                    onPressed: () => widget.onOpenWishlist?.call(card.wishlistId),
+                    child: Text(s.eventsHomeView),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _upcomingCard(EventCardData card, AppStrings s, DesignTokens t) {
+    return Material(
+      color: _pastel(card.pastelKey),
+      borderRadius: BorderRadius.circular(20),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(card.title, maxLines: 2, overflow: TextOverflow.ellipsis),
+            Text(card.eventDate.value, style: TextStyle(fontSize: 12, color: t.primary)),
+            const Spacer(),
+            TextButton(
+              onPressed: () => widget.onOpenWishlist?.call(card.wishlistId),
+              child: Text(s.eventsHomeView),
+            ),
+          ],
+        ),
       ),
     );
   }
