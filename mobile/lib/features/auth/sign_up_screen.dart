@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:wish_list_mobile/core/i18n/app_strings.dart';
 import 'package:wish_list_mobile/core/theme/app_icon_badge.dart';
+import 'package:wish_list_mobile/core/theme/app_theme.dart';
 import 'package:wish_list_mobile/core/theme/design_tokens.dart';
 import 'package:wish_list_mobile/features/auth/auth_repository.dart';
 
@@ -109,12 +110,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
         Expanded(
           child: Text(
             s.signUpTitle,
-            style: TextStyle(
-              fontFamily: t.headingFontFamily,
-              fontWeight: t.headingWeight,
-              fontSize: 20,
-              color: t.text,
-            ),
+            style: AppTheme.headingStyle(t),
           ),
         ),
       ],
@@ -127,20 +123,32 @@ class _SignUpScreenState extends State<SignUpScreen> {
         key: const Key('signup_email_field'),
         controller: _emailController,
         keyboardType: TextInputType.emailAddress,
-        decoration: InputDecoration(labelText: s.emailLabel),
+        decoration: InputDecoration(
+          labelText: s.emailLabel,
+          filled: true,
+          border: const OutlineInputBorder(),
+        ),
       ),
       const SizedBox(height: 12),
       TextField(
         key: const Key('signup_username_field'),
         controller: _usernameController,
-        decoration: InputDecoration(labelText: s.usernameLabel),
+        decoration: InputDecoration(
+          labelText: s.usernameLabel,
+          filled: true,
+          border: const OutlineInputBorder(),
+        ),
       ),
       const SizedBox(height: 12),
       TextField(
         key: const Key('signup_password_field'),
         controller: _passwordController,
         obscureText: true,
-        decoration: InputDecoration(labelText: s.passwordLabel),
+        decoration: InputDecoration(
+          labelText: s.passwordLabel,
+          filled: true,
+          border: const OutlineInputBorder(),
+        ),
       ),
       const SizedBox(height: 12),
       CheckboxListTile(

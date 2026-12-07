@@ -70,7 +70,28 @@ void main() {
           equals(s.conflictError),
         );
         expect(
-          s.errorMessage(const ApiException(statusCode: 422, message: 'x')),
+          s.errorMessage(
+            const ApiException(statusCode: 422, message: 'Esa foto es demasiado grande.'),
+          ),
+          equals('Esa foto es demasiado grande.'),
+        );
+        expect(
+          s.errorMessage(
+            const ApiException(statusCode: 422, message: 'reservation required'),
+          ),
+          equals(s.invalidDataError),
+        );
+        expect(
+          s.errorMessage(
+            const ApiException(
+              statusCode: 422,
+              message: 'Pre-condition failed: profile_photo required',
+            ),
+          ),
+          equals(s.invalidDataError),
+        );
+        expect(
+          s.errorMessage(const ApiException(statusCode: 422, message: '   ')),
           equals(s.invalidDataError),
         );
         expect(

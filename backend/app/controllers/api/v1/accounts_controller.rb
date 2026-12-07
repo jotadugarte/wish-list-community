@@ -32,7 +32,7 @@ module Api
 
         if user.restore!(actor: user)
           _api_token, raw_token = ApiToken.issue_for!(user, device_name: params[:device_name])
-          render json: { token: raw_token, user: user.public_profile_json }, status: :ok
+          render json: { token: raw_token, user: user.auth_session_json }, status: :ok
         else
           render json: { errors: user.errors.full_messages }, status: :unprocessable_content
         end

@@ -102,5 +102,24 @@ RSpec.describe SoftDeletable, type: :model do
       expect(expired_user.username).to start_with("purged_")
       expect(recent_user.reload.email_address).to eq("recent@example.com")
     end
+
+    it "purges the profile photo when anonymizing expired accounts [REQ-LIFE-002] [REQ-USER-005]" do
+      freeze_time
+      expired_user = user
+      blob = ActiveStorage::Blob.create_and_upload!(
+        io: StringIO.new("fake-image-bytes"),
+        filename: "face.png",
+        content_type: "image/png"
+      )
+      expired_user.profile_photo.attach(blob)
+      expect(expired_user.profile_photo).to be_attached
+
+      expired_user.soft_delete!
+      travel 31.days
+      PiiPurgeJob.perform_now
+
+      expect(expired_user.reload.email_address).to start_with("purged_")
+      expect(expired_user.profile_photo).not_to be_attached
+    end
   end
 end

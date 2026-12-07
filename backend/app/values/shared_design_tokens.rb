@@ -50,6 +50,7 @@ class SharedDesignTokens
     @defaults = raw.fetch("defaults")
     @palettes = raw.fetch("palettes")
     @pastel_surfaces = raw.fetch("pastel_surfaces")
+    @typographies = raw.fetch("typographies")
     raise "Post-condition failed: palette catalog empty" if @palettes.empty?
     raise "Post-condition failed: pastel surface bound exceeded" if @pastel_surfaces.size > MAX_PASTEL_SURFACES
   end
@@ -61,6 +62,29 @@ class SharedDesignTokens
   def default_typography_id
     @defaults.fetch("typography_id")
   end
+
+  # [REQ-ARCH-001] Pre-condition: typography_id exists in catalog.
+  # Post-condition: returns heading and body family names from DesignTokens.
+  def typography_families(typography_id: default_typography_id)
+    raise ArgumentError, "Pre-condition failed: typography missing" unless @typographies.key?(typography_id.to_s)
+
+    entry = @typographies.fetch(typography_id.to_s)
+    heading = entry.fetch("heading").to_s
+    body = entry.fetch("body").to_s
+    raise "Post-condition failed: typography families blank" if heading.empty? || body.empty?
+
+    { "heading" => heading, "body" => body }.freeze
+  end
+
+  # [REQ-ARCH-001] Post-condition: brand type CSS variables for layouts (O9A).
+  def typography_css_variables(typography_id: default_typography_id)
+    families = typography_families(typography_id: typography_id)
+    {
+      "--font-heading" => %("#{families.fetch("heading")}", system-ui, sans-serif),
+      "--font-body" => %("#{families.fetch("body")}", system-ui, sans-serif)
+    }.freeze
+  end
+
 
   def default_icon_style_id
     @defaults.fetch("icon_style_id")

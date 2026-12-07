@@ -23,4 +23,28 @@ module ApplicationHelper
     appearance = content_for?(:amanee_appearance) ? content_for(:amanee_appearance).to_s : "light"
     AMANEE_APPEARANCES.include?(appearance) ? appearance : "light"
   end
+
+  # [REQ-ARCH-001] O9A — load Fredoka + Plus Jakarta Sans with system fallback.
+  def amanee_webfont_link_tag
+    families = SharedDesignTokens.load.typography_families
+    query = [
+      "family=#{ERB::Util.url_encode(families.fetch("heading"))}:wght@500;600;700",
+      "family=#{ERB::Util.url_encode(families.fetch("body"))}:wght@400;500;600;700",
+      "display=swap"
+    ].join("&")
+    tag.link(
+      rel: "stylesheet",
+      href: "https://fonts.googleapis.com/css2?#{query}",
+      data: { turbo_track: "reload" }
+    )
+  end
+
+  # [REQ-ARCH-001] O9A — brand typeface CSS variables for layouts.
+  def amanee_typography_style
+    variables = SharedDesignTokens.load.typography_css_variables
+    style = variables.map { |name, value| "#{name}:#{value}" }.join(";")
+    raise "Post-condition failed: AMANEE typography style blank" if style.empty?
+
+    style
+  end
 end

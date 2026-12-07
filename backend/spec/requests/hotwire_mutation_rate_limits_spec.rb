@@ -19,6 +19,10 @@ RSpec.describe "Hotwire mutation rate_limit declarations [REQ-DISC-001]" do
     "secret_link_reports_controller.rb" => {
       controller: SecretLinkReportsController,
       actions: %i[create]
+    },
+    "member/profile_photos_controller.rb" => {
+      controller: Member::ProfilePhotosController,
+      actions: %i[create destroy]
     }
   }.freeze
 

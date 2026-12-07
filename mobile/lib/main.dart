@@ -443,50 +443,72 @@ class _WishListAppState extends State<WishListApp> {
         onAuthenticated: _onAuthenticated,
       );
     }
-    final darkHome = DesignTokens.forConfiguration(isDark: true);
-    final shellTokens = _selectedIndex < 0 ? darkHome : t;
+    return _authenticatedShell(t, s);
+  }
+
+  // Events home owns brand+avatar in-page (O4A); omit AppBar chrome there.
+  Widget _authenticatedShell(DesignTokens t, AppStrings s) {
+    final onHome = _selectedIndex < 0;
+    final shellTokens =
+        onHome ? DesignTokens.forConfiguration(isDark: true) : t;
+    final body = Column(
+      children: [
+        EmailConfirmationBanner(
+          tokens: shellTokens,
+          strings: s,
+          emailConfirmed: _currentUser!.emailConfirmed,
+          onResend: _resendConfirmation,
+        ),
+        Expanded(child: _buildActiveScreen(s)),
+      ],
+    );
     return AppNavigationShell(
       tokens: shellTokens,
       currentIndex: _selectedIndex == 0 ? 0 : (_selectedIndex == 2 ? 2 : -1),
       onDestinationSelected: _onShellDestinationSelected,
-      appBar: AppBar(
-        backgroundColor: shellTokens.surface,
-        foregroundColor: shellTokens.text,
-        title: GestureDetector(
-          onTap: () => setState(() => _selectedIndex = -1),
-          child: Text(t.appName, style: TextStyle(color: shellTokens.primary, fontWeight: FontWeight.w700)),
-        ),
-        actions: [
-          PopupMenuButton<String>(
-            tooltip: s.navAccount,
-            onSelected: _onAccountMenuSelected,
-            itemBuilder: (context) => [
-              PopupMenuItem(value: 'search', child: Text(s.navSearch)),
-              PopupMenuItem(value: 'shared', child: Text(s.navShared)),
-              PopupMenuItem(value: 'reservations', child: Text(s.navReservations)),
-              PopupMenuItem(value: 'notifications', child: Text(s.navNotifications)),
-              PopupMenuItem(value: 'activities', child: Text(s.navActivities)),
-              PopupMenuItem(value: 'profile', child: Text(s.navProfile)),
-            ],
-          ),
-        ],
-      ),
+      appBar: onHome ? null : _memberAppBar(shellTokens, s, t),
       items: [
-        AppNavDestination(icon: Icons.list_alt_outlined, label: s.navWishlists),
-        AppNavDestination(icon: Icons.add_circle_outline, label: s.navAdd),
-        AppNavDestination(icon: Icons.people_outline, label: s.navFriends),
+        AppNavDestination(icon: Icons.star_border, label: s.navWishlists),
+        AppNavDestination(icon: Icons.add, label: s.navAdd),
+        AppNavDestination(icon: Icons.favorite_border, label: s.navFriends),
       ],
-      body: Column(
-        children: [
-          EmailConfirmationBanner(
-            tokens: shellTokens,
-            strings: s,
-            emailConfirmed: _currentUser!.emailConfirmed,
-            onResend: _resendConfirmation,
+      // Dark home has no AppBar — keep banner + feed below the status bar.
+      body: onHome ? SafeArea(bottom: false, child: body) : body,
+    );
+  }
+
+  PreferredSizeWidget _memberAppBar(
+    DesignTokens shellTokens,
+    AppStrings s,
+    DesignTokens t,
+  ) {
+    return AppBar(
+      backgroundColor: shellTokens.surface,
+      foregroundColor: shellTokens.text,
+      title: GestureDetector(
+        onTap: () => setState(() => _selectedIndex = -1),
+        child: Text(
+          t.appName,
+          style: TextStyle(
+            color: shellTokens.primary,
+            fontWeight: FontWeight.w700,
           ),
-          Expanded(child: _buildActiveScreen(s)),
-        ],
+        ),
       ),
+      actions: [
+        PopupMenuButton<String>(
+          tooltip: s.navAccount,
+          onSelected: _onAccountMenuSelected,
+          itemBuilder: (context) => [
+            PopupMenuItem(value: 'search', child: Text(s.navSearch)),
+            PopupMenuItem(value: 'shared', child: Text(s.navShared)),
+            PopupMenuItem(value: 'reservations', child: Text(s.navReservations)),
+            PopupMenuItem(value: 'notifications', child: Text(s.navNotifications)),
+            PopupMenuItem(value: 'activities', child: Text(s.navActivities)),
+            PopupMenuItem(value: 'profile', child: Text(s.navProfile)),
+          ],
+        ),
+      ],
     );
   }
 
@@ -656,6 +678,9 @@ class _WishListAppState extends State<WishListApp> {
       tokens: DesignTokens.forConfiguration(isDark: true),
       strings: s,
       repository: EventsHomeRepository(apiClient: widget.authRepository.apiClient),
+      currentUser: _currentUser,
+      onOpenAccount: () => setState(() => _selectedIndex = 4),
+      onAccountMenuSelected: _onAccountMenuSelected,
       onCreateList: () => setState(() => _selectedIndex = 0),
       onOpenWishlist: _openWishlistFromEvents,
     );
@@ -713,6 +738,7 @@ class _WishListAppState extends State<WishListApp> {
       authRepository: widget.authRepository,
       notificationRepository: widget.notificationRepository,
       onOpenLegalUri: _openLegalUri,
+      onProfileUpdated: (profile) => setState(() => _currentUser = profile),
       onSignedOut: () async {
         await widget.pushRegistration.unregisterOnLogout();
         if (!mounted) return;

@@ -480,7 +480,7 @@ void main() {
         await tester.tap(find.byKey(const Key('restore_submit_button')));
         await tester.pumpAndSettle();
 
-        expect(find.text(s.eventsHomeHeading), findsOneWidget);
+        expect(find.text('AMANEE'), findsWidgets);
         await tester.tap(find.text(s.navFriends));
         await tester.pumpAndSettle();
         expect(find.text('@ceci_nata'), findsOneWidget);

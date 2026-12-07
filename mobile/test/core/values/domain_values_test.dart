@@ -94,4 +94,37 @@ void main() {
       expect(() => ReportReasonVo('random_reason'), throwsArgumentError);
     });
   });
+
+
+  group('ProfileInitialsVo [REQ-USER-005]', () {
+    test('normalizes and caps initials [REQ-USER-005]', () {
+      expect(ProfileInitialsVo(' aw ').value, equals('AW'));
+      expect(ProfileInitialsVo('ABCD').value, equals('AB'));
+      expect(ProfileInitialsVo.fromUsername('alice_wonder').value, equals('AW'));
+      expect(ProfileInitialsVo.fromUsername('solo').value, equals('S'));
+    });
+
+    test('rejects blank initials [REQ-USER-005]', () {
+      expect(() => ProfileInitialsVo(''), throwsArgumentError);
+      expect(() => ProfileInitialsVo('---'), throwsArgumentError);
+    });
+  });
+
+  group('AbsoluteMediaUrlVo [REQ-USER-005]', () {
+    test('accepts absolute and path media urls [REQ-USER-005]', () {
+      expect(
+        AbsoluteMediaUrlVo('https://cdn.example/x.webp').value,
+        equals('https://cdn.example/x.webp'),
+      );
+      expect(AbsoluteMediaUrlVo('/rails/active_storage/x').value,
+          equals('/rails/active_storage/x'));
+      expect(AbsoluteMediaUrlVo.tryParse(''), isNull);
+      expect(AbsoluteMediaUrlVo.tryParse(null), isNull);
+    });
+
+    test('rejects blank media urls [REQ-USER-005]', () {
+      expect(() => AbsoluteMediaUrlVo('  '), throwsArgumentError);
+    });
+  });
+
 }

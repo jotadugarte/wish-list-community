@@ -38,6 +38,7 @@ class AppStrings {
   final String eventsHomeEmptyCta;
   final String eventsHomeView;
   final String eventsHomeTruncated;
+  final String eventsHomeUpcoming;
   final String addNewList;
   final String addNewGift;
   final String giftPickerEmpty;
@@ -95,6 +96,9 @@ class AppStrings {
   final String softDeleteAccountButton;
   final String languageLabel;
   final String timeZoneLabel;
+  final String photoHeading;
+  final String photoUploadLabel;
+  final String photoRemoveLabel;
   final String networkError;
   final String unauthorizedError;
   final String notFoundError;
@@ -212,6 +216,7 @@ class AppStrings {
     required this.eventsHomeEmptyCta,
     required this.eventsHomeView,
     required this.eventsHomeTruncated,
+    required this.eventsHomeUpcoming,
     required this.addNewList,
     required this.addNewGift,
     required this.giftPickerEmpty,
@@ -269,6 +274,9 @@ class AppStrings {
     required this.softDeleteAccountButton,
     required this.languageLabel,
     required this.timeZoneLabel,
+    required this.photoHeading,
+    required this.photoUploadLabel,
+    required this.photoRemoveLabel,
     required this.networkError,
     required this.unauthorizedError,
     required this.notFoundError,
@@ -392,26 +400,52 @@ class AppStrings {
   // [REQ-USER-002] Maps any thrown error to a friendly localized message, so raw
   // technical text (ApiException(...), ArgumentError: ...) never reaches the user.
   String errorMessage(Object error) {
-    if (error is ApiException) {
-      switch (error.statusCode) {
-        case 0:
-          return networkError;
-        case 401:
-          return unauthorizedError;
-        case 404:
-          return notFoundError;
-        case 409:
-          return conflictError;
-        case 422:
-          return invalidDataError;
-        case 429:
-          return rateLimitedError;
-        default:
-          return genericError;
-      }
-    }
+    if (error is ApiException) return _messageForApiException(error);
     if (error is ArgumentError) return invalidInputError;
     return genericError;
+  }
+
+  String _messageForApiException(ApiException error) {
+    switch (error.statusCode) {
+      case 0:
+        return networkError;
+      case 401:
+        return unauthorizedError;
+      case 404:
+        return notFoundError;
+      case 409:
+        return conflictError;
+      case 422:
+        // Prefer localized server copy (e.g. photo_*); never re-leak technical strings.
+        final serverMessage = error.message.trim();
+        if (_isSafeServerValidationMessage(serverMessage)) {
+          return serverMessage;
+        }
+        return invalidDataError;
+      case 429:
+        return rateLimitedError;
+      default:
+        return genericError;
+    }
+  }
+
+  // Rejects terse/technical 422 bodies (preconditions, Vips, short English codes).
+  static bool _isSafeServerValidationMessage(String message) {
+    if (message.length < 20) return false;
+    final lower = message.toLowerCase();
+    const banned = [
+      'pre-condition',
+      'post-condition',
+      'exception',
+      'argumenterror',
+      'vips',
+      'imageprocessing',
+      'stack trace',
+    ];
+    if (banned.any(lower.contains)) return false;
+    // All-lowercase terse codes like "reservation required" stay masked.
+    if (RegExp(r'^[a-z0-9_ :\-]+$').hasMatch(message)) return false;
+    return true;
   }
 
   static const AppStrings _es = AppStrings(
@@ -450,6 +484,7 @@ class AppStrings {
     eventsHomeEmptyCta: 'Crear lista',
     eventsHomeView: 'Ver',
     eventsHomeTruncated: 'Hay más eventos este día; se muestran los primeros 100.',
+    eventsHomeUpcoming: 'Próximos eventos',
     addNewList: 'Nueva lista',
     addNewGift: 'Nuevo regalo',
     giftPickerEmpty: 'Primero crea una lista para poder agregar un regalo.',
@@ -507,6 +542,9 @@ class AppStrings {
     softDeleteAccountButton: 'Desactivar Cuenta (30 días para restaurar)',
     languageLabel: 'Idioma',
     timeZoneLabel: 'Zona horaria',
+    photoHeading: 'Foto de perfil',
+    photoUploadLabel: 'Subir foto',
+    photoRemoveLabel: 'Quitar foto',
     networkError: 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.',
     unauthorizedError: 'Credenciales inválidas o sesión expirada.',
     notFoundError: 'No se encontró lo que buscabas.',
@@ -630,6 +668,7 @@ class AppStrings {
     eventsHomeEmptyCta: 'Create list',
     eventsHomeView: 'View',
     eventsHomeTruncated: 'More events exist for this day; showing the first 100.',
+    eventsHomeUpcoming: 'Upcoming events',
     addNewList: 'New list',
     addNewGift: 'New gift',
     giftPickerEmpty: 'Create a list first so you can add a gift.',
@@ -687,6 +726,9 @@ class AppStrings {
     softDeleteAccountButton: 'Deactivate Account (30-day restore window)',
     languageLabel: 'Language',
     timeZoneLabel: 'Time zone',
+    photoHeading: 'Profile photo',
+    photoUploadLabel: 'Upload photo',
+    photoRemoveLabel: 'Remove photo',
     networkError: 'Cannot reach the server. Check your internet connection and try again.',
     unauthorizedError: 'Invalid credentials or expired session.',
     notFoundError: 'We could not find what you were looking for.',

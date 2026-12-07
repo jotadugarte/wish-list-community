@@ -30,13 +30,17 @@ class EmailConfirmationBanner extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(strings.emailConfirmBanner),
+          Text(
+            strings.emailConfirmBanner,
+            style: TextStyle(color: tokens.text),
+          ),
           const SizedBox(height: 8),
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton(
               key: const Key('email_confirmation_resend_button'),
               onPressed: () => onResend(),
+              style: TextButton.styleFrom(foregroundColor: tokens.primary),
               child: Text(strings.emailConfirmResendButton),
             ),
           ),

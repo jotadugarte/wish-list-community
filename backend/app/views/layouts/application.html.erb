@@ -16,13 +16,14 @@
     <link rel="apple-touch-icon" href="/icon.png">
 
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
-    <style>:root{<%= amanee_theme_style(appearance: amanee_appearance) %>}</style>
+    <%= amanee_webfont_link_tag %>
+    <style>:root{<%= amanee_theme_style(appearance: amanee_appearance) %>;<%= amanee_typography_style %>}</style>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="amanee-theme-light min-h-screen" style="background:var(--c-bg);color:var(--c-text)" data-amanee-appearance="<%= amanee_appearance %>">
+  <body class="amanee-theme-light min-h-screen" style="background:var(--c-bg);color:var(--c-text);font-family:var(--font-body)" data-amanee-appearance="<%= amanee_appearance %>">
     <header class="px-5 py-4">
-      <p class="text-xl font-semibold" style="color:var(--c-primary)">AMANEE</p>
+      <p class="text-xl font-semibold" style="color:var(--c-primary);font-family:var(--font-heading)">AMANEE</p>
     </header>
     <main class="container mx-auto px-5 pb-10 flex w-full">
       <%= yield %>

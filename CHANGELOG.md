@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Ñata screen gaps (WLC-50 / PR #30): AMANEE webfonts + auth form skin (web); Flutter pubspec-bundled Fredoka / Plus Jakarta Sans; optional owner `profile_photo` (Hotwire Settings + `POST|DELETE /api/v1/me/profile_photo`, initials fallback, PII purge); events-home composition (featured/Próximos, circular locale chips, gift icon, star/+/heart chrome) on web + Flutter; style-guide pass on remaining member surfaces (`REQ-ARCH-001`, `REQ-MOB-001`, `REQ-USER-005`, `REQ-WISH-007`).
 - AMANEE web + Flutter parity (events home): Tailwind/CSS pipeline + AMANEE CSS variables; root `/` → login or `/app` events home (`/up` health); Mon-first weekday strip + dated wishlist cards; Hotwire 3-tab chrome (Listas/Agregar/Amigos) + Agregar gift picker; `GET /api/v1/events_home`; Flutter `EventsHomeScreen` shell parity (`REQ-WISH-007`, `REQ-ARCH-001`, `REQ-MOB-001`).
 - AMANEE visual tokens (Ñata): retokenize shared `design/design_tokens.json` defaults to AMANEE brand — olive `#4A5F30`, fondo `#EBF3F6`, named `pastel_surfaces` (cream/rose/lavender/mint), Fredoka + Plus Jakarta Sans, minimal icons, nav structure D + chrome labels Listas/Agregar/Amigos; Flutter parity (`REQ-ARCH-001`, `REQ-ADM-001`).
 - Locked Group Co-Gifting product labels (Trello Ceci 2026-12-05): EN «Co-Gifting» / ES «Regalo en Equipo» plus share description copy in Rails locales + Flutter `AppStrings`; Hotwire + Flutter parity; domain ids unchanged (`GroupCoGift*`, `group_co_gifting.*` keys).

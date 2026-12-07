@@ -1,5 +1,5 @@
-<section class="amanee-auth-card w-full max-w-md mx-auto space-y-4 rounded p-6" style="background:var(--c-surface);border:1px solid var(--c-border)">
-  <h1 class="text-2xl font-semibold"><%= t("web_auth.signup_title") %></h1>
+<section class="amanee-auth-card w-full max-w-md mx-auto space-y-4 rounded-lg p-6" style="background:var(--c-surface);border:1px solid var(--c-border)">
+  <h1 class="text-2xl font-semibold" style="font-family:var(--font-heading)"><%= t("web_auth.signup_title") %></h1>
   <% if @user&.errors&.any? %>
     <ul class="text-red-600">
       <% @user.errors.full_messages.first(20).each do |message| %>
@@ -7,32 +7,42 @@
       <% end %>
     </ul>
   <% end %>
-  <%= form_with url: signup_path, method: :post do |f| %>
+  <%= form_with url: signup_path, method: :post, class: "space-y-4" do |f| %>
     <%= hidden_field_tag :return_to, @return_to if @return_to.present? %>
-    <div>
-      <%= label_tag :email_address, t("web_auth.email") %>
-      <%= email_field_tag :email_address, params[:email_address], required: true %>
+    <div class="space-y-1">
+      <%= label_tag :email_address, t("web_auth.email"), class: "text-sm font-semibold" %>
+      <%= email_field_tag :email_address, params[:email_address], required: true,
+            class: "mt-1 w-full rounded-lg border bg-white px-3 py-2",
+            style: "border-color:var(--c-border);color:var(--c-text)" %>
     </div>
-    <div>
-      <%= label_tag :username, t("web_auth.username") %>
-      <%= text_field_tag :username, params[:username], required: true %>
+    <div class="space-y-1">
+      <%= label_tag :username, t("web_auth.username"), class: "text-sm font-semibold" %>
+      <%= text_field_tag :username, params[:username], required: true,
+            class: "mt-1 w-full rounded-lg border bg-white px-3 py-2",
+            style: "border-color:var(--c-border);color:var(--c-text)" %>
     </div>
-    <div>
-      <%= label_tag :password, t("web_auth.password") %>
-      <%= password_field_tag :password, nil, required: true %>
+    <div class="space-y-1">
+      <%= label_tag :password, t("web_auth.password"), class: "text-sm font-semibold" %>
+      <%= password_field_tag :password, nil, required: true,
+            class: "mt-1 w-full rounded-lg border bg-white px-3 py-2",
+            style: "border-color:var(--c-border);color:var(--c-text)" %>
     </div>
-    <div>
-      <%= label_tag :password_confirmation, t("web_auth.password_confirmation") %>
-      <%= password_field_tag :password_confirmation, nil, required: true %>
+    <div class="space-y-1">
+      <%= label_tag :password_confirmation, t("web_auth.password_confirmation"), class: "text-sm font-semibold" %>
+      <%= password_field_tag :password_confirmation, nil, required: true,
+            class: "mt-1 w-full rounded-lg border bg-white px-3 py-2",
+            style: "border-color:var(--c-border);color:var(--c-text)" %>
     </div>
-    <div>
+    <div class="flex items-center gap-2">
       <%= check_box_tag :terms_accepted, "1", false %>
-      <%= label_tag :terms_accepted, t("web_auth.terms") %>
+      <%= label_tag :terms_accepted, t("web_auth.terms"), class: "text-sm" %>
     </div>
     <p class="text-sm space-x-3">
       <%= link_to t("legal.links.terms"), terms_path %>
       <%= link_to t("legal.links.privacy"), privacy_path %>
     </p>
-    <%= submit_tag t("web_auth.signup_submit") %>
+    <%= submit_tag t("web_auth.signup_submit"),
+          class: "w-full rounded-full px-4 py-2 font-semibold",
+          style: "background:var(--c-primary);color:var(--c-primary-fg)" %>
   <% end %>
 </section>

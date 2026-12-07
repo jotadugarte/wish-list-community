@@ -22,4 +22,9 @@ class UserPolicy < ApplicationPolicy
   def destroy?
     user.present? && record.is_a?(User) && user.id == record.id
   end
+
+  # [REQ-USER-005] Permits a user to upload/replace/delete their own profile photo.
+  def update_profile_photo?
+    user.present? && record.is_a?(User) && user.id == record.id
+  end
 end

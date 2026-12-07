@@ -36,7 +36,10 @@ Authenticates an active user, issues a SHA-256-backed API token, and optionally 
     "user": {
       "id": 1,
       "username": "nata_24",
-      "created_at": "2026-11-24T12:00:00Z"
+      "created_at": "2026-11-24T12:00:00Z",
+      "email_confirmed": true,
+      "initials": "N2",
+      "photo_url": null
     }
   }
   ```
@@ -72,7 +75,9 @@ Registers a new user with mandatory UGC Terms/EULA acceptance (`terms_accepted` 
       "id": 1,
       "username": "nata_24",
       "created_at": "2026-11-26T12:00:00Z",
-      "email_confirmed": false
+      "email_confirmed": false,
+      "initials": "N2",
+      "photo_url": null
     }
   }
   ```
@@ -94,8 +99,8 @@ Enqueues another confirmation email for the authenticated unconfirmed user.
 - **Auth Required:** Yes (Rate-limited: 5 req / 3 min per user id).
 - **Response (`200 OK`):** `{ "message": "<localized resent copy>" }`
 
-### `GET /api/v1/me` (`[REQ-USER-001]`, `[REQ-USER-002]`, `[REQ-USER-003]`, `[REQ-AUTH-004]`)
-Returns the authenticated user's session profile card including confirmation flag for thin clients.
+### `GET /api/v1/me` (`[REQ-USER-001]`, `[REQ-USER-002]`, `[REQ-USER-003]`, `[REQ-AUTH-004]`, `[REQ-USER-005]`)
+Returns the authenticated user's session profile card including confirmation flag and owner avatar fields for thin clients.
 - **Auth Required:** Yes.
 - **Response (`200 OK`):**
   ```json
@@ -103,10 +108,28 @@ Returns the authenticated user's session profile card including confirmation fla
     "id": 1,
     "username": "nata_24",
     "created_at": "2026-11-26T12:00:00Z",
-    "email_confirmed": true
+    "email_confirmed": true,
+    "initials": "N2",
+    "photo_url": "/rails/active_storage/blobs/.../avatar.webp"
   }
   ```
+- `photo_url` is owner-only (null when no photo). Public `GET /api/v1/users/:username` never includes `photo_url` or `email_address`.
 - Unconfirmed social routes (search / friendships / activities / co-gift create|invite) return `403` with `{ "error_key": "email_unconfirmed" }` while lists/profile/block/report remain available.
+
+### `POST /api/v1/me/profile_photo` (`[REQ-USER-005]`, `[REQ-ARCH-001]`)
+Multipart upload/replace of the owner's profile photo (server resize ≤1600, WebP, EXIF/GPS strip).
+- **Auth Required:** Yes.
+- **Request:** `multipart/form-data` field `profile_photo`.
+- **Response (`200 OK`):** same shape as `GET /api/v1/me`.
+- **Errors:** `401` unauthenticated; `422` invalid/oversized image; `429` when the write `rate_limit` is exceeded.
+- **Rate limit:** `20` / `3` minutes (`api_profile_photos_write`), keyed by `current_user.id` (IP fallback). Hotwire `POST|DELETE /app/settings/profile_photo` uses the same band (`member_profile_photo`).
+
+### `DELETE /api/v1/me/profile_photo` (`[REQ-USER-005]`)
+Removes the owner's profile photo.
+- **Auth Required:** Yes.
+- **Response:** `204 No Content`.
+- **Errors:** `401` unauthenticated; `429` when the write `rate_limit` is exceeded.
+- **Rate limit:** same declaration as `POST` (`api_profile_photos_write`).
 
 ### `DELETE /api/v1/account` (`[REQ-LIFE-002]`)
 Soft-deletes the authenticated user's account, revokes all active credentials/tokens, and starts the 30-day restoration grace period before PII purge.
@@ -228,7 +251,7 @@ Submits a polymorphic abuse report (`ReportReason` Value Object: `spam`, `harass
   ```
 
 ### Mutation `rate_limit` (`[REQ-DISC-001]`, Sprint 7)
-Rails 8 `rate_limit` applies to API v1 **write** mutations (friendships, blocks, wishlists/shares/restore, items including restore/reorder, reservations, gifts, notification preferences update, notifications `mark_read`, session/account destroy, reports) and Hotwire Secret Link mutations (including report create), typically `10–20` / `3` minutes within the O2A tuning band. Authenticated caps key by `current_user.id` (IP fallback). Distinct `name:` per declaration when a controller has more than one. Existing auth (`login`/`signup`/`passwords`), account restore, and link-preview caps remain unchanged. Exceeding a cap returns `429` (JSON) or Hotwire redirect `:see_other` with flash wait copy.
+Rails 8 `rate_limit` applies to API v1 **write** mutations (friendships, blocks, wishlists/shares/restore, items including restore/reorder, reservations, gifts, notification preferences update, notifications `mark_read`, session/account destroy, reports, profile photo upload/delete) and Hotwire Secret Link mutations (including report create) plus Hotwire profile photo writes, typically `10–20` / `3` minutes within the O2A tuning band. Authenticated caps key by `current_user.id` (IP fallback). Distinct `name:` per declaration when a controller has more than one. Existing auth (`login`/`signup`/`passwords`), account restore, and link-preview caps remain unchanged. Exceeding a cap returns `429` (JSON) or Hotwire redirect `:see_other` with flash wait copy.
 
 ### Hotwire Secret Link report (`[REQ-DISC-001]`, `[REQ-WISH-002]`)
 - **`POST /s/:share_token/report`** — cookie session + CSRF; creates a pending Wishlist report for authenticated non-owners (same reasons). Guests are redirected to login with `return_to`. Soft-deleted / invalid token → `404`.
@@ -257,11 +280,11 @@ Wishlist shells; items via nested `/wishlists/:id/items` (Sprint 4). Privacy mod
 ```
 
 ### `GET /api/v1/events_home` (`[REQ-WISH-007]`)
-Events-home feed for Flutter/Hotwire parity: weekday strip + cards for visible personal wishlists with `event_date` on the selected calendar day (default today; Mon→Sun week). Weekday abbreviations come from locale files (`labels_es` / `labels_en`).
+Events-home feed for Flutter/Hotwire parity: weekday strip + cards for visible personal wishlists with `event_date` on the selected calendar day (default today; Mon→Sun week). Weekday abbreviations come from locale files (`labels_es` / `labels_en`). Cards are ordered by `event_date` asc + id; `featured_cards` are the first two and `upcoming_cards` the remainder (O6A).
 
 - **Auth:** Bearer required
 - **Query:** `date` (optional ISO8601 `YYYY-MM-DD`)
-- **Response (`200 OK`):** `{ "selected_date", "empty", "truncated", "weekday_strip": { "dates", "labels_es", "labels_en" }, "cards": [ { "wishlist_id", "title", "event_date", "days_until", "pastel_key" } ] }` — `truncated` is true when more than 100 cards matched the day.
+- **Response (`200 OK`):** `{ "selected_date", "empty", "truncated", "weekday_strip": { "dates", "labels_es", "labels_en" }, "cards": [ { "wishlist_id", "title", "event_date", "days_until", "pastel_key" } ], "featured_cards": [ /* ≤2 */ ], "upcoming_cards": [ /* remainder */ ] }` — `truncated` is true when more than 100 cards matched the day.
 
 ### `GET /api/v1/wishlists` (`[REQ-WISH-001]`)
 Lists the authenticated user's kept wishlists.

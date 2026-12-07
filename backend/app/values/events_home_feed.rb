@@ -4,6 +4,7 @@
 # Traceability: [REQ-WISH-007] O5A/O6A/O14A
 class EventsHomeFeed
   MAX_CARDS = 100
+  FEATURED_LIMIT = 2
 
   attr_reader :cards, :weekday_strip, :selected_date, :truncated
 
@@ -26,5 +27,15 @@ class EventsHomeFeed
 
   def truncated?
     truncated
+  end
+
+  # [REQ-WISH-007] O6A/FC5 — up to two featured cards (event_date asc + id already applied).
+  def featured_cards
+    cards.first(FEATURED_LIMIT)
+  end
+
+  # [REQ-WISH-007] O6A — remaining cards for the horizontal Próximos row.
+  def upcoming_cards
+    cards.drop(FEATURED_LIMIT)
   end
 end

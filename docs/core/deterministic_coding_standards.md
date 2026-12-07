@@ -8,6 +8,7 @@
 
 ## Rule 2: Bounded Execution
 * **Constraint:** All loops (`while`, `for`) and recursive functions MUST have an explicit, hard-coded upper execution bound.
+* **JSON / collection parse:** When mapping API JSON arrays (or similar unbounded lists) into domain objects, assert or cap `length` **before** `.map` / iteration — never only after the walk.
 * **Reasoning:** Prevents infinite loops and runaway processes in production.
 
 ## Rule 3: Assertion Density (Design by Contract)

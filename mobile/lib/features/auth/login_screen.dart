@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:wish_list_mobile/core/i18n/app_strings.dart';
 import 'package:wish_list_mobile/core/theme/app_icon_badge.dart';
+import 'package:wish_list_mobile/core/theme/app_theme.dart';
 import 'package:wish_list_mobile/core/theme/design_tokens.dart';
 import 'package:wish_list_mobile/features/auth/account_restore_screen.dart';
 import 'package:wish_list_mobile/features/auth/auth_repository.dart';
@@ -149,12 +150,7 @@ class _LoginScreenState extends State<LoginScreen> {
         Expanded(
           child: Text(
             widget.strings.signInTitle,
-            style: TextStyle(
-              fontFamily: t.headingFontFamily,
-              fontWeight: t.headingWeight,
-              fontSize: 20,
-              color: t.text,
-            ),
+            style: AppTheme.headingStyle(t),
           ),
         ),
       ],
@@ -167,14 +163,22 @@ class _LoginScreenState extends State<LoginScreen> {
       TextField(
         key: const Key('login_email_field'),
         controller: _emailController,
-        decoration: InputDecoration(labelText: s.emailLabel),
+        decoration: InputDecoration(
+          labelText: s.emailLabel,
+          filled: true,
+          border: const OutlineInputBorder(),
+        ),
       ),
       const SizedBox(height: 12),
       TextField(
         key: const Key('login_password_field'),
         controller: _passwordController,
         obscureText: true,
-        decoration: InputDecoration(labelText: s.passwordLabel),
+        decoration: InputDecoration(
+          labelText: s.passwordLabel,
+          filled: true,
+          border: const OutlineInputBorder(),
+        ),
       ),
       if (_errorMessage != null) ...[
         const SizedBox(height: 12),

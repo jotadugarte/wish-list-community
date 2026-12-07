@@ -27,3 +27,19 @@ String resolveApiBaseUrl({
       ? resolved.substring(0, resolved.length - 1)
       : resolved;
 }
+
+// Turns Active Storage path-only URLs into absolute URLs for Image.network.
+// Absolute http(s) URLs pass through unchanged. Traceability: [REQ-USER-005]
+String? resolveAbsoluteMediaUrl(String? url, String baseUrl) {
+  final trimmed = url?.trim();
+  if (trimmed == null || trimmed.isEmpty) return null;
+  final lower = trimmed.toLowerCase();
+  if (lower.startsWith('http://') || lower.startsWith('https://')) {
+    return trimmed;
+  }
+  final base = baseUrl.endsWith('/')
+      ? baseUrl.substring(0, baseUrl.length - 1)
+      : baseUrl;
+  final path = trimmed.startsWith('/') ? trimmed : '/$trimmed';
+  return '$base$path';
+}

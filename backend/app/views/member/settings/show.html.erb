@@ -8,6 +8,36 @@
     </div>
   <% end %>
 
+  <section class="amanee-profile-photo space-y-3 rounded-lg border p-4" style="border-color:var(--c-border);background:var(--c-surface)" aria-label="<%= t("member.settings.photo_heading") %>">
+    <h2 class="text-lg font-semibold"><%= t("member.settings.photo_heading") %></h2>
+    <p class="text-sm" style="color:var(--c-muted)"><%= t("member.settings.photo_help") %></p>
+    <div class="flex items-center gap-4">
+      <% if current_user.profile_photo.attached? %>
+        <%= image_tag rails_blob_path(current_user.profile_photo, only_path: true),
+              alt: t("member.settings.photo_alt"),
+              class: "h-16 w-16 rounded-full object-cover border",
+              style: "border-color:var(--c-border)" %>
+      <% else %>
+        <span class="amanee-avatar-initials inline-flex h-16 w-16 items-center justify-center rounded-full text-lg font-semibold"
+              style="background:var(--c-pastel-mint);color:var(--c-primary)"
+              aria-label="<%= t("member.settings.initials_label") %>">
+          <%= ProfileInitials.for(current_user).value %>
+        </span>
+      <% end %>
+      <div class="space-y-2">
+        <%= form_with url: member_settings_profile_photo_path, method: :post, multipart: true, class: "space-y-2" do %>
+          <%= file_field_tag :profile_photo, accept: "image/*", class: "block text-sm" %>
+          <%= submit_tag t("member.settings.photo_upload"),
+                class: "rounded-full px-4 py-2 font-semibold",
+                style: "background:var(--c-primary);color:var(--c-primary-fg)" %>
+        <% end %>
+        <% if current_user.profile_photo.attached? %>
+          <%= button_to t("member.settings.photo_remove"), member_settings_profile_photo_path, method: :delete, class: "text-sm underline" %>
+        <% end %>
+      </div>
+    </div>
+  </section>
+
   <p>
     <%= link_to t("member.notifications.prefs_heading"), member_notification_preferences_path %>
   </p>

@@ -9,5 +9,64 @@
   body.amanee-theme-light {
     background-color: var(--c-bg);
     color: var(--c-text);
+    font-family: var(--font-body), system-ui, sans-serif;
+  }
+
+  body.amanee-theme h1,
+  body.amanee-theme h2,
+  body.amanee-theme-light h1,
+  body.amanee-theme-light h2,
+  body.amanee-theme .amanee-logo,
+  body.amanee-theme-light .amanee-logo {
+    font-family: var(--font-heading), system-ui, sans-serif;
+  }
+
+
+  /* O10A guide pass: visible native controls on member surfaces */
+  body.amanee-theme input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]),
+  body.amanee-theme-light input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]),
+  body.amanee-theme textarea,
+  body.amanee-theme-light textarea,
+  body.amanee-theme select,
+  body.amanee-theme-light select {
+    background-color: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    color: var(--c-text);
+  }
+
+  body.amanee-theme input[type="submit"],
+  body.amanee-theme-light input[type="submit"],
+  body.amanee-theme button[type="submit"],
+  body.amanee-theme-light button[type="submit"] {
+    background-color: var(--c-primary);
+    color: var(--c-primary-fg);
+    border-radius: 9999px;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+
+  /* Hide native disclosure markers on AMANEE account/add menus (list-none alone is not enough). */
+  body.amanee-theme summary.list-none,
+  body.amanee-theme-light summary.list-none {
+    list-style: none;
+  }
+
+  body.amanee-theme summary.list-none::-webkit-details-marker,
+  body.amanee-theme-light summary.list-none::-webkit-details-marker {
+    display: none;
   }
 }

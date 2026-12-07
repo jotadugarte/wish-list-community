@@ -60,6 +60,10 @@ RSpec.describe "API v1 mutation rate_limit declarations [REQ-DISC-001]" do
     "reports_controller.rb" => {
       controller: Api::V1::ReportsController,
       actions: %i[create]
+    },
+    "profile_photos_controller.rb" => {
+      controller: Api::V1::ProfilePhotosController,
+      actions: %i[create destroy]
     }
   }.freeze
 

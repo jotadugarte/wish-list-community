@@ -26,15 +26,19 @@ module Api
             labels_es: feed.weekday_strip.labels_es,
             labels_en: feed.weekday_strip.labels_en
           },
-          cards: feed.cards.map do |card|
-            {
-              wishlist_id: card.wishlist_id,
-              title: card.title,
-              event_date: card.event_date.iso8601,
-              days_until: card.days_until,
-              pastel_key: card.pastel_key.value
-            }
-          end
+          cards: feed.cards.map { |card| serialize_card(card) },
+          featured_cards: feed.featured_cards.map { |card| serialize_card(card) },
+          upcoming_cards: feed.upcoming_cards.map { |card| serialize_card(card) }
+        }
+      end
+
+      def serialize_card(card)
+        {
+          wishlist_id: card.wishlist_id,
+          title: card.title,
+          event_date: card.event_date.iso8601,
+          days_until: card.days_until,
+          pastel_key: card.pastel_key.value
         }
       end
     end

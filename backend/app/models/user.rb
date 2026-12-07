@@ -12,6 +12,7 @@ class User < ApplicationRecord
   USERNAME_COOLDOWN_DURATION = 30.days
 
   has_secure_password
+  has_one_attached :profile_photo
 
   has_many :username_reservations, foreign_key: :previous_user_id, dependent: :destroy
   has_many :sessions, dependent: :destroy
@@ -135,7 +136,7 @@ class User < ApplicationRecord
   end
   private_class_method :authenticate_within_scope
 
-  # [REQ-LIFE-002] Permanently anonymizes PII after the 30-day soft-delete grace window expires.
+  # [REQ-LIFE-002] [REQ-USER-005] Permanently anonymizes PII after the 30-day soft-delete grace window expires.
   def anonymize_pii!
     raise ArgumentError, "Pre-condition failed: user must be discarded > 30 days" if !discarded? || restorable?
 
@@ -145,8 +146,10 @@ class User < ApplicationRecord
       username: purged_slug.first(30),
       updated_at: Time.current
     )
+    profile_photo.purge if profile_photo.attached?
 
     raise "Post-condition failed: PII must be anonymized" unless email_address.start_with?("purged_")
+    raise "Post-condition failed: profile photo must be purged" if profile_photo.attached?
 
     true
   end
@@ -207,9 +210,31 @@ class User < ApplicationRecord
     payload
   end
 
-  # [REQ-AUTH-004] Auth/session payload for the signed-in user (includes email_confirmed for clients).
+  # [REQ-AUTH-004] [REQ-USER-005] Auth/session payload for the signed-in user (email_confirmed + avatar).
   def auth_session_json
-    public_profile_json.merge(email_confirmed: email_confirmed?)
+    public_profile_json.merge(
+      email_confirmed: email_confirmed?,
+      initials: ProfileInitials.for(self).value,
+      photo_url: profile_photo_url_for_owner
+    )
+  end
+
+  # [REQ-USER-005] Owner-only signed path for the attached profile photo (R2).
+  def profile_photo_url_for_owner
+    return nil unless profile_photo.attached?
+
+    Rails.application.routes.url_helpers.rails_blob_path(profile_photo, only_path: true)
+  end
+
+  # [REQ-USER-005] Purge the attached profile photo when present.
+  def purge_profile_photo!
+    raise ArgumentError, "Pre-condition failed: user must be persisted" unless persisted?
+    return true unless profile_photo.attached?
+
+    profile_photo.purge
+    raise "Post-condition failed: profile photo still attached" if profile_photo.attached?
+
+    true
   end
 
   # [REQ-USER-001] [REQ-USER-004] Changes the user's @username enforcing the 30-day cooldown

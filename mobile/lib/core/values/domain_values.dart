@@ -1,6 +1,6 @@
 // Domain Value Objects enforcing Correct-by-Construction invariants in the
 // Flutter mobile client before network calls.
-// Traceability: [REQ-USER-001], [REQ-USER-004], [REQ-AUTH-001], [REQ-SOC-001], [REQ-DISC-001]
+// Traceability: [REQ-USER-001], [REQ-USER-004], [REQ-USER-005], [REQ-AUTH-001], [REQ-SOC-001], [REQ-DISC-001]
 
 class EmailAddressVo {
   static const int maxLength = 254;
@@ -207,6 +207,106 @@ class ReportReasonVo {
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is ReportReasonVo && other.value == value);
+
+  @override
+  int get hashCode => value.hashCode;
+}
+
+
+// Avatar initials fallback when no profile photo is attached (mirrors backend ProfileInitials).
+// Traceability: [REQ-USER-005]
+class ProfileInitialsVo {
+  static const int maxLetters = 2;
+  static const ProfileInitialsVo unknown = ProfileInitialsVo._('?');
+
+  final String value;
+
+  // [REQ-USER-005] Pre: non-blank alnum letters. Post: 1..2 uppercase letters.
+  factory ProfileInitialsVo(String raw) {
+    final cleaned = raw.trim().toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
+    if (cleaned.isEmpty) {
+      throw ArgumentError('Pre-condition failed: initials blank');
+    }
+    final value = cleaned.length <= maxLetters
+        ? cleaned
+        : cleaned.substring(0, maxLetters);
+    final vo = ProfileInitialsVo._(value);
+    if (vo.value.isEmpty || vo.value.length > maxLetters) {
+      throw StateError('Post-condition failed: initials must be 1..$maxLetters letters');
+    }
+    return vo;
+  }
+
+  // [REQ-USER-005] Derive initials from a username handle (O5A).
+  factory ProfileInitialsVo.fromUsername(String username) {
+    final parts = username
+        .split(RegExp(r'[^A-Za-z0-9]+'))
+        .where((part) => part.isNotEmpty)
+        .take(maxLetters)
+        .toList();
+    if (parts.length >= 2) {
+      return ProfileInitialsVo('${parts[0][0]}${parts[1][0]}');
+    }
+    final cleaned = username.replaceAll(RegExp(r'[^A-Za-z0-9]'), '');
+    if (cleaned.isEmpty) return ProfileInitialsVo.unknown;
+    return ProfileInitialsVo(cleaned[0]);
+  }
+
+  const ProfileInitialsVo._(this.value);
+
+  @override
+  String toString() => value;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ProfileInitialsVo && other.value == value);
+
+  @override
+  int get hashCode => value.hashCode;
+}
+
+// Owner-facing media URL for profile photos (path or absolute http(s)).
+// Traceability: [REQ-USER-005]
+class AbsoluteMediaUrlVo {
+  final String value;
+
+  // [REQ-USER-005] Pre: non-blank URL or media path. Post: trimmed value preserved.
+  factory AbsoluteMediaUrlVo(String rawUrl) {
+    final trimmed = rawUrl.trim();
+    if (trimmed.isEmpty) {
+      throw ArgumentError('Pre-condition failed: media url blank');
+    }
+    final lower = trimmed.toLowerCase();
+    final absoluteHttp =
+        lower.startsWith('http://') || lower.startsWith('https://');
+    final pathLike = trimmed.startsWith('/') || !trimmed.contains('://');
+    if (!absoluteHttp && !pathLike) {
+      throw ArgumentError('Pre-condition failed: media url scheme unsupported');
+    }
+    final vo = AbsoluteMediaUrlVo._(trimmed);
+    if (vo.value.isEmpty) {
+      throw StateError('Post-condition failed: media url must be non-empty');
+    }
+    return vo;
+  }
+
+  // [REQ-USER-005] Null/blank JSON photo_url means no attached photo.
+  static AbsoluteMediaUrlVo? tryParse(String? rawUrl) {
+    final trimmed = rawUrl?.trim();
+    if (trimmed == null || trimmed.isEmpty) return null;
+    return AbsoluteMediaUrlVo(trimmed);
+  }
+
+  const AbsoluteMediaUrlVo._(this.value);
+
+  @override
+  String toString() => value;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AbsoluteMediaUrlVo && other.value == value);
 
   @override
   int get hashCode => value.hashCode;

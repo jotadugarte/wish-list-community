@@ -129,6 +129,7 @@ Personal wishlists are **never** exposed to strangers who merely search or guess
 * **`REQ-USER-002`**: Store preferred `locale` (`es` / `en`) on `User` from Sprint 1 for localized emails and push notifications.
 * **`REQ-USER-003`**: Store `time_zone` on `User` (default `UTC`) for timezone-accurate reservation expiration and event dates.
 * **`REQ-USER-004`**: Changing `@username` quarantines the previous `@username` for 30 days to prevent impersonation.
+* **`REQ-USER-005`**: Optional profile photo on `User` via ActiveStorage (`has_one_attached :profile_photo`). Owner can upload/replace/delete from Hotwire Settings and `POST|DELETE /api/v1/me/profile_photo` (same resize/WebP/EXIF-strip rules as item images). Auth/session and `GET /api/v1/me` expose owner-only `photo_url` plus `initials` fallback (`ProfileInitials`); public user cards never include `photo_url` or email. Home avatar shows photo or initials and opens account/settings.
 
 ### Blocking & Social
 * **`REQ-BLOCK-001`**: "Block Wins" invariant enforced in `ApplicationPolicy`: a block in either direction denies all access across profile, search, wishlists, secret links, and activities.
@@ -140,7 +141,7 @@ Personal wishlists are **never** exposed to strangers who merely search or guess
 * **`REQ-WISH-002`**: Logged-in non-blocked users accessing a `shared` wishlist via a valid `share_token` (Secret Link) can view and reserve items; switching to `friends`-only invalidates `share_token`.
 * **`REQ-WISH-003`**: Opening a valid Secret Link while logged in registers the wishlist in the user's *"Shared with me"* list while the token remains valid.
 * **`REQ-WISH-004`**: Wishlists support an optional `event_date` and warn reservers if `estimated_date > event_date`.
-* **`REQ-WISH-007`**: Events home (web `/app` + `GET /api/v1/events_home`) lists visible personal wishlists with non-nil `event_date`, filtered by a Mon-first weekday strip (today preselected). No separate Event AR model. Cards use closed `PastelKey` surfaces; weekday abbreviations come from locale files; feeds cap at 100 cards with a `truncated` signal when more match the day.
+* **`REQ-WISH-007`**: Events home (web `/app` + `GET /api/v1/events_home`) lists visible personal wishlists with non-nil `event_date`, filtered by a Mon-first weekday strip (today preselected). No separate Event AR model. Cards use closed `PastelKey` surfaces; weekday abbreviations come from locale files (never hardcoded Spanish in code); feeds cap at 100 cards with a `truncated` signal when more match the day. Composition: circular weekday chips; up to 2 featured pastel cards (gift icon) then horizontal “Próximos/Upcoming” + view pill; AMANEE logo + avatar/initials; member tab icons star / + / heart (web + Flutter).
 * **`REQ-WISH-005`**: Unauthenticated requests to a Secret Link render safe OpenGraph invitation metadata without leaking private items, and preserve `return_to` across login/sign-up.
 * **`REQ-WISH-006`**: Wishlist and Secret Link URLs use immutable identifiers (`/wishlists/:id` and `/s/:share_token`) independent of `@username`.
 

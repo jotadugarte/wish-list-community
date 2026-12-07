@@ -129,6 +129,13 @@ Things done and things left to do. Update this when finishing branches; use `roa
   - [x] Hotwire 3-tab shell + Agregar flows; Flutter `EventsHomeScreen` + shell gap-close (`REQ-MOB-001`) — 2026-12-07
   - Ops risks remaining (do not block Done): owner visual browser vs Ñata mock; Flutter simulator/device walk; Ñata final HTML retokenize
 
+- [x] **Huecos visuales vs Ñata (post PR #29) — WLC-50** — 2026-12-07 — Branch: `cursor/nata-screen-gaps-3fd5` — PR #30
+  - [x] AMANEE webfonts + auth form visibility (web) and Flutter bundled Fredoka / Plus Jakarta (`REQ-ARCH-001`, `REQ-MOB-001`) — 2026-12-07
+  - [x] Owner profile photo upload/show/delete + initials fallback (`REQ-USER-005`) — 2026-12-07
+  - [x] Events home composition (featured/Próximos, locale chips, gift icon, star/+/heart) web + Flutter (`REQ-WISH-007`, `REQ-MOB-001`) — 2026-12-07
+  - [x] Style-guide pass on remaining member surfaces — 2026-12-07
+  - Ops risks remaining (do not block Done): owner device visual QA; real-browser Admin walk; Ñata final HTML retokenize
+
 ## In Progress
 _(none)_
 
