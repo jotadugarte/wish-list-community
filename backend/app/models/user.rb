@@ -207,6 +207,11 @@ class User < ApplicationRecord
     payload
   end
 
+  # [REQ-AUTH-004] Auth/session payload for the signed-in user (includes email_confirmed for clients).
+  def auth_session_json
+    public_profile_json.merge(email_confirmed: email_confirmed?)
+  end
+
   # [REQ-USER-001] [REQ-USER-004] Changes the user's @username enforcing the 30-day cooldown
   # and placing the previous @username into a 30-day quarantine.
   def change_username!(new_raw_username)

@@ -24,7 +24,7 @@ module Api
         raise "Post-condition failed: terms_accepted_at must be present" if user.terms_accepted_at.blank?
         raise "Post-condition failed: raw token must be issued" if raw_token.blank?
 
-        render json: { token: raw_token, user: user.public_profile_json }, status: :created
+        render json: { token: raw_token, user: user.auth_session_json }, status: :created
       end
 
       private

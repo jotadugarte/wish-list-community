@@ -10,9 +10,7 @@ module Api
       def show
         authorize current_user, :show?
         # [REQ-AUTH-004] Clients need email_confirmed to unlock social UI (server still enforces).
-        render json: current_user.public_profile_json.merge(
-          email_confirmed: current_user.email_confirmed?
-        ), status: :ok
+        render json: current_user.auth_session_json, status: :ok
       end
     end
   end
