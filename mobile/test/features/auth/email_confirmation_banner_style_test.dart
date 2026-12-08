@@ -5,11 +5,10 @@ import 'package:wish_list_mobile/core/network/api_client.dart';
 import 'package:wish_list_mobile/core/network/token_storage.dart';
 import 'package:wish_list_mobile/core/theme/app_theme.dart';
 import 'package:wish_list_mobile/core/theme/design_tokens.dart';
+import 'package:wish_list_mobile/core/values/domain_values.dart';
 import 'package:wish_list_mobile/features/auth/auth_repository.dart';
 import 'package:wish_list_mobile/features/auth/email_confirmation_banner.dart';
 import 'package:wish_list_mobile/features/auth/profile_settings_screen.dart';
-import 'package:wish_list_mobile/core/values/domain_values.dart';
-import 'package:wish_list_mobile/features/auth/user_profile.dart';
 
 // [REQ-AUTH-004] Discrete resend banner + no Settings duplicate control.
 void main() {
@@ -17,7 +16,7 @@ void main() {
   final tokens = DesignTokens.forConfiguration(typographyId: '01');
   final strings = AppStrings.forLocale('es');
 
-  AuthRepository _repo() {
+  AuthRepository authRepo() {
     final storage = InMemoryTokenStorage();
     return AuthRepository(
       apiClient: ApiClient(
@@ -79,7 +78,7 @@ void main() {
                 username: UsernameVo('unconfirmed'),
                 emailConfirmed: false,
               ),
-              authRepository: _repo(),
+              authRepository: authRepo(),
               onSignedOut: () async {},
             ),
           ),
