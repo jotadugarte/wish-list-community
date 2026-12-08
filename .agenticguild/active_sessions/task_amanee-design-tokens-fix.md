@@ -81,7 +81,37 @@ Owner asked what other design questions remain after locking fondo B.
 - **O3 Light-only:** `ThemeMode.light`; product `amanee_appearance` forces light outside admin style guide.
 - **O4 Full Flutter scope:** shell/home use `amaneeBrand()`; dark home overrides removed from `main.dart`.
 - **O5 Web parity:** same light placement + day circles + icon strokes in Hotwire layout/home.
-- **O6 Risks:** dark path removed for product; `design/design_tokens.json` still SSOT via SharedDesignTokens / catalog; outlined icons; muted on pastel cards via CSS.
+- **O6 Risks:** dark path removed for product; `design/design_tokens.json` still SSOT via SharedDesignTokens / catalog; outlined icons; pastel card + fondo secondary copy use primary olive (AA), not muted.
 - **Day circles:** white unselected / olive selected (Flutter + weekday-chip styles).
 - **Tests run:** `amanee_light_placement_spec` + composition/shell + amanee_* request specs; Flutter light placement + home/theme/auth related tests — green. RuboCop helper clean.
 
+## Review disposition
+- Code review passes 1–4 closed CONTINUE (pass 4 clean; prior FIX all applied). 2026-12-08.
+- Compliance pass 1: FIX all (findings 1–2) applied in `fc06d0f`; pass 2 clean CONTINUE (auto after FIX all); 2026-12-08.
+
+## QA reviewer record
+- Date: 2026-12-08 (America/Costa_Rica)
+- Delivery: not posted
+- Environment: cloud agent headless (Flutter widget/unit + RSpec); no simulator/device
+- Scope: AMANEE light color placement (O1–O7) — Flutter + Hotwire member surfaces
+
+### Matrix results
+| ID | Tenant/role/surface | Type | Result | Evidence |
+| :--- | :--- | :--- | :--- | :--- |
+| Q1 | product / member / Flutter home+shell | smoke | passed | `flutter test` full suite green (167 pass, 1 skip); analyze clean |
+| Q2 | product / member / Hotwire `/app` light placement | smoke | passed | `amanee_light_placement_spec` + shell/composition request specs |
+| Q3 | product / member / AMANEE brand tokens light-only | functional | passed | Flutter `amanee_light_placement_test` + `DesignTokens.amaneeBrand` |
+| Q4 | product / member / day circles white/selected olive | functional | passed | Flutter + Hotwire weekday chip assertions |
+| Q5 | admin / admin / style guide dark carve-out | regression | passed | `style_guide_spec` + `application_helper_amanee_appearance_spec` |
+| Q6 | product / member / secondary ink contrast (primary olive) | functional | passed | CR pass2 primary olive on meta/truncated; placement specs |
+| Q7 | product / member / device visual vs PNG guide+mockup | functional | owner to run | Needs owner simulator/device vs `amanee-style-guide.png` / `amanee-mockup-home.png` |
+
+### Not run
+- Real-device / simulator visual parity (owner-only per `docs/ai/qa_profile.md`)
+- Maestro / `integration_test/`
+
+### Full check (finish-branch)
+- `bin/rubocop --force-exclusion`: 387 files, 0 offenses
+- `bundle exec rspec`: 746 examples, 0 failures
+- `flutter analyze`: no issues
+- `flutter test`: all passed
