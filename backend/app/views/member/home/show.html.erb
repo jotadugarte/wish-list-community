@@ -101,7 +101,7 @@
     <% end %>
 
     <% if @feed.truncated? %>
-      <p class="text-sm opacity-80" role="status"><%= t("member.home.truncated") %></p>
+      <p class="text-sm" role="status" style="color:var(--c-primary)"><%= t("member.home.truncated") %></p>
     <% end %>
   <% end %>
 </section>
