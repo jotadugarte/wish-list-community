@@ -1,4 +1,7 @@
 
+# Local secrets for scripts/dev-local.* (never commit)
+/scripts/dev-local.env
+
 # agentic:guild Transient Memory
 .agenticguild/*
 !.agenticguild/.gitkeep
