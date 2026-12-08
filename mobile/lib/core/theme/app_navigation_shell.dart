@@ -45,7 +45,7 @@ class AppNavigationShell extends StatelessWidget {
               backgroundColor: tokens.primary,
               foregroundColor: tokens.primaryFg,
               onPressed: onPrimaryActionPressed ?? () {},
-              child: const Icon(Icons.add),
+              child: const Icon(Icons.add_outlined),
             )
           : null,
       bottomNavigationBar: _buildBottomBar(),
@@ -54,6 +54,7 @@ class AppNavigationShell extends StatelessWidget {
 
   Widget _buildBottomBar() {
     final isFloating = tokens.navStructureId == 'C';
+    // O2/O7: white surface bar with rounded top corners; no dark strip behind.
     return Container(
       margin: isFloating
           ? const EdgeInsets.fromLTRB(16, 0, 16, 12)
@@ -63,7 +64,7 @@ class AppNavigationShell extends StatelessWidget {
         color: tokens.surface,
         borderRadius: isFloating
             ? BorderRadius.circular(999)
-            : BorderRadius.zero,
+            : const BorderRadius.vertical(top: Radius.circular(24)),
         border: Border.all(color: tokens.border),
       ),
       child: Row(

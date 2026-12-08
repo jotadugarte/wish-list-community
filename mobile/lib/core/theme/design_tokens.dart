@@ -80,6 +80,28 @@ class DesignTokens {
     required this.headingWeight,
   });
 
+  // [REQ-ARCH-001] O3 — AMANEE brand surfaces are light-only (guide fondo #EBF3F6).
+  // Post-condition: returned tokens never flip to dark for palette 01.
+  factory DesignTokens.amaneeBrand({
+    String? typographyId,
+    String? iconStyleId,
+    String? navStructureId,
+    String? appName,
+  }) {
+    final tokens = DesignTokens.forConfiguration(
+      paletteId: defaultPaletteId,
+      typographyId: typographyId ?? activeTypographyId,
+      iconStyleId: iconStyleId ?? activeIconStyleId,
+      navStructureId: navStructureId ?? activeNavStructureId,
+      appName: appName ?? activeAppName,
+      isDark: false,
+    );
+    if (tokens.isDark || tokens.bg != const Color(0xFFEBF3F6)) {
+      throw StateError('Post-condition failed: AMANEE brand must stay light');
+    }
+    return tokens;
+  }
+
   // [REQ-ARCH-001] Pre-condition: IDs fall back deterministically if unknown.
   // Post-condition: returns a complete, immutable DesignTokens instance.
   factory DesignTokens.forConfiguration({
