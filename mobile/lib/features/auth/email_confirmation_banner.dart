@@ -32,7 +32,7 @@ class EmailConfirmationBanner extends StatelessWidget {
           Expanded(
             child: Text(
               strings.emailConfirmBanner,
-              style: TextStyle(color: tokens.muted, fontSize: 13),
+              style: TextStyle(color: tokens.primary, fontSize: 13),
             ),
           ),
           TextButton(
@@ -73,7 +73,7 @@ class EmailConfirmationSocialLock extends StatelessWidget {
         child: Text(
           strings.emailConfirmSocialLock,
           textAlign: TextAlign.center,
-          style: TextStyle(color: tokens.muted),
+          style: TextStyle(color: tokens.primary),
         ),
       ),
     );

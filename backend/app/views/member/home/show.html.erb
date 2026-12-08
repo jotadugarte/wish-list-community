@@ -38,7 +38,7 @@
       <% selected = day == @feed.selected_date %>
       <%= link_to labels[index],
                   member_root_path(date: day.iso8601),
-                  class: "weekday-chip inline-flex h-11 w-11 items-center justify-center rounded-full text-sm #{selected ? "font-semibold" : "opacity-80"}",
+                  class: "weekday-chip inline-flex h-11 w-11 items-center justify-center rounded-full text-sm #{selected ? "font-semibold" : ""}",
                   style: selected ? "background:var(--c-primary);color:var(--c-primary-fg)" : "background:var(--c-surface);color:var(--c-primary);border:1px solid var(--c-border)",
                   aria: { current: (selected ? "date" : nil) } %>
     <% end %>

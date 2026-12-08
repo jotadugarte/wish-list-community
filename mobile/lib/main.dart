@@ -681,8 +681,14 @@ class _WishListAppState extends State<WishListApp> {
   }
 
   Widget _eventsHomeScreen(AppStrings s) {
+    final t = widget.tokens;
     return EventsHomeScreen(
-      tokens: DesignTokens.amaneeBrand(),
+      tokens: DesignTokens.amaneeBrand(
+        typographyId: t.typographyId,
+        iconStyleId: t.iconStyleId,
+        navStructureId: t.navStructureId,
+        appName: t.appName,
+      ),
       strings: s,
       repository: EventsHomeRepository(apiClient: widget.authRepository.apiClient),
       currentUser: _currentUser,

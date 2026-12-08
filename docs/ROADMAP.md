@@ -124,7 +124,7 @@ Things done and things left to do. Update this when finishing branches; use `roa
   - Ops risks remaining (do not block Done): owner-device Share sheet / live storefront QA; optional “could not read price” copy (P1 deferred)
 
 - [x] **AMANEE web + Flutter parity (Ñata events home)** — 2026-12-07 — Branch: `cursor/web-amanee-parity-8e5a` — PR #29
-  - [x] Tailwind/CSS pipeline + AMANEE tokens (light forms / dark home) (`REQ-ARCH-001`) — 2026-12-07
+  - [x] Tailwind/CSS pipeline + AMANEE tokens (light fondo `#EBF3F6` / light-only product chrome) (`REQ-ARCH-001`) — 2026-12-08
   - [x] Events home feed (dated wishlists, Mon-first strip, day filter) + `GET /api/v1/events_home` (`REQ-WISH-007`) — 2026-12-07
   - [x] Hotwire 3-tab shell + Agregar flows; Flutter `EventsHomeScreen` + shell gap-close (`REQ-MOB-001`) — 2026-12-07
   - Ops risks remaining (do not block Done): owner visual browser vs Ñata mock; Flutter simulator/device walk; Ñata final HTML retokenize

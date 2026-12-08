@@ -61,6 +61,7 @@ RSpec.describe "AMANEE light color placement [REQ-ARCH-001] [REQ-WISH-007]", typ
     expect(body).not_to match(
       /weekday-chip[^>]*style="[^"]*background:var\(--c-pastel-mint\)/
     )
+    expect(body).not_to match(/weekday-chip[^>]*opacity-80/)
   end
 
   it "keeps nav icon strokes consistent for star/plus/heart [REQ-ARCH-001]" do
