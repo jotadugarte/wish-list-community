@@ -69,7 +69,18 @@ bundle check 2>$null
 if ($LASTEXITCODE -ne 0) { bundle install }
 
 Write-Host "==> db:prepare (crea/migra)"
-bin/rails db:prepare
+# En Windows, bin/rails y bin/dev no son ejecutables: hay que invocar Ruby/Foreman.
+bundle exec rails db:prepare
 
 Write-Host "==> Servidor en http://localhost:$($env:PORT)"
-bin/dev
+$foremanOk = $false
+gem list foreman -i --silent 2>$null | Out-Null
+if ($LASTEXITCODE -eq 0) { $foremanOk = $true }
+if (-not $foremanOk) {
+  Write-Host "==> Instalando foreman..."
+  gem install foreman
+}
+$env:RUBY_DEBUG_OPEN = "true"
+$env:RUBY_DEBUG_LAZY = "true"
+# Equivalente a backend/bin/dev (sin abrir el archivo 'dev' con el diálogo de Windows)
+foreman start -f Procfile.dev
