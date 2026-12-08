@@ -1,15 +1,16 @@
-<section class="space-y-4 max-w-md">
+<section class="wishlist-form-spaced space-y-5 max-w-md">
   <h1 class="text-2xl font-semibold"><%= t("member.wishlists.new") %></h1>
-  <%= form_with model: @wishlist, url: member_wishlists_path, method: :post do |f| %>
-    <div>
-      <%= f.label :title %>
-      <%= f.text_field :title, required: true %>
+  <%= form_with model: @wishlist, url: member_wishlists_path, method: :post, class: "space-y-5" do |f| %>
+    <div class="space-y-2">
+      <%= f.label :title, class: "text-sm font-semibold" %>
+      <%= f.text_field :title, required: true, class: "mt-1 w-full rounded-lg border bg-white px-3 py-2", style: "border-color:var(--c-border);color:var(--c-text)" %>
     </div>
-    <div>
-      <%= f.label :event_date, t("member.wishlists.event_date") %>
-      <%= f.date_field :event_date %>
+    <div class="space-y-2">
+      <%= f.label :event_date, t("member.wishlists.event_date"), class: "text-sm font-semibold" %>
+      <%= f.date_field :event_date, lang: "es-CR", class: "mt-1 w-full rounded-lg border bg-white px-3 py-2", style: "border-color:var(--c-border);color:var(--c-text)" %>
       <p class="text-sm opacity-80"><%= t("member.wishlists.event_date_optional") %></p>
+      <p class="text-sm opacity-80"><%= t("member.wishlists.event_date_format_hint") %></p>
     </div>
-    <%= f.submit t("member.wishlists.create") %>
+    <%= f.submit t("member.wishlists.create"), class: "rounded-full px-4 py-2 font-semibold", style: "background:var(--c-primary);color:var(--c-primary-fg)" %>
   <% end %>
 </section>

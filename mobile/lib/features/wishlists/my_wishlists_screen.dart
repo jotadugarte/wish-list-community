@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:wish_list_mobile/core/i18n/app_strings.dart';
+import 'package:wish_list_mobile/core/values/cr_date_format.dart';
 import 'package:wish_list_mobile/core/theme/design_tokens.dart';
 import 'package:wish_list_mobile/features/wishlists/wishlist_detail_screen.dart';
 import 'package:wish_list_mobile/features/items/item_repository.dart';
@@ -16,6 +17,7 @@ class MyWishlistsScreen extends StatefulWidget {
   final WishlistRepository wishlistRepository;
   final ReservationRepository? reservationRepository;
   final GiftRepository? giftRepository;
+  final DateTime? initialEventDateForTest;
 
   const MyWishlistsScreen({
     super.key,
@@ -24,6 +26,7 @@ class MyWishlistsScreen extends StatefulWidget {
     required this.wishlistRepository,
     this.reservationRepository,
     this.giftRepository,
+    this.initialEventDateForTest,
   });
 
   @override
@@ -40,6 +43,7 @@ class _MyWishlistsScreenState extends State<MyWishlistsScreen> {
   @override
   void initState() {
     super.initState();
+    _eventDate = widget.initialEventDateForTest;
     _load();
   }
 
@@ -145,12 +149,12 @@ class _MyWishlistsScreenState extends State<MyWishlistsScreen> {
         controller: _titleController,
         decoration: InputDecoration(labelText: s.wishlistTitleLabel),
       ),
-      const SizedBox(height: 8),
+      const SizedBox(key: Key('wishlist_form_field_gap'), height: 16),
       _eventDateField(s),
-      const SizedBox(height: 8),
+      const SizedBox(key: Key('wishlist_form_field_gap'), height: 16),
       FilledButton(onPressed: _create, child: Text(s.createWishlistButton)),
       if (_error != null) ...[
-        const SizedBox(height: 8),
+        const SizedBox(key: Key('wishlist_form_field_gap'), height: 16),
         Text(_error!, style: TextStyle(color: widget.tokens.accent)),
       ],
     ];
@@ -160,7 +164,9 @@ class _MyWishlistsScreenState extends State<MyWishlistsScreen> {
     return ListTile(
       contentPadding: EdgeInsets.zero,
       title: Text(s.eventDateLabel),
-      subtitle: Text(_eventDateIso ?? '—'),
+      subtitle: Text(
+        _eventDate == null ? '—' : CrDateFormat.format(_eventDate!),
+      ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -185,7 +191,8 @@ class _MyWishlistsScreenState extends State<MyWishlistsScreen> {
       subtitle: Text(
         [
           w.isShared ? s.privacySharedLabel : s.privacyFriendsLabel,
-          if (w.eventDate != null && w.eventDate!.isNotEmpty) w.eventDate!,
+          if (w.eventDate != null && w.eventDate!.isNotEmpty)
+            CrDateFormat.formatIso(w.eventDate!) ?? w.eventDate!,
         ].join(' · '),
       ),
       onTap: () {

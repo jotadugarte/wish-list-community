@@ -94,6 +94,7 @@ es:
       new: "Nueva lista"
       event_date: "Fecha del evento"
       event_date_optional: "Opcional — si la pones, aparece en el home de eventos."
+      event_date_format_hint: "Formato local: dd/mm/yyyy"
       create: "Crear"
       edit: "Editar"
       save: "Guardar"

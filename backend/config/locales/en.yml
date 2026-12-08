@@ -94,6 +94,7 @@ en:
       new: "New wishlist"
       event_date: "Event date"
       event_date_optional: "Optional — when set, it appears on the events home."
+      event_date_format_hint: "Local format: dd/mm/yyyy"
       create: "Create"
       edit: "Edit"
       save: "Save"
