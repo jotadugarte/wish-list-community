@@ -10,12 +10,11 @@
             class: "mt-1 w-full rounded-lg border bg-white px-3 py-2",
             style: "border-color:var(--c-border);color:var(--c-text)" %>
     </div>
-    <div class="space-y-1">
-      <%= label_tag :password, t("web_auth.password"), class: "text-sm font-semibold" %>
-      <%= password_field_tag :password, nil, required: true,
-            class: "mt-1 w-full rounded-lg border bg-white px-3 py-2",
-            style: "border-color:var(--c-border);color:var(--c-text)" %>
-    </div>
+    <%= render "shared/password_field",
+          name: :password,
+          label: t("web_auth.password"),
+          value: params[:password],
+          autocomplete: "current-password" %>
     <%= submit_tag t("web_auth.login_submit"),
           class: "amanee-auth-press w-full rounded-full px-4 py-2 font-semibold",
           style: "background:var(--c-primary);color:var(--c-primary-fg)" %>

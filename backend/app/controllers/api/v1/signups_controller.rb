@@ -12,6 +12,7 @@ module Api
 
       # [REQ-AUTH-001] [REQ-AUTH-002] Creates a user when terms are accepted and returns a raw bearer token once.
       def create
+        apply_signup_locale!
         return render_terms_required unless terms_accepted?
 
         user = build_user_from_params
@@ -28,6 +29,12 @@ module Api
       end
 
       private
+
+      # [REQ-USER-002] Unauthenticated signup uses params[:locale] for validation copy.
+      def apply_signup_locale!
+        requested = params[:locale].presence&.to_sym
+        I18n.locale = I18n.available_locales.include?(requested) ? requested : I18n.default_locale
+      end
 
       def terms_accepted?
         ActiveModel::Type::Boolean.new.cast(params[:terms_accepted]) == true
