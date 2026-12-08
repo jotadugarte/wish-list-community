@@ -1,22 +1,65 @@
-# Arranca el backend local: pull main → Postgres env → migrate → servidor.
-# Uso (PowerShell), desde la raíz del repo:
+# Arranca el backend local en Windows (Postgres nativo, sin Docker).
+# Uso, desde la raíz del repo:
 #   .\scripts\dev-local.ps1
 #
-# Opcionales: $env:PGHOST, PGPORT, PGUSER, PGPASSWORD, PGDATABASE, PORT, SKIP_PULL=1, SKIP_DOCKER=1
+# Opcionales: PGHOST PGPORT PGUSER PGPASSWORD PGDATABASE PORT SKIP_PULL=1 SKIP_CSS=1
 
 $ErrorActionPreference = "Stop"
+
+function Assert-LastExitOk {
+  param([string]$Step)
+  if ($null -ne $LASTEXITCODE -and $LASTEXITCODE -ne 0) {
+    throw "Falló: $Step (exit $LASTEXITCODE)"
+  }
+}
+
+function Start-NativePostgresIfNeeded {
+  # Intenta el servicio típico de PostgreSQL en Windows.
+  $svc = Get-Service -ErrorAction SilentlyContinue |
+    Where-Object { $_.Name -like "postgresql*" -or $_.DisplayName -like "PostgreSQL*" } |
+    Select-Object -First 1
+  if ($null -eq $svc) { return $false }
+  if ($svc.Status -eq "Running") {
+    Write-Host "==> Servicio Postgres ya corre: $($svc.Name)"
+    return $true
+  }
+  Write-Host "==> Arrancando servicio Postgres: $($svc.Name)"
+  try {
+    Start-Service $svc.Name
+    return $true
+  } catch {
+    Write-Host "==> No pude arrancar el servicio (¿PowerShell como Administrador?): $($_.Exception.Message)"
+    return $false
+  }
+}
+
+function Test-PostgresReady {
+  param([string]$HostName, [int]$Port)
+  try {
+    $client = New-Object System.Net.Sockets.TcpClient
+    $iar = $client.BeginConnect($HostName, $Port, $null, $null)
+    $ok = $iar.AsyncWaitHandle.WaitOne(800)
+    if ($ok -and $client.Connected) {
+      $client.EndConnect($iar)
+      $client.Close()
+      return $true
+    }
+    $client.Close()
+  } catch { }
+  return $false
+}
+
 $Root = Resolve-Path (Join-Path $PSScriptRoot "..")
 Set-Location $Root
 
-$env:PGHOST = if ($env:PGHOST) { $env:PGHOST } else { "localhost" }
+# 127.0.0.1 evita el bug de Windows localhost -> ::1
+$env:PGHOST = if ($env:PGHOST) { $env:PGHOST } else { "127.0.0.1" }
 $env:PGPORT = if ($env:PGPORT) { $env:PGPORT } else { "5432" }
 $env:PGUSER = if ($env:PGUSER) { $env:PGUSER } else { "postgres" }
 $env:PGPASSWORD = if ($env:PGPASSWORD) { $env:PGPASSWORD } else { "postgres" }
 $env:PGDATABASE = if ($env:PGDATABASE) { $env:PGDATABASE } else { "backend_development" }
 $env:PORT = if ($env:PORT) { $env:PORT } else { "3000" }
-if (-not $env:DATABASE_URL) {
-  $env:DATABASE_URL = "postgres://$($env:PGUSER):$($env:PGPASSWORD)@$($env:PGHOST):$($env:PGPORT)/$($env:PGDATABASE)"
-}
+$env:DATABASE_URL = "postgres://$($env:PGUSER):$($env:PGPASSWORD)@$($env:PGHOST):$($env:PGPORT)/$($env:PGDATABASE)"
 
 Write-Host "==> Repo: $Root"
 Write-Host "==> DATABASE_URL: postgres://$($env:PGUSER):****@$($env:PGHOST):$($env:PGPORT)/$($env:PGDATABASE)"
@@ -24,63 +67,63 @@ Write-Host "==> DATABASE_URL: postgres://$($env:PGUSER):****@$($env:PGHOST):$($e
 if ($env:SKIP_PULL -ne "1") {
   Write-Host "==> git fetch + checkout main + pull"
   git fetch origin main
+  Assert-LastExitOk "git fetch"
   git checkout main
+  Assert-LastExitOk "git checkout main"
   git pull --ff-only origin main
+  Assert-LastExitOk "git pull"
 }
 
-$docker = Get-Command docker -ErrorAction SilentlyContinue
-if ($env:SKIP_DOCKER -ne "1" -and $docker) {
-  $names = docker ps --format "{{.Names}}" 2>$null
-  if ($names -notcontains "wlc-postgres") {
-    $all = docker ps -a --format "{{.Names}}" 2>$null
-    if ($all -contains "wlc-postgres") {
-      Write-Host "==> Arrancando contenedor wlc-postgres"
-      docker start wlc-postgres | Out-Null
-    } else {
-      Write-Host "==> Creando Postgres 16 (docker: wlc-postgres)"
-      docker run -d --name wlc-postgres `
-        -e "POSTGRES_USER=$($env:PGUSER)" `
-        -e "POSTGRES_PASSWORD=$($env:PGPASSWORD)" `
-        -e "POSTGRES_DB=$($env:PGDATABASE)" `
-        -p "$($env:PGPORT):5432" `
-        postgres:16 | Out-Null
-    }
-    Write-Host "==> Esperando a que Postgres acepte conexiones..."
-    1..30 | ForEach-Object {
-      docker exec wlc-postgres pg_isready -U $env:PGUSER 2>$null | Out-Null
-      if ($LASTEXITCODE -eq 0) { return }
-      Start-Sleep -Seconds 1
-    }
-  } else {
-    Write-Host "==> Postgres docker ya está corriendo (wlc-postgres)"
-  }
-} else {
-  Write-Host "==> Docker omitido; se usa Postgres en $($env:PGHOST):$($env:PGPORT)"
+if (-not (Test-PostgresReady -HostName $env:PGHOST -Port ([int]$env:PGPORT))) {
+  [void](Start-NativePostgresIfNeeded)
+  Start-Sleep -Seconds 2
 }
+
+if (-not (Test-PostgresReady -HostName $env:PGHOST -Port ([int]$env:PGPORT))) {
+  throw @"
+Postgres no escucha en $($env:PGHOST):$($env:PGPORT).
+
+Arranca PostgreSQL en Windows (servicios → postgresql-x64-… → Iniciar)
+o abre "SQL Shell (psql)" / pgAdmin y confirma que el servicio está activo.
+Usuario/clave por defecto del script: postgres / postgres
+Si tu clave es otra:
+  `$env:PGPASSWORD = 'tu_clave'
+  .\scripts\dev-local.ps1
+"@
+}
+
+Write-Host "==> Postgres OK en $($env:PGHOST):$($env:PGPORT)"
 
 Set-Location (Join-Path $Root "backend")
 
 if (-not (Get-Command bundle -ErrorAction SilentlyContinue)) {
-  Write-Error "No está 'bundle' en el PATH (instala Ruby + Bundler)."
+  throw "No está 'bundle' en el PATH (instala Ruby + Bundler)."
 }
 
 Write-Host "==> bundle install"
 bundle check 2>$null
-if ($LASTEXITCODE -ne 0) { bundle install }
+if ($LASTEXITCODE -ne 0) {
+  bundle install
+  Assert-LastExitOk "bundle install"
+}
 
 Write-Host "==> db:prepare (crea/migra)"
-# En Windows, bin/rails y bin/dev no son ejecutables: hay que invocar Ruby/Foreman.
 bundle exec rails db:prepare
+Assert-LastExitOk "rails db:prepare"
 
-Write-Host "==> Servidor en http://localhost:$($env:PORT)"
-$foremanOk = $false
-gem list foreman -i --silent 2>$null | Out-Null
-if ($LASTEXITCODE -eq 0) { $foremanOk = $true }
-if (-not $foremanOk) {
-  Write-Host "==> Instalando foreman..."
-  gem install foreman
-}
+Write-Host "==> Servidor en http://127.0.0.1:$($env:PORT)"
 $env:RUBY_DEBUG_OPEN = "true"
 $env:RUBY_DEBUG_LAZY = "true"
-# Equivalente a backend/bin/dev (sin abrir el archivo 'dev' con el diálogo de Windows)
-foreman start -f Procfile.dev
+
+# Sin foreman: en Windows da ENOEXEC con bin/rails.
+if ($env:SKIP_CSS -ne "1") {
+  Write-Host "==> Tailwind watch en otra ventana"
+  Start-Process -FilePath "powershell.exe" -ArgumentList @(
+    "-NoExit",
+    "-Command",
+    "Set-Location '$PWD'; `$env:DATABASE_URL='$($env:DATABASE_URL)'; `$env:PGPASSWORD='$($env:PGPASSWORD)'; bundle exec rails tailwindcss:watch"
+  ) | Out-Null
+}
+
+bundle exec rails server -b 127.0.0.1 -p $env:PORT
+Assert-LastExitOk "rails server"
