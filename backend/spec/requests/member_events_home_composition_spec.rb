@@ -41,7 +41,7 @@ RSpec.describe "Member events home composition [REQ-WISH-007]", type: :request d
     expect(body).to include("amanee-home-avatar").or include("profile_avatar").or include("amanee-avatar")
     expect(body).to include("amanee-account-menu")
     expect(body).to include("amanee-logo").or include("AMANEE")
-    # One in-page brand+avatar affordance on dark home (chrome header omitted).
+    # One in-page brand+avatar affordance on home (chrome header omitted).
     expect(body.scan(/amanee-home-avatar/).size).to eq(1)
     expect(body.scan(/amanee-logo/).size).to eq(1)
     # Chrome layout header omitted; only the in-page brand <header> remains.
@@ -58,7 +58,8 @@ RSpec.describe "Member events home composition [REQ-WISH-007]", type: :request d
       .or include("amanee-icon-star")
     expect(body).to include("amanee-icon-plus").or match(/tab-add[^>]*\+|icon-plus/)
     expect(body).to include("amanee-icon-heart").or match(/tab-friends[^>]*(heart|♡)|icon-heart/)
-    expect(body).to include('data-amanee-appearance="dark"').or include('content_for :amanee_appearance')
+    expect(body).to include('data-amanee-appearance="light"')
+    expect(body).not_to include('data-amanee-appearance="dark"')
     # Locale-driven abbrevs already present for es; ensure no English Mon.. hardcode when locale es
     expect(body).not_to match(/>\s*Mon\s*</)
   end

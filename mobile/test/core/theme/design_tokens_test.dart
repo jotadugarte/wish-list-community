@@ -76,11 +76,11 @@ void main() {
               MaterialApp(
                 theme: AppTheme.build(tokens),
                 home: Scaffold(
-                  body: AppIconBadge(icon: Icons.card_giftcard, tokens: tokens),
+                  body: AppIconBadge(icon: Icons.card_giftcard_outlined, tokens: tokens),
                 ),
               ),
             );
-            expect(find.byIcon(Icons.card_giftcard), findsOneWidget);
+            expect(find.byIcon(Icons.card_giftcard_outlined), findsOneWidget);
           }
         },
       );

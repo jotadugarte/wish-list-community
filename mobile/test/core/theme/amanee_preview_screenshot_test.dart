@@ -38,7 +38,7 @@ void main() {
             appBar: AppBar(title: Text(tokens.appName)),
             items: [
               AppNavDestination(icon: Icons.star_outline, label: strings.navWishlists),
-              AppNavDestination(icon: Icons.add, label: strings.navAdd),
+              AppNavDestination(icon: Icons.add_outlined, label: strings.navAdd),
               AppNavDestination(icon: Icons.favorite_border, label: strings.navFriends),
             ],
             body: MyWishlistsScreen(

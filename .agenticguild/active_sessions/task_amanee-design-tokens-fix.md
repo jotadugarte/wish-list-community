@@ -62,15 +62,26 @@ Owner asked what other design questions remain after locking fondo B.
 
 <implementation_plan>
   <step status="complete" id="1">Write a failing test suite that reproduces the current AMANEE visual mismatches in Flutter and web: bottom navigation rendering dark instead of white, home/background not using #EBF3F6, and icon stroke inconsistency on key navigation/event glyphs.</step>
-  <step status="pending" id="2">Update shared token consumption so both stacks resolve AMANEE light roles from design/design_tokens.json as the single source for this fix, and remove/guard any dark-path overrides that force black backgrounds on AMANEE surfaces.</step>
-  <step status="pending" id="3">Implement Flutter theme and surface fixes across the full app scope: enforce light-only AMANEE behavior, apply #EBF3F6 app background, keep bottom navigation white, preserve olive text/icon roles, and align pastel card usage with the mockup mapping.</step>
-  <step status="pending" id="4">Implement web parity fixes in Hotwire/Tailwind views/components using the same token roles and placements: #EBF3F6 page background, white bottom chrome where present, pastel surfaces, olive typography/iconography, and no dark fallback on AMANEE pages.</step>
-  <step status="pending" id="5">Normalize icon stroke styling in both stacks for the key icon set (gift, star, plus, heart) so line weight/style is consistent with the design guide.</step>
-  <step status="pending" id="6">Add/update regression tests for token mapping and visual contract checks in both stacks, including assertions that prevent reintroduction of dark bottom navigation or dark AMANEE backgrounds.</step>
-  <step status="pending" id="7">Run the affected Flutter and web test suites, then adjust copy/layout details needed for readable contrast on pastel surfaces while keeping the approved palette unchanged.</step>
-  <step status="pending" id="8">Produce final verification notes in the task session summarizing evidence that all locked decisions and identified risks were addressed.</step>
+  <step status="complete" id="2">Update shared token consumption so both stacks resolve AMANEE light roles from design/design_tokens.json as the single source for this fix, and remove/guard any dark-path overrides that force black backgrounds on AMANEE surfaces.</step>
+  <step status="complete" id="3">Implement Flutter theme and surface fixes across the full app scope: enforce light-only AMANEE behavior, apply #EBF3F6 app background, keep bottom navigation white, preserve olive text/icon roles, and align pastel card usage with the mockup mapping.</step>
+  <step status="complete" id="4">Implement web parity fixes in Hotwire/Tailwind views/components using the same token roles and placements: #EBF3F6 page background, white bottom chrome where present, pastel surfaces, olive typography/iconography, and no dark fallback on AMANEE pages.</step>
+  <step status="complete" id="5">Normalize icon stroke styling in both stacks for the key icon set (gift, star, plus, heart) so line weight/style is consistent with the design guide.</step>
+  <step status="complete" id="6">Add/update regression tests for token mapping and visual contract checks in both stacks, including assertions that prevent reintroduction of dark bottom navigation or dark AMANEE backgrounds.</step>
+  <step status="complete" id="7">Run the affected Flutter and web test suites, then adjust copy/layout details needed for readable contrast on pastel surfaces while keeping the approved palette unchanged.</step>
+  <step status="complete" id="8">Produce final verification notes in the task session summarizing evidence that all locked decisions and identified risks were addressed.</step>
 </implementation_plan>
 
 ## Plan confirmation
 - Owner confirmed plan 2026-12-08 (incl. bottom curves + no dark strip).
 - Spec locked; handoff to start-task required.
+
+## Verification notes (Phase 3 complete)
+- **O1 Fondo `#EBF3F6`:** `DesignTokens.amaneeBrand()` + Hotwire `--c-bg:#EBF3F6` on `/app` (`data-amanee-appearance="light"`).
+- **O2/O7 White bottom nav + rounded top:** Flutter `AppNavigationShell` surface + top radius 24; web `.amanee-tab-bar` rounded + `--c-surface:#FFFFFF`; no dark strip (removed home `isDark` / dark appearance).
+- **O3 Light-only:** `ThemeMode.light`; product `amanee_appearance` forces light outside admin style guide.
+- **O4 Full Flutter scope:** shell/home use `amaneeBrand()`; dark home overrides removed from `main.dart`.
+- **O5 Web parity:** same light placement + day circles + icon strokes in Hotwire layout/home.
+- **O6 Risks:** dark path removed for product; `design/design_tokens.json` still SSOT via SharedDesignTokens / catalog; outlined icons; muted on pastel cards via CSS.
+- **Day circles:** white unselected / olive selected (Flutter + weekday-chip styles).
+- **Tests run:** `amanee_light_placement_spec` + composition/shell + amanee_* request specs; Flutter light placement + home/theme/auth related tests — green. RuboCop helper clean.
+
