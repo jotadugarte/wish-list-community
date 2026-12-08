@@ -12,7 +12,7 @@
   </head>
   <body class="amanee-theme min-h-screen" style="background:var(--c-bg);color:var(--c-text);font-family:var(--font-body)" data-amanee-appearance="<%= amanee_appearance %>">
     <%# Events home owns logo+avatar in-page (O4); omit chrome header there. %>
-    <% unless content_for?(:amanee_omit_chrome) || amanee_appearance == "dark" %>
+    <% unless content_for?(:amanee_omit_chrome) %>
       <header class="border-b px-4 py-3" style="border-color:var(--c-border);background:var(--c-surface)">
         <div class="mx-auto flex max-w-5xl items-center justify-between gap-3">
           <%= link_to t("member.shell.app_name"), member_root_path, class: "amanee-logo text-xl font-semibold", style: "color:var(--c-primary);font-family:var(--font-heading)" %>

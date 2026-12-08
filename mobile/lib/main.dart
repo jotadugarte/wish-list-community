@@ -85,7 +85,7 @@ Future<void> main() async {
 
   runApp(
     WishListApp(
-      tokens: DesignTokens.forConfiguration(),
+      tokens: DesignTokens.amaneeBrand(),
       authRepository: authRepo,
       socialRepository: socialRepo,
       wishlistRepository: wishlistRepo,

@@ -139,7 +139,7 @@ void main() {
         ).first,
       );
       final unselectedDecoration = unselected.decoration! as BoxDecoration;
-      expect(unselectedDecoration.color, equals(const Color(0xFFFFFFFF)));
+      expect(unselectedDecoration.color, equals(tokens.surface));
     },
   );
 

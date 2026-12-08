@@ -89,7 +89,7 @@
     border-top-right-radius: 1.5rem;
   }
 
-  /* Readable muted ink on pastel event cards (O6). */
+  /* O6: secondary ink on pastels uses primary (AA on cream/rose/lavender/mint). */
   body.amanee-theme .event-card,
   body.amanee-theme-light .event-card {
     color: var(--c-primary);
@@ -97,6 +97,6 @@
 
   body.amanee-theme .event-card .text-sm,
   body.amanee-theme-light .event-card .text-sm {
-    color: var(--c-muted);
+    color: var(--c-primary);
   }
 }

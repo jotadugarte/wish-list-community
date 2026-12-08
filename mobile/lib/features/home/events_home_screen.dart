@@ -183,7 +183,7 @@ class _EventsHomeScreenState extends State<EventsHomeScreen> {
                 shape: BoxShape.circle,
                 color: feed.weekdayStrip.dates[i].value == selected
                     ? t.primary
-                    : const Color(0xFFFFFFFF),
+                    : t.surface,
                 border: Border.all(color: t.border),
               ),
               child: Text(

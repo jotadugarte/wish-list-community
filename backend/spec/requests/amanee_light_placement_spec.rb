@@ -2,8 +2,8 @@
 
 require "rails_helper"
 
-# [REQ-ARCH-001] [REQ-ADM-001] O1–O7 — AMANEE light placement vs Ñata guide + mockup.
-RSpec.describe "AMANEE light color placement [REQ-ARCH-001] [REQ-ADM-001]", type: :request do
+# [REQ-ARCH-001] [REQ-WISH-007] O1–O7 — AMANEE light placement vs Ñata guide + mockup.
+RSpec.describe "AMANEE light color placement [REQ-ARCH-001] [REQ-WISH-007]", type: :request do
   include ActiveSupport::Testing::TimeHelpers
 
   let(:member) { create(:user, username: "light_place_member", locale: "es") }
@@ -74,5 +74,15 @@ RSpec.describe "AMANEE light color placement [REQ-ARCH-001] [REQ-ADM-001]", type
     stroke_widths = body.scan(%r{amanee-icon-(?:star|plus|heart)[\s\S]*?stroke-width="([0-9.]+)"}).flatten
     expect(stroke_widths.size).to eq(3)
     expect(stroke_widths.uniq.size).to eq(1)
+  end
+
+  it "uses primary ink for event-card secondary text on pastels [REQ-WISH-007]" do
+    create(:wishlist, owner: member, title: "Contraste pastel", privacy_mode: "friends", event_date: today)
+    login_web!(member)
+    get "/app"
+    css = Rails.root.join("app/assets/tailwind/application.css").read
+    expect(css).to match(/\.event-card \.text-sm[^{]*\{[^}]*color:\s*var\(--c-primary\)/)
+    expect(css).not_to match(/\.event-card \.text-sm[^{]*\{[^}]*color:\s*var\(--c-muted\)/)
+    expect(response.body).to include("color:var(--c-primary)")
   end
 end
