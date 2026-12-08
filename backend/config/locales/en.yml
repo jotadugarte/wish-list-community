@@ -94,6 +94,7 @@ en:
       new: "New wishlist"
       event_date: "Event date"
       event_date_optional: "Optional — when set, it appears on the events home."
+      event_date_format_hint: "Local format: dd/mm/yyyy"
       create: "Create"
       edit: "Edit"
       save: "Save"
@@ -426,6 +427,8 @@ en:
     signup_submit: "Create account"
     signup_cta: "Create an account"
     login_cta: "Already have an account? Log in"
+    show_password: "Show password"
+    hide_password: "Hide password"
   admin:
     notices:
       report_dismissed: "Report dismissed."
@@ -552,3 +555,31 @@ en:
       not_soft_deleted: "Record is not soft-deleted"
       window_expired: "Restoration window of 30 days has expired"
       admin_enforcement: "Admin soft-delete can only be restored by an admin"
+
+  activerecord:
+    attributes:
+      user:
+        email_address: "Email"
+        username: "Username"
+        password: "Password"
+        password_confirmation: "Password confirmation"
+    errors:
+      models:
+        user:
+          attributes:
+            email_address:
+              taken: "has already been taken"
+              blank: "can't be blank"
+            username:
+              taken: "has already been taken"
+              blank: "can't be blank"
+            password:
+              blank: "can't be blank"
+            password_confirmation:
+              confirmation: "doesn't match"
+            terms_accepted_at:
+              blank: "must be accepted"
+      messages:
+        taken: "has already been taken"
+        blank: "can't be blank"
+        confirmation: "doesn't match"

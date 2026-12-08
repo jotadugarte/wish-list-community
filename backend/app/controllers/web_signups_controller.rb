@@ -1,11 +1,12 @@
 # frozen_string_literal: true
 
 # Minimal Hotwire HTML signup with allowlisted return_to for Secret Link funnel (O1A).
-# Traceability: [REQ-AUTH-001], [REQ-AUTH-002], [REQ-AUTH-003], [REQ-WISH-005]
+# Traceability: [REQ-AUTH-001], [REQ-AUTH-002], [REQ-AUTH-003], [REQ-WISH-005], [REQ-USER-002]
 class WebSignupsController < ApplicationController
   include WebAuthentication
 
   rate_limit to: 10, within: 3.minutes, only: :create
+  before_action :set_signup_locale
 
   def new
     @return_to = safe_return_to(params[:return_to])
@@ -31,6 +32,12 @@ class WebSignupsController < ApplicationController
   end
 
   private
+
+  # [REQ-USER-002] Guests pick locale via signup params so validation copy matches.
+  def set_signup_locale
+    requested = params[:locale].presence&.to_sym
+    I18n.locale = I18n.available_locales.include?(requested) ? requested : I18n.default_locale
+  end
 
   def build_user
     email_vo = EmailAddress.new(params[:email_address])

@@ -94,6 +94,7 @@ es:
       new: "Nueva lista"
       event_date: "Fecha del evento"
       event_date_optional: "Opcional — si la pones, aparece en el home de eventos."
+      event_date_format_hint: "Formato local: dd/mm/yyyy"
       create: "Crear"
       edit: "Editar"
       save: "Guardar"
@@ -426,6 +427,8 @@ es:
     signup_submit: "Crear cuenta"
     signup_cta: "Crear cuenta"
     login_cta: "¿Ya tienes cuenta? Iniciar sesión"
+    show_password: "Mostrar contraseña"
+    hide_password: "Ocultar contraseña"
   admin:
     notices:
       report_dismissed: "Reporte descartado."
@@ -552,3 +555,31 @@ es:
       not_soft_deleted: "El registro no está eliminado temporalmente"
       window_expired: "La ventana de restauración de 30 días ha expirado"
       admin_enforcement: "Una eliminación administrativa solo puede restaurarla un admin"
+
+  activerecord:
+    attributes:
+      user:
+        email_address: "Correo electrónico"
+        username: "Nombre de usuario"
+        password: "Contraseña"
+        password_confirmation: "Confirmación de contraseña"
+    errors:
+      models:
+        user:
+          attributes:
+            email_address:
+              taken: "ya está en uso"
+              blank: "no puede estar en blanco"
+            username:
+              taken: "ya está en uso"
+              blank: "no puede estar en blanco"
+            password:
+              blank: "no puede estar en blanco"
+            password_confirmation:
+              confirmation: "no coincide"
+            terms_accepted_at:
+              blank: "debe aceptarse"
+      messages:
+        taken: "ya está en uso"
+        blank: "no puede estar en blanco"
+        confirmation: "no coincide"

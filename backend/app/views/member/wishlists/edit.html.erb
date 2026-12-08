@@ -1,19 +1,20 @@
-<section class="space-y-4 max-w-md">
+<section class="wishlist-form-spaced space-y-5 max-w-md">
   <h1 class="text-2xl font-semibold"><%= t("member.wishlists.edit") %></h1>
-  <%= form_with model: @wishlist, url: member_wishlist_path(@wishlist), method: :patch do |f| %>
-    <div>
-      <%= f.label :title %>
-      <%= f.text_field :title, required: true %>
+  <%= form_with model: @wishlist, url: member_wishlist_path(@wishlist), method: :patch, class: "space-y-5" do |f| %>
+    <div class="space-y-2">
+      <%= f.label :title, class: "text-sm font-semibold" %>
+      <%= f.text_field :title, required: true, class: "mt-1 w-full rounded-lg border bg-white px-3 py-2", style: "border-color:var(--c-border);color:var(--c-text)" %>
     </div>
-    <div>
-      <%= f.label :event_date, t("member.wishlists.event_date") %>
-      <%= f.date_field :event_date %>
+    <div class="space-y-2">
+      <%= f.label :event_date, t("member.wishlists.event_date"), class: "text-sm font-semibold" %>
+      <%= f.date_field :event_date, lang: "es-CR", class: "mt-1 w-full rounded-lg border bg-white px-3 py-2", style: "border-color:var(--c-border);color:var(--c-text)" %>
       <p class="text-sm opacity-80"><%= t("member.wishlists.event_date_optional") %></p>
+      <p class="text-sm opacity-80"><%= t("member.wishlists.event_date_format_hint") %></p>
     </div>
-    <div>
-      <%= f.label :privacy_mode %>
-      <%= f.select :privacy_mode, options_for_select(%w[friends shared], @wishlist.privacy_mode) %>
+    <div class="space-y-2">
+      <%= f.label :privacy_mode, class: "text-sm font-semibold" %>
+      <%= f.select :privacy_mode, options_for_select(%w[friends shared], @wishlist.privacy_mode), {}, class: "mt-1 w-full rounded-lg border bg-white px-3 py-2", style: "border-color:var(--c-border);color:var(--c-text)" %>
     </div>
-    <%= f.submit t("member.wishlists.save") %>
+    <%= f.submit t("member.wishlists.save"), class: "rounded-full px-4 py-2 font-semibold", style: "background:var(--c-primary);color:var(--c-primary-fg)" %>
   <% end %>
 </section>

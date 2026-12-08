@@ -8,6 +8,8 @@ class AppStrings {
   final String signInTitle;
   final String emailLabel;
   final String passwordLabel;
+  final String showPasswordLabel;
+  final String hidePasswordLabel;
   final String usernameLabel;
   final String signInButton;
   final String signingInButton;
@@ -186,6 +188,8 @@ class AppStrings {
     required this.signInTitle,
     required this.emailLabel,
     required this.passwordLabel,
+    required this.showPasswordLabel,
+    required this.hidePasswordLabel,
     required this.usernameLabel,
     required this.signInButton,
     required this.signingInButton,
@@ -453,6 +457,8 @@ class AppStrings {
     signInTitle: 'Iniciar Sesión',
     emailLabel: 'Correo electrónico',
     passwordLabel: 'Contraseña',
+    showPasswordLabel: 'Mostrar contraseña',
+    hidePasswordLabel: 'Ocultar contraseña',
     usernameLabel: '@username',
     signInButton: 'Entrar',
     signingInButton: 'Ingresando...',
@@ -637,6 +643,8 @@ class AppStrings {
     signInTitle: 'Sign In',
     emailLabel: 'Email address',
     passwordLabel: 'Password',
+    showPasswordLabel: 'Show password',
+    hidePasswordLabel: 'Hide password',
     usernameLabel: '@username',
     signInButton: 'Sign In',
     signingInButton: 'Signing in...',

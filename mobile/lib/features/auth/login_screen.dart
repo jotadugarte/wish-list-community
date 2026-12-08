@@ -7,6 +7,7 @@ import 'package:wish_list_mobile/core/theme/app_icon_badge.dart';
 import 'package:wish_list_mobile/core/theme/app_theme.dart';
 import 'package:wish_list_mobile/core/theme/design_tokens.dart';
 import 'package:wish_list_mobile/features/auth/account_restore_screen.dart';
+import 'package:wish_list_mobile/features/auth/password_field.dart';
 import 'package:wish_list_mobile/features/auth/auth_repository.dart';
 import 'package:wish_list_mobile/features/auth/password_reset_screen.dart';
 import 'package:wish_list_mobile/features/auth/sign_up_screen.dart';
@@ -201,15 +202,13 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       ),
       const SizedBox(height: 12),
-      TextField(
-        key: const Key('login_password_field'),
+      PasswordField(
+        fieldKey: const Key('login_password_field'),
+        toggleKey: const Key('login_password_visibility_toggle'),
         controller: _passwordController,
-        obscureText: true,
-        decoration: InputDecoration(
-          labelText: s.passwordLabel,
-          filled: true,
-          border: const OutlineInputBorder(),
-        ),
+        labelText: s.passwordLabel,
+        showTooltip: s.showPasswordLabel,
+        hideTooltip: s.hidePasswordLabel,
       ),
       if (_errorMessage != null) ...[
         const SizedBox(height: 12),

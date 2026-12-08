@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:wish_list_mobile/core/i18n/app_strings.dart';
 import 'package:wish_list_mobile/core/theme/design_tokens.dart';
 
-// Visible-path confirm/resend affordance for unconfirmed sessions (O5A).
+// Discrete confirm/resend affordance for unconfirmed sessions (O5A / O6B).
 // Traceability: [REQ-AUTH-004], [REQ-MOB-001]
 class EmailConfirmationBanner extends StatelessWidget {
   final DesignTokens tokens;
@@ -23,26 +23,28 @@ class EmailConfirmationBanner extends StatelessWidget {
     if (emailConfirmed) return const SizedBox.shrink();
 
     return Container(
-      key: const Key('email_confirmation_banner'),
+      key: const Key('email_confirmation_banner_discrete'),
       width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      color: tokens.surface,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text(
-            strings.emailConfirmBanner,
-            style: TextStyle(color: tokens.text),
-          ),
-          const SizedBox(height: 8),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton(
-              key: const Key('email_confirmation_resend_button'),
-              onPressed: () => onResend(),
-              style: TextButton.styleFrom(foregroundColor: tokens.primary),
-              child: Text(strings.emailConfirmResendButton),
+          Expanded(
+            child: Text(
+              strings.emailConfirmBanner,
+              style: TextStyle(color: tokens.muted, fontSize: 13),
             ),
+          ),
+          TextButton(
+            key: const Key('email_confirmation_resend_button'),
+            onPressed: () => onResend(),
+            style: TextButton.styleFrom(
+              foregroundColor: tokens.primary,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: Text(strings.emailConfirmResendButton),
           ),
         ],
       ),

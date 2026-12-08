@@ -7,6 +7,7 @@ import 'package:wish_list_mobile/core/theme/app_icon_badge.dart';
 import 'package:wish_list_mobile/core/theme/app_theme.dart';
 import 'package:wish_list_mobile/core/theme/design_tokens.dart';
 import 'package:wish_list_mobile/features/auth/auth_repository.dart';
+import 'package:wish_list_mobile/features/auth/password_field.dart';
 
 // Registration screen with mandatory UGC terms acceptance.
 // Traceability: [REQ-AUTH-001], [REQ-AUTH-002], [REQ-AUTH-005], [REQ-USER-001], [REQ-USER-002]
@@ -168,15 +169,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
         ),
       ),
       const SizedBox(height: 12),
-      TextField(
-        key: const Key('signup_password_field'),
+      PasswordField(
+        fieldKey: const Key('signup_password_field'),
+        toggleKey: const Key('signup_password_visibility_toggle'),
         controller: _passwordController,
-        obscureText: true,
-        decoration: InputDecoration(
-          labelText: s.passwordLabel,
-          filled: true,
-          border: const OutlineInputBorder(),
-        ),
+        labelText: s.passwordLabel,
+        showTooltip: s.showPasswordLabel,
+        hideTooltip: s.hidePasswordLabel,
       ),
       const SizedBox(height: 12),
       CheckboxListTile(

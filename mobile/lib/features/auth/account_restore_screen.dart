@@ -3,6 +3,7 @@ import 'package:wish_list_mobile/core/i18n/app_strings.dart';
 import 'package:wish_list_mobile/core/theme/app_icon_badge.dart';
 import 'package:wish_list_mobile/core/theme/design_tokens.dart';
 import 'package:wish_list_mobile/features/auth/auth_repository.dart';
+import 'package:wish_list_mobile/features/auth/password_field.dart';
 
 // 30-day soft-delete account restore form powered by AuthRepository.
 // Traceability: [REQ-LIFE-002], [REQ-USER-002]
@@ -121,11 +122,13 @@ class _AccountRestoreScreenState extends State<AccountRestoreScreen> {
         decoration: InputDecoration(labelText: s.emailLabel),
       ),
       const SizedBox(height: 12),
-      TextField(
-        key: const Key('restore_password_field'),
+      PasswordField(
+        fieldKey: const Key('restore_password_field'),
+        toggleKey: const Key('restore_password_visibility_toggle'),
         controller: _passwordController,
-        obscureText: true,
-        decoration: InputDecoration(labelText: s.passwordLabel),
+        labelText: s.passwordLabel,
+        showTooltip: s.showPasswordLabel,
+        hideTooltip: s.hidePasswordLabel,
       ),
       if (_errorMessage != null) ...[
         const SizedBox(height: 12),

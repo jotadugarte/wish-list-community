@@ -9,6 +9,7 @@
   <% end %>
   <%= form_with url: signup_path, method: :post, class: "space-y-4" do |f| %>
     <%= hidden_field_tag :return_to, @return_to if @return_to.present? %>
+    <%= hidden_field_tag :locale, params[:locale].presence || I18n.locale %>
     <div class="space-y-1">
       <%= label_tag :email_address, t("web_auth.email"), class: "text-sm font-semibold" %>
       <%= email_field_tag :email_address, params[:email_address], required: true,
@@ -21,20 +22,18 @@
             class: "mt-1 w-full rounded-lg border bg-white px-3 py-2",
             style: "border-color:var(--c-border);color:var(--c-text)" %>
     </div>
-    <div class="space-y-1">
-      <%= label_tag :password, t("web_auth.password"), class: "text-sm font-semibold" %>
-      <%= password_field_tag :password, nil, required: true,
-            class: "mt-1 w-full rounded-lg border bg-white px-3 py-2",
-            style: "border-color:var(--c-border);color:var(--c-text)" %>
-    </div>
-    <div class="space-y-1">
-      <%= label_tag :password_confirmation, t("web_auth.password_confirmation"), class: "text-sm font-semibold" %>
-      <%= password_field_tag :password_confirmation, nil, required: true,
-            class: "mt-1 w-full rounded-lg border bg-white px-3 py-2",
-            style: "border-color:var(--c-border);color:var(--c-text)" %>
-    </div>
+    <%= render "shared/password_field",
+          name: :password,
+          label: t("web_auth.password"),
+          value: params[:password],
+          autocomplete: "new-password" %>
+    <%= render "shared/password_field",
+          name: :password_confirmation,
+          label: t("web_auth.password_confirmation"),
+          value: params[:password_confirmation],
+          autocomplete: "new-password" %>
     <div class="flex items-center gap-2">
-      <%= check_box_tag :terms_accepted, "1", false %>
+      <%= check_box_tag :terms_accepted, "1", ActiveModel::Type::Boolean.new.cast(params[:terms_accepted]) == true %>
       <%= label_tag :terms_accepted, t("web_auth.terms"), class: "text-sm" %>
     </div>
     <p class="text-sm space-x-3">
