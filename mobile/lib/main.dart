@@ -85,7 +85,7 @@ Future<void> main() async {
 
   runApp(
     WishListApp(
-      tokens: DesignTokens.forConfiguration(),
+      tokens: DesignTokens.amaneeBrand(),
       authRepository: authRepo,
       socialRepository: socialRepo,
       wishlistRepository: wishlistRepo,
@@ -421,11 +421,13 @@ class _WishListAppState extends State<WishListApp> {
 
     // Keep a stable MaterialApp + navigatorKey (needed for share/legal snackbars).
     // Do not also put a changing ValueKey on MaterialApp — that fights GlobalKey.
+    // O3: AMANEE brand is light-only — never follow system dark.
     return MaterialApp(
       navigatorKey: _navKey,
       title: t.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.build(t),
+      themeMode: ThemeMode.light,
       home: _buildHome(t, s),
     );
   }
@@ -447,11 +449,15 @@ class _WishListAppState extends State<WishListApp> {
     return _authenticatedShell(t, s);
   }
 
-  // Events home owns brand+avatar in-page (O4A); omit AppBar chrome there.
+  // Events home owns brand+avatar in-page (O4); omit AppBar chrome there.
   Widget _authenticatedShell(DesignTokens t, AppStrings s) {
     final onHome = _selectedIndex < 0;
-    final shellTokens =
-        onHome ? DesignTokens.forConfiguration(isDark: true) : t;
+    final shellTokens = DesignTokens.amaneeBrand(
+      typographyId: t.typographyId,
+      iconStyleId: t.iconStyleId,
+      navStructureId: t.navStructureId,
+      appName: t.appName,
+    );
     final body = Column(
       children: [
         EmailConfirmationBanner(
@@ -470,10 +476,10 @@ class _WishListAppState extends State<WishListApp> {
       appBar: onHome ? null : _memberAppBar(shellTokens, s, t),
       items: [
         AppNavDestination(icon: Icons.star_border, label: s.navWishlists),
-        AppNavDestination(icon: Icons.add, label: s.navAdd),
+        AppNavDestination(icon: Icons.add_outlined, label: s.navAdd),
         AppNavDestination(icon: Icons.favorite_border, label: s.navFriends),
       ],
-      // Dark home has no AppBar — keep banner + feed below the status bar.
+      // Home has no AppBar — keep banner + feed below the status bar.
       body: onHome ? SafeArea(bottom: false, child: body) : body,
     );
   }
@@ -675,8 +681,14 @@ class _WishListAppState extends State<WishListApp> {
   }
 
   Widget _eventsHomeScreen(AppStrings s) {
+    final t = widget.tokens;
     return EventsHomeScreen(
-      tokens: DesignTokens.forConfiguration(isDark: true),
+      tokens: DesignTokens.amaneeBrand(
+        typographyId: t.typographyId,
+        iconStyleId: t.iconStyleId,
+        navStructureId: t.navStructureId,
+        appName: t.appName,
+      ),
       strings: s,
       repository: EventsHomeRepository(apiClient: widget.authRepository.apiClient),
       currentUser: _currentUser,

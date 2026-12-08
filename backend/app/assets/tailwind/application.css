@@ -80,4 +80,23 @@
     transform: translateY(1px);
     opacity: 0.92;
   }
+
+  /* O2/O7: white bottom chrome with rounded top corners; no dark strip. */
+  body.amanee-theme .amanee-tab-bar,
+  body.amanee-theme-light .amanee-tab-bar {
+    background-color: var(--c-surface);
+    border-top-left-radius: 1.5rem;
+    border-top-right-radius: 1.5rem;
+  }
+
+  /* O6: secondary ink on pastels uses primary (AA on cream/rose/lavender/mint). */
+  body.amanee-theme .event-card,
+  body.amanee-theme-light .event-card {
+    color: var(--c-primary);
+  }
+
+  body.amanee-theme .event-card .text-sm,
+  body.amanee-theme-light .event-card .text-sm {
+    color: var(--c-primary);
+  }
 }

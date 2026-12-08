@@ -177,7 +177,7 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget _buildHeader(DesignTokens t) {
     return Row(
       children: [
-        AppIconBadge(icon: Icons.card_giftcard, tokens: t),
+        AppIconBadge(icon: Icons.card_giftcard_outlined, tokens: t),
         const SizedBox(width: 12),
         Expanded(
           child: Text(

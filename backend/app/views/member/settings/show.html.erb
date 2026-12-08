@@ -3,7 +3,7 @@
 
   <section class="amanee-profile-photo space-y-3 rounded-lg border p-4" style="border-color:var(--c-border);background:var(--c-surface)" aria-label="<%= t("member.settings.photo_heading") %>">
     <h2 class="text-lg font-semibold"><%= t("member.settings.photo_heading") %></h2>
-    <p class="text-sm" style="color:var(--c-muted)"><%= t("member.settings.photo_help") %></p>
+    <p class="text-sm" style="color:var(--c-primary)"><%= t("member.settings.photo_help") %></p>
     <div class="flex items-center gap-4">
       <% if current_user.profile_photo.attached? %>
         <%= image_tag rails_blob_path(current_user.profile_photo, only_path: true),

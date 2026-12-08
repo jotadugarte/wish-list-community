@@ -67,7 +67,7 @@ void main() {
           },
         ),
       );
-      final tokens = DesignTokens.forConfiguration(isDark: true);
+      final tokens = DesignTokens.amaneeBrand();
       final profile = UserProfile(
         id: 1,
         username: UsernameVo('alice_wonder'),
@@ -121,7 +121,7 @@ void main() {
           );
         },
       );
-      final tokens = DesignTokens.forConfiguration(isDark: true);
+      final tokens = DesignTokens.amaneeBrand();
       final profile = UserProfile(
         id: 1,
         username: UsernameVo('alice_wonder'),
@@ -153,10 +153,10 @@ void main() {
   );
 
   testWidgets('AppNavigationShell AMANEE tabs use star/+/heart [REQ-MOB-001]', (tester) async {
-    final tokens = DesignTokens.forConfiguration();
+    final tokens = DesignTokens.amaneeBrand();
     final items = [
       AppNavDestination(icon: Icons.star_border, label: 'Listas'),
-      AppNavDestination(icon: Icons.add, label: 'Agregar'),
+      AppNavDestination(icon: Icons.add_outlined, label: 'Agregar'),
       AppNavDestination(icon: Icons.favorite_border, label: 'Amigos'),
     ];
     await tester.pumpWidget(
@@ -171,7 +171,7 @@ void main() {
       ),
     );
     expect(find.byIcon(Icons.star_border), findsOneWidget);
-    expect(find.byIcon(Icons.add), findsOneWidget);
+    expect(find.byIcon(Icons.add_outlined), findsOneWidget);
     expect(find.byIcon(Icons.favorite_border), findsOneWidget);
     expect(find.byIcon(Icons.list_alt_outlined), findsNothing);
   });

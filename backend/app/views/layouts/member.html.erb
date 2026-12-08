@@ -11,8 +11,8 @@
     <%= javascript_importmap_tags %>
   </head>
   <body class="amanee-theme min-h-screen" style="background:var(--c-bg);color:var(--c-text);font-family:var(--font-body)" data-amanee-appearance="<%= amanee_appearance %>">
-    <%# Dark events home owns logo+avatar in-page (O4A/FC1); omit chrome header entirely. %>
-    <% unless amanee_appearance == "dark" %>
+    <%# Events home owns logo+avatar in-page (O4); omit chrome header there. %>
+    <% unless content_for?(:amanee_omit_chrome) %>
       <header class="border-b px-4 py-3" style="border-color:var(--c-border);background:var(--c-surface)">
         <div class="mx-auto flex max-w-5xl items-center justify-between gap-3">
           <%= link_to t("member.shell.app_name"), member_root_path, class: "amanee-logo text-xl font-semibold", style: "color:var(--c-primary);font-family:var(--font-heading)" %>
@@ -51,7 +51,7 @@
         <p class="mb-4 text-red-600" role="alert"><%= flash[:alert] %></p>
       <% end %>
       <% if current_user && !current_user.email_confirmed? %>
-        <div class="email-confirm-banner-discrete mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" role="status" style="color:var(--c-muted)">
+        <div class="email-confirm-banner-discrete mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" role="status" style="color:var(--c-primary)">
           <p class="m-0"><%= t("email_confirmation.resend.banner") %></p>
           <%= button_to t("email_confirmation.resend.button"), member_email_confirmation_resend_path, method: :post,
                 class: "underline font-semibold bg-transparent border-0 p-0 cursor-pointer",
@@ -61,8 +61,8 @@
       <%= yield %>
     </main>
 
-    <nav class="member-nav amanee-tab-bar fixed bottom-0 left-0 right-0 border-t"
-         style="border-color:var(--c-border);background:var(--c-surface);color:var(--c-text)"
+    <nav class="member-nav amanee-tab-bar fixed bottom-0 left-0 right-0 border-t rounded-t-3xl"
+         style="border-color:var(--c-border);background:var(--c-surface);color:var(--c-text);border-top-left-radius:1.5rem;border-top-right-radius:1.5rem"
          aria-label="<%= t("member.shell.nav_label") %>">
       <div class="mx-auto flex max-w-5xl items-end justify-around px-4 py-2">
         <%= link_to member_wishlists_path, class: "tab-lists amanee-icon-star flex flex-col items-center gap-1 px-3 py-2 text-xs" do %>

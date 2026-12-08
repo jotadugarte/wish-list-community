@@ -210,7 +210,7 @@ class _WishlistDetailScreenState extends State<WishlistDetailScreen> {
           ? FloatingActionButton.extended(
               onPressed: () => _openForm(),
               label: Text(s.addItemButton),
-              icon: const Icon(Icons.add),
+              icon: const Icon(Icons.add_outlined),
             )
           : null,
       body: _loading

@@ -65,11 +65,13 @@ RSpec.describe "Member events home shell [REQ-ARCH-001] [REQ-WISH-007]", type: :
     expect(response.body).not_to include("Lunes fiesta")
   end
 
-  it "uses primary ink on pastel EventCards under dark appearance [REQ-WISH-007]" do
+  it "uses primary ink on pastel EventCards under light AMANEE appearance [REQ-WISH-007]" do
     create(:wishlist, owner: member, title: "Contraste fiesta", privacy_mode: "friends", event_date: today)
     login_web!(member)
     get "/app"
     expect(response).to have_http_status(:ok)
+    expect(response.body).to include('data-amanee-appearance="light"')
+    expect(response.body).to include("--c-bg:#EBF3F6")
     expect(response.body).to include("color:var(--c-primary)")
     expect(response.body).not_to match(/event-card[^>]*color:var\(--c-text\)/)
   end

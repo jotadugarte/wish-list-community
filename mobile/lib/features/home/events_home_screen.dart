@@ -9,8 +9,8 @@ import 'package:wish_list_mobile/features/auth/user_profile.dart';
 import 'package:wish_list_mobile/features/home/events_home_models.dart';
 import 'package:wish_list_mobile/features/home/events_home_repository.dart';
 
-// Dark events-home landing with Ñata composition (O4A–O8A).
-// Traceability: [REQ-MOB-001], [REQ-WISH-007]
+// Light AMANEE events-home landing with Ñata composition (O1/O3/O4).
+// Traceability: [REQ-MOB-001], [REQ-WISH-007], [REQ-ARCH-001]
 class EventsHomeScreen extends StatefulWidget {
   final DesignTokens tokens;
   final AppStrings strings;
@@ -71,9 +71,9 @@ class _EventsHomeScreenState extends State<EventsHomeScreen> {
   Widget build(BuildContext context) {
     final t = widget.tokens;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light.copyWith(
+      value: SystemUiOverlayStyle.dark.copyWith(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.light,
+        statusBarIconBrightness: Brightness.dark,
       ),
       child: Material(
         color: t.bg,
@@ -133,7 +133,7 @@ class _EventsHomeScreenState extends State<EventsHomeScreen> {
     );
   }
 
-  // Account menu lives in the brand row on dark home (no AppBar chrome).
+  // Account menu lives in the brand row on home (no AppBar chrome).
   Widget _accountAvatar(UserProfile user, AppStrings s, DesignTokens t) {
     final avatar = ProfileAvatar(
       tokens: t,
@@ -182,14 +182,16 @@ class _EventsHomeScreenState extends State<EventsHomeScreen> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: feed.weekdayStrip.dates[i].value == selected
-                    ? DesignTokens.pastelMint
+                    ? t.primary
                     : t.surface,
                 border: Border.all(color: t.border),
               ),
               child: Text(
                 labels[i],
                 style: TextStyle(
-                  color: t.primary,
+                  color: feed.weekdayStrip.dates[i].value == selected
+                      ? t.primaryFg
+                      : t.primary,
                   fontWeight: feed.weekdayStrip.dates[i].value == selected
                       ? FontWeight.w700
                       : FontWeight.w500,

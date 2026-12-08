@@ -18,9 +18,14 @@ module ApplicationHelper
     style
   end
 
-  # [REQ-ARCH-001] Resolves light forms vs dark home (O3A) for the active layout.
+  # [REQ-ARCH-001] [REQ-ADM-001] O3 — product AMANEE surfaces stay light; admin guide may preview dark.
   def amanee_appearance
     appearance = content_for?(:amanee_appearance) ? content_for(:amanee_appearance).to_s : "light"
+    admin_preview = respond_to?(:controller) &&
+                    controller.respond_to?(:controller_path) &&
+                    controller.controller_path.to_s.start_with?("admin")
+    return "light" unless admin_preview
+
     AMANEE_APPEARANCES.include?(appearance) ? appearance : "light"
   end
 

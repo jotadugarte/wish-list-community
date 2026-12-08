@@ -1,5 +1,6 @@
 <% content_for :title, t("member.home.heading") %>
-<% content_for :amanee_appearance, "dark" %>
+<%# O1/O3: light AMANEE fondo; O4 home owns brand+avatar in-page. %>
+<% content_for :amanee_omit_chrome, "1" %>
 
 <section class="amanee-events-home space-y-6" aria-label="<%= t("member.home.heading") %>">
   <header class="flex items-center justify-between gap-3">
@@ -37,8 +38,8 @@
       <% selected = day == @feed.selected_date %>
       <%= link_to labels[index],
                   member_root_path(date: day.iso8601),
-                  class: "weekday-chip inline-flex h-11 w-11 items-center justify-center rounded-full text-sm #{selected ? "font-semibold" : "opacity-80"}",
-                  style: selected ? "background:var(--c-pastel-mint);color:var(--c-primary)" : "background:var(--c-surface);color:var(--c-text);border:1px solid var(--c-border)",
+                  class: "weekday-chip inline-flex h-11 w-11 items-center justify-center rounded-full text-sm #{selected ? "font-semibold" : ""}",
+                  style: selected ? "background:var(--c-primary);color:var(--c-primary-fg)" : "background:var(--c-surface);color:var(--c-primary);border:1px solid var(--c-border)",
                   aria: { current: (selected ? "date" : nil) } %>
     <% end %>
   </nav>
@@ -100,7 +101,7 @@
     <% end %>
 
     <% if @feed.truncated? %>
-      <p class="text-sm opacity-80" role="status"><%= t("member.home.truncated") %></p>
+      <p class="text-sm" role="status" style="color:var(--c-primary)"><%= t("member.home.truncated") %></p>
     <% end %>
   <% end %>
 </section>

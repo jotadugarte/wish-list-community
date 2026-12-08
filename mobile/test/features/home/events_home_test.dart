@@ -68,11 +68,11 @@ void main() {
       };
     });
 
-    final dark = DesignTokens.forConfiguration(isDark: true);
+    final brand = DesignTokens.amaneeBrand();
     await tester.pumpWidget(
       MaterialApp(
         home: EventsHomeScreen(
-          tokens: dark,
+          tokens: brand,
           strings: AppStrings.forLocale('es'),
           repository: EventsHomeRepository(apiClient: client),
         ),
