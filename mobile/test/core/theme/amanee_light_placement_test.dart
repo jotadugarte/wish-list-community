@@ -92,9 +92,9 @@ void main() {
     },
   );
 
-  // [REQ-MOB-001] O1/day circles — white unselected, olive selected.
+  // [REQ-MOB-001] [REQ-WISH-007] O1/day circles — white unselected, olive selected.
   testWidgets(
-    'EventsHomeScreen day circles are white / selected olive [REQ-MOB-001] [REQ-ARCH-001]',
+    'EventsHomeScreen day circles are white / selected olive [REQ-MOB-001] [REQ-ARCH-001] [REQ-WISH-007]',
     (tester) async {
       final client = ApiClient(
         baseUrl: 'http://example.test',

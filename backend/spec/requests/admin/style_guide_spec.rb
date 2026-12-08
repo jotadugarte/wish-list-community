@@ -67,11 +67,12 @@ RSpec.describe "Admin style guide gate [REQ-ADM-001]", type: :request do
       expect(response.body).to include("<table")
     end
 
-    it "applies the dark palette when the appearance toggle is dark [REQ-ARCH-001]" do
+    it "applies the dark palette when the appearance toggle is dark [REQ-ADM-001] [REQ-ARCH-001]" do
       get "/admin/style_guide", params: { appearance: "dark" }
 
       expect(response.body).to include('data-appearance="dark"')
       expect(response.body).to include("--c-primary:#4A5F30")
+      expect(response.body).to include("--c-bg:#000000")
     end
 
     it "switches the guide copy to English [REQ-ARCH-001]" do
