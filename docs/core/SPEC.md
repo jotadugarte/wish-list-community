@@ -114,7 +114,7 @@ Personal wishlists are **never** exposed to strangers who merely search or guess
 ## 5. Requirement Traceability Catalog (`[REQ-ID]`)
 
 ### Architecture & Lifecycle
-* **`REQ-ARCH-001`**: Monorepo layout (`backend/` Rails 8, `mobile/` Flutter) with 100% server-side business logic and Pundit default-deny authorization.
+* **`REQ-ARCH-001`**: Monorepo layout (`backend/` Rails 8, `mobile/` Flutter) with 100% server-side business logic and Pundit default-deny authorization. AMANEE product member chrome is light-only (shared `design/design_tokens.json` light roles; Flutter `ThemeMode.light` / Hotwire member light appearance); admin style guide may still preview dark (`REQ-ADM-001`). See ADR-0003.
 * **`REQ-ARCH-002`**: `items` and `wishlists` schema includes nullable `price_cents`, `currency`, and `activity_id` readiness for v1 Activities.
 * **`REQ-ARCH-003`**: Base Web and API v1 controllers trap `ActiveRecord::RecordNotUnique` and return deterministic `409 Conflict` / idempotent responses.
 * **`REQ-LIFE-001`**: Soft-deleting a wishlist or item cascades soft-delete and permanently cancels active reservations so restoring leaves zero ghost reservations.

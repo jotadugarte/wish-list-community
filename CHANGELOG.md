@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Fixed
+- AMANEE light color placement (PR #41): product Flutter + Hotwire chrome uses fondo `#EBF3F6`, white rounded bottom nav, light-only brand appearance, primary olive secondary/meta ink (WCAG AA), white/selected-olive day circles, and outlined nav icons; admin style guide dark preview preserved (`REQ-ARCH-001`, `REQ-MOB-001`, `REQ-WISH-007`, `REQ-ADM-001`).
+
 ### Added
 - Auth/settings UX polish: password show/hide on web + Flutter auth fields; keep signup password on terms failure; Spanish/English ActiveRecord uniqueness via locale keys; new-list CR `dd/mm/yyyy` hint + roomier spacing; single Settings resend control; discrete email-confirmation banner (`REQ-AUTH-002`, `REQ-AUTH-004`, `REQ-AUTH-005`, `REQ-USER-002`, `REQ-WISH-004`).
 - Auth entry UX (PR #31): quiet Crear cuenta / Ya tengo cuenta links on web login↔signup with allowlisted `return_to`; Terms/Privacy open outside the form (web new tab + Flutter external browser); press feedback (web visual; Flutter visual + haptic) on primary auth CTAs + Crear cuenta; `REQ-AUTH-005` + BM-AUTH-005 rows (`REQ-AUTH-001`, `REQ-AUTH-002`, `REQ-WISH-005`).
