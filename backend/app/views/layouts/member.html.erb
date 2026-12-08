@@ -51,9 +51,11 @@
         <p class="mb-4 text-red-600" role="alert"><%= flash[:alert] %></p>
       <% end %>
       <% if current_user && !current_user.email_confirmed? %>
-        <div class="mb-4 flex flex-wrap items-center gap-3 border border-amber-300 bg-amber-50 px-3 py-2" role="status">
-          <p><%= t("email_confirmation.resend.banner") %></p>
-          <%= button_to t("email_confirmation.resend.button"), member_email_confirmation_resend_path, method: :post %>
+        <div class="email-confirm-banner-discrete mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" role="status" style="color:var(--c-muted)">
+          <p class="m-0"><%= t("email_confirmation.resend.banner") %></p>
+          <%= button_to t("email_confirmation.resend.button"), member_email_confirmation_resend_path, method: :post,
+                class: "underline font-semibold bg-transparent border-0 p-0 cursor-pointer",
+                style: "color:var(--c-primary)" %>
         </div>
       <% end %>
       <%= yield %>

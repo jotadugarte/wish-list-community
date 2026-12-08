@@ -127,7 +127,10 @@ void main() {
         ),
       );
 
-      expect(find.byKey(const Key('email_confirmation_banner')), findsOneWidget);
+      expect(
+        find.byKey(const Key('email_confirmation_banner_discrete')),
+        findsOneWidget,
+      );
       await tester.tap(find.byKey(const Key('email_confirmation_resend_button')));
       await tester.pump();
       expect(resent, isTrue);
@@ -144,7 +147,10 @@ void main() {
           ),
         ),
       );
-      expect(find.byKey(const Key('email_confirmation_banner')), findsNothing);
+      expect(
+        find.byKey(const Key('email_confirmation_banner_discrete')),
+        findsNothing,
+      );
     });
 
     testWidgets('social lock panel explains blocked social entry [REQ-AUTH-004] O2A', (tester) async {

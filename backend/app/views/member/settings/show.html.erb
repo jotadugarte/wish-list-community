@@ -1,13 +1,6 @@
 <section class="space-y-6">
   <h1 class="text-2xl font-semibold"><%= t("member.shell.sections.settings") %></h1>
 
-  <% if current_user && !current_user.email_confirmed? %>
-    <div class="space-y-2 border border-amber-300 bg-amber-50 p-4">
-      <p><%= t("email_confirmation.resend.banner") %></p>
-      <%= button_to t("email_confirmation.resend.button"), member_email_confirmation_resend_path, method: :post %>
-    </div>
-  <% end %>
-
   <section class="amanee-profile-photo space-y-3 rounded-lg border p-4" style="border-color:var(--c-border);background:var(--c-surface)" aria-label="<%= t("member.settings.photo_heading") %>">
     <h2 class="text-lg font-semibold"><%= t("member.settings.photo_heading") %></h2>
     <p class="text-sm" style="color:var(--c-muted)"><%= t("member.settings.photo_help") %></p>
