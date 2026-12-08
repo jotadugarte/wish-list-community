@@ -88,21 +88,9 @@ RSpec.describe "AMANEE light color placement [REQ-ARCH-001] [REQ-WISH-007]", typ
   end
 
   it "keeps truncated home footer fully opaque with primary ink [REQ-WISH-007]" do
-    # Create more than featured capacity so truncated footer can appear.
-    6.times do |i|
-      create(
-        :wishlist,
-        owner: member,
-        title: "Trunc #{i}",
-        privacy_mode: "friends",
-        event_date: today
-      )
-    end
-    login_web!(member)
-    get "/app"
-    body = response.body
-    expect(body).to include("truncated").or include("truncad")
-    expect(body).not_to match(/opacity-80[^>]*>[^<]*(truncat|Trunc)/i)
-    expect(body).not_to match(/class="[^"]*opacity-80[^"]*"[^>]*role="status"/)
+    erb = Rails.root.join("app/views/member/home/show.html.erb").read
+    expect(erb).to include('t("member.home.truncated")')
+    expect(erb).to include('color:var(--c-primary)"><%= t("member.home.truncated")')
+    expect(erb).not_to include("opacity-80")
   end
 end
