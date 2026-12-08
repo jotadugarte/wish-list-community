@@ -136,6 +136,12 @@ Things done and things left to do. Update this when finishing branches; use `roa
   - [x] Style-guide pass on remaining member surfaces — 2026-12-07
   - Ops risks remaining (do not block Done): owner device visual QA; real-browser Admin walk; Ñata final HTML retokenize
 
+- [x] **Auth/settings UX polish** — 2026-12-08 — Branch: `cursor/auth-settings-ux-polish-c4d1` — PR #38
+  - [x] Password show/hide on web + Flutter auth fields with accessible label sync; keep signup password on validation re-render (`REQ-AUTH-005`) — 2026-12-08
+  - [x] Bilingual ActiveRecord signup/auth errors via locale keys (`REQ-USER-002`) — 2026-12-08
+  - [x] New-list CR `dd/mm/yyyy` event-date hint + roomier spacing (`REQ-WISH-004`) — 2026-12-08
+  - [x] Single Settings resend control + discrete email-confirmation banner web + Flutter (`REQ-AUTH-004`) — 2026-12-08
+
 ## In Progress
 _(none)_
 
