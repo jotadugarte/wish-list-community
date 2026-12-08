@@ -6,7 +6,8 @@ plugins {
 
 android {
     namespace = "com.wishlistcommunity.wish_list_mobile"
-    compileSdk = flutter.compileSdkVersion
+    // receive_sharing_intent requires compileSdk >= 37
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
