@@ -2,7 +2,8 @@
 # Uso, desde la raíz del repo:
 #   .\scripts\dev-local.ps1
 #
-# Opcionales: PGHOST PGPORT PGUSER PGPASSWORD PGDATABASE PORT SKIP_PULL=1 SKIP_CSS=1
+# La clave vive en scripts/dev-local.env (ignorado por git).
+# La primera vez el script te pide la clave y guarda el archivo.
 
 $ErrorActionPreference = "Stop"
 
@@ -11,6 +12,46 @@ function Assert-LastExitOk {
   if ($null -ne $LASTEXITCODE -and $LASTEXITCODE -ne 0) {
     throw "Falló: $Step (exit $LASTEXITCODE)"
   }
+}
+
+function Import-DevLocalEnv {
+  param([string]$Path)
+  Get-Content $Path | ForEach-Object {
+    $line = $_.Trim()
+    if ($line -eq "" -or $line.StartsWith("#")) { return }
+    $parts = $line.Split("=", 2)
+    if ($parts.Count -ne 2) { return }
+    $name = $parts[0].Trim()
+    $value = $parts[1].Trim().Trim("'").Trim('"')
+    Set-Item -Path "Env:$name" -Value $value
+  }
+}
+
+function Ensure-DevLocalEnv {
+  param([string]$EnvPath, [string]$ExamplePath)
+  if (Test-Path $EnvPath) {
+    Write-Host "==> Cargando $EnvPath"
+    Import-DevLocalEnv -Path $EnvPath
+    return
+  }
+
+  Write-Host "==> Primera vez: creando scripts/dev-local.env (solo en tu PC, no va a git)"
+  $password = Read-Host "Clave de PostgreSQL (usuario postgres)"
+  if ([string]::IsNullOrWhiteSpace($password)) {
+    throw "Necesito la clave de Postgres para continuar."
+  }
+
+  $content = @"
+PGHOST=127.0.0.1
+PGPORT=5432
+PGUSER=postgres
+PGPASSWORD=$password
+PGDATABASE=backend_development
+PORT=3000
+"@
+  Set-Content -Path $EnvPath -Value $content -Encoding UTF8
+  Import-DevLocalEnv -Path $EnvPath
+  Write-Host "==> Guardado en scripts/dev-local.env (no va a git). Las próximas veces solo corre el script."
 }
 
 function Start-NativePostgresIfNeeded {
@@ -52,13 +93,17 @@ function Test-PostgresReady {
 $Root = Resolve-Path (Join-Path $PSScriptRoot "..")
 Set-Location $Root
 
+$envFile = Join-Path $PSScriptRoot "dev-local.env"
+$exampleFile = Join-Path $PSScriptRoot "dev-local.env.example"
+Ensure-DevLocalEnv -EnvPath $envFile -ExamplePath $exampleFile
+
 # 127.0.0.1 evita el bug de Windows localhost -> ::1
-$env:PGHOST = if ($env:PGHOST) { $env:PGHOST } else { "127.0.0.1" }
-$env:PGPORT = if ($env:PGPORT) { $env:PGPORT } else { "5432" }
-$env:PGUSER = if ($env:PGUSER) { $env:PGUSER } else { "postgres" }
-$env:PGPASSWORD = if ($env:PGPASSWORD) { $env:PGPASSWORD } else { "postgres" }
-$env:PGDATABASE = if ($env:PGDATABASE) { $env:PGDATABASE } else { "backend_development" }
-$env:PORT = if ($env:PORT) { $env:PORT } else { "3000" }
+if (-not $env:PGHOST) { $env:PGHOST = "127.0.0.1" }
+if (-not $env:PGPORT) { $env:PGPORT = "5432" }
+if (-not $env:PGUSER) { $env:PGUSER = "postgres" }
+if (-not $env:PGPASSWORD) { throw "Falta PGPASSWORD en scripts/dev-local.env" }
+if (-not $env:PGDATABASE) { $env:PGDATABASE = "backend_development" }
+if (-not $env:PORT) { $env:PORT = "3000" }
 $env:DATABASE_URL = "postgres://$($env:PGUSER):$($env:PGPASSWORD)@$($env:PGHOST):$($env:PGPORT)/$($env:PGDATABASE)"
 
 Write-Host "==> Repo: $Root"
@@ -84,11 +129,7 @@ if (-not (Test-PostgresReady -HostName $env:PGHOST -Port ([int]$env:PGPORT))) {
 Postgres no escucha en $($env:PGHOST):$($env:PGPORT).
 
 Arranca PostgreSQL en Windows (servicios → postgresql-x64-… → Iniciar)
-o abre "SQL Shell (psql)" / pgAdmin y confirma que el servicio está activo.
-Usuario/clave por defecto del script: postgres / postgres
-Si tu clave es otra:
-  `$env:PGPASSWORD = 'tu_clave'
-  .\scripts\dev-local.ps1
+y vuelve a correr .\scripts\dev-local.ps1
 "@
 }
 
