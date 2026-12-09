@@ -1,11 +1,11 @@
 <agent_state>
   <active_task_pointer>
-    [NONE]
+    task_gift-alerts-profile-ux.md
   </active_task_pointer>
 
   <execution_context>
-    <active_skill>[NONE]</active_skill>
-    <current_phase>[NONE]</current_phase>
-    <current_step>[NONE]</current_step>
+    <active_skill>start-task</active_skill>
+    <current_phase>3</current_phase>
+    <current_step>3.2 (plan step 2 — gift-form i18n)</current_step>
   </execution_context>
 </agent_state>

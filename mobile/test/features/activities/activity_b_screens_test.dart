@@ -466,11 +466,15 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.textContaining('activity.budget_rejected'), findsWidgets);
+      // Simplified masters (gift-alerts-profile-ux): no raw event keys.
+      expect(find.textContaining('activity.budget_rejected'), findsNothing);
       expect(
         find.textContaining('activity.reservation_grace_started'),
-        findsWidgets,
+        findsNothing,
       );
+      expect(find.byKey(const Key('pref_master_push')), findsOneWidget);
+      expect(find.byKey(const Key('pref_master_email')), findsOneWidget);
+      expect(find.byKey(const Key('pref_master_reminders')), findsOneWidget);
     });
   });
 }
