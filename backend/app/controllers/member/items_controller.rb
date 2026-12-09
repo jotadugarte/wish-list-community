@@ -14,6 +14,7 @@ module Member
                }
 
     MAX_LINKS = 20
+    helper_method :store_name_field_value
 
     def new
       @wishlist = find_personal_wishlist_kept!
@@ -24,7 +25,16 @@ module Member
     def create
       @wishlist = find_personal_wishlist_kept!
       authorize @wishlist, :create?, policy_class: ItemPolicy
-      @item = @wishlist.items.new(item_attrs)
+      begin
+        attrs = item_attrs
+      rescue ArgumentError
+        @item = build_item_for_form_errors
+        flash.now[:alert] = I18n.t("member.items.invalid")
+        render :new, status: :unprocessable_content
+        return
+      end
+
+      @item = @wishlist.items.new(attrs)
       Item.transaction do
         @item.save!
         replace_links!(@item)
@@ -34,7 +44,7 @@ module Member
       redirect_to member_wishlist_path(@wishlist), notice: I18n.t("member.items.created"), status: :see_other
     rescue ArgumentError, ActiveRecord::RecordInvalid, ImageProcessing::Error, Vips::Error => e
       @item = e.record if e.is_a?(ActiveRecord::RecordInvalid)
-      @item ||= @wishlist.items.new(item_attrs)
+      @item = build_item_for_form_errors if @item.nil?
       @item.valid? if @item.errors.empty?
       flash.now[:alert] = I18n.t("member.items.invalid")
       render :new, status: :unprocessable_content
@@ -50,8 +60,16 @@ module Member
       @item = find_personal_item_kept!
       authorize @item, :update?
       @wishlist = @item.wishlist
+      begin
+        attrs = item_attrs
+      rescue ArgumentError
+        flash.now[:alert] = I18n.t("member.items.invalid")
+        render :edit, status: :unprocessable_content
+        return
+      end
+
       Item.transaction do
-        @item.update!(item_attrs) if item_attrs.present?
+        @item.update!(attrs) if attrs.present?
         replace_links!(@item) if links_submitted?
         attach_uploaded_images!(@item)
         apply_confirmed_preview!(@item)
@@ -106,7 +124,12 @@ module Member
     # Nullable pair/spec fields: blank clears so edit can unset currency/price.
     def blank_to_nil_field(name, value)
       return nil if value.nil? || value == ""
-      return Integer(value) if name == "price_cents"
+      if name == "price_cents"
+        parsed = Integer(value, exception: false)
+        raise ArgumentError, I18n.t("member.items.invalid") if parsed.nil?
+
+        return parsed
+      end
 
       value
     end
@@ -125,6 +148,48 @@ module Member
       return if specs.include?(store) || specs.include?(store_line)
 
       attrs["specifications"] = specs.blank? ? store_line : "#{store_line}\n#{specs}"
+    end
+
+    # Rebind Tienda after failed save / on edit without re-calling item_attrs.
+    def store_name_field_value
+      params[:store_name].presence || extract_store_name(@item&.specifications)
+    end
+
+    def extract_store_name(specs)
+      text = specs.to_s
+      %i[es en].each do |locale|
+        label = I18n.t("member.items.store", locale: locale)
+        text.each_line do |line|
+          match = line.strip.match(/\A#{Regexp.escape(label)}:\s*(.+)\z/i)
+          return match[1].strip if match
+        end
+      end
+      nil
+    end
+
+    # Safe form rebuild after ArgumentError — never re-enters item_attrs.
+    def build_item_for_form_errors
+      item = @wishlist.items.new
+      raw = params.fetch(:item, ActionController::Parameters.new).permit(
+        :title, :specifications, :priority, :price_cents, :currency
+      )
+      item.title = raw[:title] if raw[:title].present?
+      item.priority = raw[:priority] if raw[:priority].present?
+      item.currency = raw[:currency].presence
+      item.specifications = raw[:specifications].presence
+      if raw[:price_cents].present?
+        parsed = Integer(raw[:price_cents], exception: false)
+        item.price_cents = parsed if parsed
+      end
+      store = params[:store_name].to_s.strip
+      if store.present?
+        store_line = "#{I18n.t('member.items.store')}: #{store}"
+        specs = item.specifications.to_s
+        unless specs.include?(store) || specs.include?(store_line)
+          item.specifications = specs.blank? ? store_line : "#{store_line}\n#{specs}"
+        end
+      end
+      item
     end
 
     def links_submitted?

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:wish_list_mobile/core/i18n/app_strings.dart';
+import 'package:wish_list_mobile/core/network/api_client.dart';
 import 'package:wish_list_mobile/core/theme/design_tokens.dart';
 import 'package:wish_list_mobile/features/items/image_compressor.dart';
 import 'package:wish_list_mobile/features/items/item_image_picker.dart';
@@ -72,9 +73,25 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
       _currencyCode = null;
     }
     _storeUrl = TextEditingController(text: shareUrl);
-    _storeName = TextEditingController();
+    _storeName = TextEditingController(
+      text: _extractStoreName(e?.specifications, widget.strings) ?? '',
+    );
     _priority = e?.priority ?? 'medium';
     _picker = widget.imagePicker ?? ItemImagePicker();
+  }
+
+  static String? _extractStoreName(String? specs, AppStrings s) {
+    if (specs == null || specs.trim().isEmpty) return null;
+    for (final label in {s.itemStoreLabel, 'Store', 'Tienda'}) {
+      final prefix = '$label:';
+      for (final line in specs.split('\n')) {
+        final trimmed = line.trim();
+        if (trimmed.startsWith(prefix)) {
+          return trimmed.substring(prefix.length).trim();
+        }
+      }
+    }
+    return null;
   }
 
   @override
@@ -104,6 +121,13 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
         return;
       }
       setState(() => _preview = preview);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.statusCode == 422
+            ? widget.strings.linkPreviewInvalidUrlError
+            : widget.strings.linkPreviewBlockedError;
+      });
     } catch (e) {
       if (mounted) {
         setState(() => _error = widget.strings.linkPreviewBlockedError);

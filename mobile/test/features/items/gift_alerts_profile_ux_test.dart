@@ -190,6 +190,33 @@ void main() {
       },
     );
 
+    testWidgets('invalid URL preview shows URL inválida not blocked copy', (
+      tester,
+    ) async {
+      final client = await clientWith(
+        previewStatus: 422,
+        previewBody: {
+          'errors': ['URL inválida'],
+        },
+      );
+      await pumpForm(tester, client: client);
+
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Pegar enlace de tienda'),
+        'not-a-url',
+      );
+      await tester.tap(find.text('Vista previa'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('URL inválida'), findsWidgets);
+      expect(
+        find.textContaining(
+          RegExp(r'no pudimos cargar la vista previa', caseSensitive: false),
+        ),
+        findsNothing,
+      );
+    });
+
     testWidgets('blocked scrape shows clear Spanish failure', (tester) async {
       final client = await clientWith(
         previewBody: {

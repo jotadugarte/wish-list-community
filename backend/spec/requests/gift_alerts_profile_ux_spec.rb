@@ -187,5 +187,41 @@ RSpec.describe "Gift alerts profile UX package", type: :request do
         expect(created.specifications).to match(/Tienda|Store/)
       end
     end
+
+    it "rebinds Tienda after a failed create so retry keeps the store" do
+      I18n.with_locale(:es) do
+        post "/app/wishlists/#{wishlist.id}/items", params: {
+          item: { title: "Audífonos", priority: "medium", price_cents: "1500" },
+          store_name: "Amazon"
+        }
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include('value="Amazon"')
+      end
+    end
+
+    it "returns 422 not 500 for non-integer price_cents on create" do
+      post "/app/wishlists/#{wishlist.id}/items", params: {
+        item: { title: "Audífonos", priority: "medium", price_cents: "10.5", currency: "USD" }
+      }
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response).not_to have_http_status(:internal_server_error)
+    end
+
+    it "prefills Tienda on edit and shows specifications on the wishlist" do
+      item = create(
+        :item,
+        wishlist: wishlist,
+        title: "Audífonos",
+        specifications: "Tienda: Amazon\nNavy"
+      )
+      get "/app/items/#{item.id}/edit"
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include('value="Amazon"')
+      expect(response.body).to include("Navy")
+
+      get "/app/wishlists/#{wishlist.id}"
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Tienda: Amazon")
+    end
   end
 end

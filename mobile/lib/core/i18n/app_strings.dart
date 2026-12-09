@@ -452,6 +452,10 @@ class AppStrings {
       ? 'We could not load a preview for this store. Fill in the details manually.'
       : 'No pudimos cargar la vista previa de esta tienda. Completa los datos a mano.';
 
+  // [REQ-ITEM-006] Parity with api.v1.errors.invalid_url / Hotwire 422 preview.
+  String get linkPreviewInvalidUrlError =>
+      locale == 'en' ? 'Invalid url' : 'URL inválida';
+
   // [REQ-ITEM-003] Display label for stored priority enum (never show raw English keys in UI).
   String priorityLabel(String raw) {
     switch (raw.trim().toLowerCase()) {

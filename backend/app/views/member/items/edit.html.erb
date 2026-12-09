@@ -27,7 +27,11 @@
     </div>
     <div>
       <%= label_tag :store_name, t("member.items.store") %>
-      <%= text_field_tag :store_name, nil, data: { link_preview_target: "store" } %>
+      <%= text_field_tag :store_name, store_name_field_value, data: { link_preview_target: "store" } %>
+    </div>
+    <div>
+      <%= f.label :specifications %>
+      <%= f.text_area :specifications, rows: 3 %>
     </div>
     <div>
       <%= f.label :priority, t("member.items.priority") %>
