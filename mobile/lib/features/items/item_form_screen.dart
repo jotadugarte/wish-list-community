@@ -218,7 +218,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
           ..._photosSection(s),
           if (_error != null) ...[
             const SizedBox(height: 8),
-            Text(_error!, style: TextStyle(color: widget.tokens.accent)),
+            Text(_error!, style: TextStyle(color: widget.tokens.primary)),
           ],
           const SizedBox(height: 16),
           FilledButton(
@@ -284,7 +284,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
         children: [
           for (final p in ItemRepository.allowedPriorities)
             ChoiceChip(
-              label: Text(p),
+              label: Text(s.priorityLabel(p)),
               selected: _priority == p,
               onSelected: (_) => setState(() => _priority = p),
             ),

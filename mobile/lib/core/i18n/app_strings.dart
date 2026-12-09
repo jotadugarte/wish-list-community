@@ -401,6 +401,22 @@ class AppStrings {
     }
   }
 
+  // [REQ-ITEM-003] Display label for stored priority enum (never show raw English keys in UI).
+  String priorityLabel(String raw) {
+    switch (raw.trim().toLowerCase()) {
+      case 'low':
+        return locale == 'en' ? 'Low' : 'Baja';
+      case 'medium':
+        return locale == 'en' ? 'Medium' : 'Media';
+      case 'high':
+        return locale == 'en' ? 'High' : 'Alta';
+      case 'must_have':
+        return locale == 'en' ? 'Must have' : 'Imprescindible';
+      default:
+        return raw;
+    }
+  }
+
   // [REQ-USER-002] Maps any thrown error to a friendly localized message, so raw
   // technical text (ApiException(...), ArgumentError: ...) never reaches the user.
   String errorMessage(Object error) {
@@ -507,8 +523,8 @@ class AppStrings {
     noSharedWishlists: 'Nadie ha compartido listas contigo todavía',
     noFriendWishlists: 'No hay listas visibles',
     wishlistEmptyShellHint: 'Agrega regalos a esta lista.',
-    addItemButton: 'Agregar ítem',
-    editItemTitle: 'Editar ítem',
+    addItemButton: 'Agregar regalo',
+    editItemTitle: 'Editar regalo',
     itemTitleLabel: 'Título',
     itemSpecsLabel: 'Especificaciones (color, talla, variante)',
     itemPriorityLabel: 'Prioridad',
@@ -518,8 +534,8 @@ class AppStrings {
     pasteStoreUrlLabel: 'Pegar enlace de tienda',
     previewLinkButton: 'Vista previa',
     confirmPreviewButton: 'Usar vista previa',
-    noItemsYet: 'Aún no hay ítems',
-    saveItemButton: 'Guardar ítem',
+    noItemsYet: 'Aún no hay regalos',
+    saveItemButton: 'Guardar regalo',
     privacyModeLabel: 'Privacidad',
     privacyFriendsLabel: 'Amigos',
     privacySharedLabel: 'Compartida',
@@ -693,8 +709,8 @@ class AppStrings {
     noSharedWishlists: 'Nothing shared with you yet',
     noFriendWishlists: 'No visible wishlists',
     wishlistEmptyShellHint: 'Add gifts to this list.',
-    addItemButton: 'Add item',
-    editItemTitle: 'Edit item',
+    addItemButton: 'Add gift',
+    editItemTitle: 'Edit gift',
     itemTitleLabel: 'Title',
     itemSpecsLabel: 'Specifications (color, size, variant)',
     itemPriorityLabel: 'Priority',
@@ -704,8 +720,8 @@ class AppStrings {
     pasteStoreUrlLabel: 'Paste store link',
     previewLinkButton: 'Preview',
     confirmPreviewButton: 'Use preview',
-    noItemsYet: 'No items yet',
-    saveItemButton: 'Save item',
+    noItemsYet: 'No gifts yet',
+    saveItemButton: 'Save gift',
     privacyModeLabel: 'Privacy',
     privacyFriendsLabel: 'Friends',
     privacySharedLabel: 'Shared',

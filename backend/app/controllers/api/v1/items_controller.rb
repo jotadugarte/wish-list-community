@@ -52,7 +52,7 @@ module Api
         render json: { item: item.reload.as_api_json(viewer: current_user) }, status: :created
       rescue ArgumentError, ActiveRecord::RecordInvalid, ImageProcessing::Error, Vips::Error => e
         skip_authorization unless @_pundit_policy_authorized
-        render json: { errors: [ e.message.presence || "Invalid item" ] }, status: :unprocessable_content
+        render json: { errors: item_error_messages(e) }, status: :unprocessable_content
       end
 
       # [REQ-ITEM-001] Shows a kept item when the parent wishlist is visible.
@@ -73,7 +73,7 @@ module Api
         end
         render json: { item: item.reload.as_api_json(viewer: current_user) }, status: :ok
       rescue ArgumentError, ActiveRecord::RecordInvalid, ImageProcessing::Error, Vips::Error => e
-        render json: { errors: [ e.message ] }, status: :unprocessable_content
+        render json: { errors: item_error_messages(e) }, status: :unprocessable_content
       end
 
       # [REQ-LIFE-001] Soft-deletes an item.
@@ -113,10 +113,19 @@ module Api
         items = wishlist.items.kept.order(:position, :id).limit(MAX_INDEX)
         render json: { items: items.map { |i| i.as_api_json(viewer: current_user) } }, status: :ok
       rescue ArgumentError, ActiveRecord::RecordInvalid => e
-        render json: { errors: [ e.message ] }, status: :unprocessable_content
+        render json: { errors: item_error_messages(e) }, status: :unprocessable_content
       end
 
       private
+
+      # [REQ-USER-002] Prefer localized full_messages over RecordInvalid wrapper text.
+      def item_error_messages(error)
+        if error.is_a?(ActiveRecord::RecordInvalid)
+          messages = error.record.errors.full_messages.first(20)
+          return messages if messages.present?
+        end
+        [ error.message.presence || I18n.t("member.items.invalid") ]
+      end
 
       # [REQ-ACT-001] FC1A: activity-scoped items stay on activity board/API routes.
       def find_wishlist_for_read!

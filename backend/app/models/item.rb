@@ -220,7 +220,7 @@ class Item < ApplicationRecord
 
   def price_and_currency_pair
     if price_cents.present? ^ currency.present?
-      errors.add(:base, "price_cents and currency must both be present or both blank")
+      errors.add(:base, I18n.t("activerecord.errors.models.item.attributes.base.price_currency_pair"))
     end
   end
 
@@ -228,7 +228,7 @@ class Item < ApplicationRecord
     return if currency.blank?
     return if currency.match?(CURRENCY_FORMAT)
 
-    errors.add(:currency, "must be a 3-letter ISO code")
+    errors.add(:currency, :invalid_iso)
   end
 
   # [REQ-ACT-005] Activity items enforce currency + BudgetMode (O4A); personal lists unchanged.

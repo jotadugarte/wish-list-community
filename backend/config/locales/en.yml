@@ -72,24 +72,30 @@ en:
       marked_received: "Marked as received."
       confirmed: "Gift confirmed."
     items:
-      heading: "Items"
-      new: "Add item"
-      edit: "Edit item"
-      create: "Save item"
-      save: "Save"
-      delete: "Delete item"
+      heading: "Gifts"
+      new: "Add gift"
+      edit: "Edit gift"
+      create: "Save gift"
+      save: "Save gift"
+      delete: "Delete gift"
       paste_url: "Paste product URL"
       preview: "Preview"
       price_cents: "Price (cents)"
       currency: "Currency"
+      priority: "Priority"
       images: "Images"
       links_label: "Purchase links (one per line)"
       links_hint: "Saving replaces the full link list with what you enter here."
       compress_hint: "Images are resized on your device toward 1600px / 2MB before upload."
-      created: "Item created."
-      updated: "Item updated."
-      deleted: "Item deleted."
-      invalid: "Unable to save item."
+      created: "Gift created."
+      updated: "Gift updated."
+      deleted: "Gift deleted."
+      invalid: "Unable to save gift."
+      priorities:
+        low: "Low"
+        medium: "Medium"
+        high: "High"
+        must_have: "Must have"
     wishlists:
       new: "New wishlist"
       event_date: "Event date"
@@ -563,6 +569,11 @@ en:
         username: "Username"
         password: "Password"
         password_confirmation: "Password confirmation"
+      item:
+        currency: "Currency"
+        price_cents: "Price"
+        title: "Title"
+        priority: "Priority"
     errors:
       models:
         user:
@@ -579,7 +590,14 @@ en:
               confirmation: "doesn't match"
             terms_accepted_at:
               blank: "must be accepted"
+        item:
+          attributes:
+            base:
+              price_currency_pair: "Price and currency must both be present or both blank."
+            currency:
+              invalid_iso: "must be a 3-letter ISO code"
       messages:
         taken: "has already been taken"
         blank: "can't be blank"
         confirmation: "doesn't match"
+        record_invalid: "Validation failed: %{errors}"

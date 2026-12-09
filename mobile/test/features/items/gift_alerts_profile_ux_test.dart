@@ -46,7 +46,7 @@ void main() {
           statusCode: 422,
           body: {
             'errors': [
-              'price_cents and currency must both be present or both blank',
+              'El precio y la moneda deben ir ambos presentes o ambos vacíos.',
             ],
           },
         );
@@ -126,11 +126,11 @@ void main() {
         await tester.tap(saveLabel);
         await tester.pumpAndSettle();
 
-        final errorFinder = find.textContaining(
-          RegExp(r'precio|moneda|ambos', caseSensitive: false),
-        );
-        expect(errorFinder, findsWidgets);
-        final errorText = tester.widget<Text>(errorFinder.first);
+        const errorCopy =
+            'El precio y la moneda deben ir ambos presentes o ambos vacíos.';
+        final errorFinder = find.text(errorCopy);
+        expect(errorFinder, findsOneWidget);
+        final errorText = tester.widget<Text>(errorFinder);
         expect(errorText.style?.color, tokens.primary);
         expect(find.textContaining('missing translation'), findsNothing);
         expect(find.textContaining('translation missing'), findsNothing);

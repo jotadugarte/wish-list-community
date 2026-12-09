@@ -16,6 +16,13 @@
       <%= f.text_field :title, required: true, data: { link_preview_target: "title" } %>
     </div>
     <div>
+      <%= f.label :priority, t("member.items.priority") %>
+      <%= f.select :priority,
+            ItemPriority::ALLOWED.map { |value| [ t("member.items.priorities.#{value}"), value ] },
+            {},
+            required: true %>
+    </div>
+    <div>
       <%= label_tag "item[links][]", t("member.items.links_label") %>
       <%= text_field_tag "item[links][]", nil, placeholder: "https://", data: { link_preview_target: "links" } %>
     </div>

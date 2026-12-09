@@ -6,6 +6,6 @@
   <execution_context>
     <active_skill>start-task</active_skill>
     <current_phase>3</current_phase>
-    <current_step>3.2 (plan step 2 — gift-form i18n)</current_step>
+    <current_step>3.1 (plan step 3 — link preview)</current_step>
   </execution_context>
 </agent_state>

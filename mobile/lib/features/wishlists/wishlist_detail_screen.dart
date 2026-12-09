@@ -358,7 +358,10 @@ class _WishlistDetailScreenState extends State<WishlistDetailScreen> {
                 child: Text(item.specifications!),
               ),
             const SizedBox(height: 4),
-            Text(item.priority, style: Theme.of(context).textTheme.labelSmall),
+            Text(
+              widget.strings.priorityLabel(item.priority),
+              style: Theme.of(context).textTheme.labelSmall,
+            ),
             for (final link in item.links.take(5))
               Text(link.url, style: Theme.of(context).textTheme.bodySmall),
             if (!widget.canManage && item.availability != null) ...[

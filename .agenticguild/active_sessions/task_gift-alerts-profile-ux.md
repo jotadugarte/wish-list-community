@@ -64,7 +64,7 @@ Bugfix (UX/i18n/reliability) — gift form, notification prefs, profile photo; w
 
 <implementation_plan>
   <step id="1" status="complete">Write failing Flutter and Rails tests for: Spanish priority labels; link preview applying title/price/currency/image + separate store; currency as selector (CRC/USD/EUR/MXN); gift copy (Nuevo/Agregar/Guardar regalo); visible Spanish save errors (no missing translation); simplified 3-toggle notification prefs i18n; profile photo upload failure messaging.</step>
-  <step id="2" status="pending">Fix gift-form i18n (priorities, buttons, titles, error strings) on Flutter and Hotwire so Spanish surfaces never show English enums or missing-translation keys; ensure errors use readable primary ink.</step>
+  <step id="2" status="complete">Fix gift-form i18n (priorities, buttons, titles, error strings) on Flutter and Hotwire so Spanish surfaces never show English enums or missing-translation keys; ensure errors use readable primary ink.</step>
   <step id="3" status="pending">Implement/repair link-preview flow (Vista previa + Usar vista previa or unified action): fill real title, price, currency, image; put store name in a separate field; clear Spanish failure when scrape is blocked; keep manual edit.</step>
   <step id="4" status="pending">Replace free-text currency with selector CRC/USD/EUR/MXN on app+web; migrate/display safely for any existing out-of-list currencies.</step>
   <step id="5" status="pending">Simplify notification preferences UI to three masters (phone, email, event/list reminders) with sensible defaults; Spanish labels; map prior granular prefs without silent wipe; parity on web.</step>

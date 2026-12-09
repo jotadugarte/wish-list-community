@@ -17,12 +17,17 @@ RSpec.describe "Gift alerts profile UX package", type: :request do
   describe "gift form copy + currency selector [REQ-ITEM-001] [REQ-USER-002]" do
     before { login_web!(user) }
 
-    it "uses regalo copy and CRC/USD/EUR/MXN currency selector on new item form" do
+    it "uses regalo copy on new item form" do
       get "/app/wishlists/#{wishlist.id}/items/new"
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Agregar regalo").or include("Nuevo regalo")
       expect(response.body).to include("Guardar regalo")
       expect(response.body).not_to match(/Agregar ítem|Guardar ítem|Add item|Save item/i)
+    end
+
+    it "offers CRC/USD/EUR/MXN currency selector on new item form" do
+      get "/app/wishlists/#{wishlist.id}/items/new"
+      expect(response).to have_http_status(:ok)
       expect(response.body).to include("CRC")
       expect(response.body).to include("USD")
       expect(response.body).to include("EUR")
@@ -46,7 +51,7 @@ RSpec.describe "Gift alerts profile UX package", type: :request do
         post "/api/v1/wishlists/#{wishlist.id}/items",
              params: { item: { title: "Auriculares", price_cents: 1500 } },
              headers: api_headers
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         errors = response.parsed_body["errors"].join(" ")
         expect(errors).to match(/precio|moneda|ambos/i)
         expect(errors).not_to match(/translation missing|missing translation/i)
