@@ -80,6 +80,8 @@ en:
       delete: "Delete gift"
       paste_url: "Paste product URL"
       preview: "Preview"
+      preview_blocked: "We could not load a preview for this store. Fill in the details manually."
+      store: "Store"
       price_cents: "Price (cents)"
       currency: "Currency"
       priority: "Priority"
@@ -204,6 +206,7 @@ en:
     v1:
       errors:
         unauthorized: "Unauthorized"
+        invalid_url: "Invalid url"
         conflict: "Resource conflict or duplicate request"
         not_found: "Not found"
         email_unconfirmed: "Confirm your email to use search, friendships, and activities."

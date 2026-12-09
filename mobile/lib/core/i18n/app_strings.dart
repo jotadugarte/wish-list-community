@@ -401,6 +401,14 @@ class AppStrings {
     }
   }
 
+  // [REQ-ITEM-006] Store name sits beside title; never use store as the gift title.
+  String get itemStoreLabel => locale == 'en' ? 'Store' : 'Tienda';
+
+  // [REQ-ITEM-006] Clear Spanish/English copy when a retailer blocks scraping.
+  String get linkPreviewBlockedError => locale == 'en'
+      ? 'We could not load a preview for this store. Fill in the details manually.'
+      : 'No pudimos cargar la vista previa de esta tienda. Completa los datos a mano.';
+
   // [REQ-ITEM-003] Display label for stored priority enum (never show raw English keys in UI).
   String priorityLabel(String raw) {
     switch (raw.trim().toLowerCase()) {

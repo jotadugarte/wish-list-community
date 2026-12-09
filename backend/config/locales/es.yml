@@ -80,6 +80,8 @@ es:
       delete: "Eliminar regalo"
       paste_url: "Pegar URL del producto"
       preview: "Vista previa"
+      preview_blocked: "No pudimos cargar la vista previa de esta tienda. Completa los datos a mano."
+      store: "Tienda"
       price_cents: "Precio (centavos)"
       currency: "Moneda"
       priority: "Prioridad"
@@ -204,6 +206,7 @@ es:
     v1:
       errors:
         unauthorized: "No autorizado"
+        invalid_url: "URL inválida"
         conflict: "Conflicto de recurso o solicitud duplicada"
         not_found: "No encontrado"
         email_unconfirmed: "Confirma tu correo para usar buscar, amistades y actividades."

@@ -47,30 +47,51 @@ class OpenGraphPreview
   # [REQ-ITEM-006] Best-effort; never raises for remote failures — returns empty fields.
   def fetch
     html = download_html(@url_vo.uri)
-    return empty_result if html.nil?
+    return empty_result(error: "scrape_blocked") if html.nil?
 
     money = extract_suggested_money(html)
+    title, store_name = split_title_and_store(html)
     {
-      title: extract_meta(html, "og:title").to_s,
+      title: title,
+      store_name: store_name,
       image_url: extract_meta(html, "og:image").to_s,
       source_url: @url_vo.value,
       suggested_price_cents: money.cents,
-      suggested_currency: money.currency
+      suggested_currency: money.currency,
+      error: nil
     }
   rescue ArgumentError
-    empty_result
+    empty_result(error: "scrape_blocked")
   end
 
   private
 
-  def empty_result
+  def empty_result(error: nil)
     {
       title: "",
+      store_name: "",
       image_url: "",
       source_url: @url_vo.value,
       suggested_price_cents: nil,
-      suggested_currency: nil
+      suggested_currency: nil,
+      error: error
     }
+  end
+
+  # [REQ-ITEM-006] Keep product title distinct from store/site name.
+  def split_title_and_store(html)
+    title = extract_meta(html, "og:title").to_s.strip
+    store = extract_meta(html, "og:site_name").to_s.strip
+    store = host_store_label if store.blank?
+    title = "" if store.present? && title.casecmp?(store)
+    [ title, store ]
+  end
+
+  def host_store_label
+    host = @url_vo.uri.host.to_s.sub(/\Awww\./i, "")
+    return "" if host.blank?
+
+    host.split(".").first.to_s.capitalize
   end
 
   # [REQ-ITEM-006] Pre: html String. Post: SuggestedMoney (cents may be nil).

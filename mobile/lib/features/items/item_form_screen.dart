@@ -41,6 +41,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
   late final TextEditingController _price;
   late final TextEditingController _currency;
   late final TextEditingController _storeUrl;
+  late final TextEditingController _storeName;
   late final ItemImagePicker _picker;
   String _priority = 'medium';
   LinkPreview? _preview;
@@ -68,6 +69,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     );
     _currency = TextEditingController(text: e?.currency ?? '');
     _storeUrl = TextEditingController(text: shareUrl);
+    _storeName = TextEditingController();
     _priority = e?.priority ?? 'medium';
     _picker = widget.imagePicker ?? ItemImagePicker();
   }
@@ -80,6 +82,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     _price.dispose();
     _currency.dispose();
     _storeUrl.dispose();
+    _storeName.dispose();
     super.dispose();
   }
 
@@ -94,9 +97,15 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
         url: _storeUrl.text,
       );
       if (!mounted) return;
+      if (preview.error != null || preview.isEmptyPreview) {
+        setState(() => _error = widget.strings.linkPreviewBlockedError);
+        return;
+      }
       setState(() => _preview = preview);
     } catch (e) {
-      if (mounted) setState(() => _error = widget.strings.errorMessage(e));
+      if (mounted) {
+        setState(() => _error = widget.strings.linkPreviewBlockedError);
+      }
     }
   }
 
@@ -105,6 +114,9 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     if (preview == null) return;
     if (_title.text.trim().isEmpty && preview.title.isNotEmpty) {
       _title.text = preview.title;
+    }
+    if (preview.storeName.trim().isNotEmpty) {
+      _storeName.text = preview.storeName.trim();
     }
     if (preview.sourceUrl.isNotEmpty &&
         !_links.text.contains(preview.sourceUrl)) {
@@ -258,6 +270,12 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
       TextField(
         controller: _title,
         decoration: InputDecoration(labelText: s.itemTitleLabel),
+      ),
+      const SizedBox(height: 8),
+      TextField(
+        key: const Key('item_store_field'),
+        controller: _storeName,
+        decoration: InputDecoration(labelText: s.itemStoreLabel),
       ),
       const SizedBox(height: 8),
       DecoratedBox(

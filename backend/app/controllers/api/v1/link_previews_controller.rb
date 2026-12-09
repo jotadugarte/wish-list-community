@@ -18,7 +18,7 @@ module Api
         preview = OpenGraphPreview.fetch(url)
         render json: preview, status: :ok
       rescue ArgumentError, ActionController::ParameterMissing
-        render json: { errors: [ "Invalid url" ] }, status: :unprocessable_content
+        render json: { errors: [ I18n.t("api.v1.errors.invalid_url") ] }, status: :unprocessable_content
       end
     end
   end
