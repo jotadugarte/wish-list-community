@@ -69,10 +69,17 @@ Bugfix (UX/i18n/reliability) — gift form, notification prefs, profile photo; w
   <step id="4" status="complete">Replace free-text currency with selector CRC/USD/EUR/MXN on app+web; migrate/display safely for any existing out-of-list currencies.</step>
   <step id="5" status="complete">Simplify notification preferences UI to three masters (phone, email, event/list reminders) with sensible defaults; Spanish labels; map prior granular prefs without silent wipe; parity on web.</step>
   <step id="6" status="complete">Fix profile photo upload path and user-visible Spanish errors (permission/network/size) on Flutter and matching web upload if present.</step>
-  <step id="7" status="pending">Run focused Flutter + RSpec suites for these surfaces; adjust until green.</step>
-  <step id="8" status="pending">Record verification notes in the session for start-task handoff (no finish-branch/PR/QA/merge steps).</step>
+  <step id="7" status="complete">Run focused Flutter + RSpec suites for these surfaces; adjust until green.</step>
+  <step id="8" status="complete">Record verification notes in the session for start-task handoff (no finish-branch/PR/QA/merge steps).</step>
 </implementation_plan>
 
 ## Plan confirmation
 - Owner confirmed plan 2026-12-09.
 - Spec locked; start-task hands-off in progress.
+
+## Verification notes (Phase 3)
+- Branch: `cursor/gift-alerts-profile-ux-fd83`
+- Focused Flutter (2026-12-09): gift_alerts_profile_ux_test, item_form_screen_test, link_preview_price_test, activity_b_screens_test (prefs), app_strings_test → **22 passed**
+- Focused RSpec: gift_alerts_profile_ux_spec, member_notifications_settings_spec, link_previews (api+member), open_graph_preview_spec, profile_photo specs, api items_spec, item_spec → **52 passed, 0 failures**
+- Surfaces shipped: Spanish priorities; store_name + blocked preview copy; CRC/USD/EUR/MXN selector (legacy GBP safe); regalo/gift copy; Spanish save errors + primary ink; 3 avisos masters; profile photo permission/network Spanish errors; Avisos naming kept on prefs/nav.
+- Out of scope here: finish-branch / PR / QA / merge (per owner handoff).

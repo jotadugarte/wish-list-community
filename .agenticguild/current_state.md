@@ -6,6 +6,6 @@
   <execution_context>
     <active_skill>start-task</active_skill>
     <current_phase>3</current_phase>
-    <current_step>3.1 (plan step 7 — focused suites)</current_step>
+    <current_step>3.3 (Phase 3 complete — awaiting QA / finish-branch)</current_step>
   </execution_context>
 </agent_state>
