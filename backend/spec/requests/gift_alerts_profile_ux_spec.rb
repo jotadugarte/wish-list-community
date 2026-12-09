@@ -160,4 +160,32 @@ RSpec.describe "Gift alerts profile UX package", type: :request do
       expect(response.body).to include("GBP")
     end
   end
+
+  describe "Hotwire edit clears and persists preview chrome [REQ-ITEM-001] [REQ-ITEM-006]" do
+    before { login_web!(user) }
+
+    it "clears currency and price when blanked on edit" do
+      item = create(:item, wishlist: wishlist, title: "Auriculares", currency: "USD", price_cents: 1500)
+      patch "/app/items/#{item.id}", params: {
+        item: { title: "Auriculares", priority: item.priority, currency: "", price_cents: "" }
+      }
+      expect(response).to be_redirect
+      item.reload
+      expect(item.currency).to be_nil
+      expect(item.price_cents).to be_nil
+    end
+
+    it "folds Tienda store_name into specifications on create" do
+      I18n.with_locale(:es) do
+        post "/app/wishlists/#{wishlist.id}/items", params: {
+          item: { title: "Audífonos", priority: "medium" },
+          store_name: "Amazon"
+        }
+        expect(response).to be_redirect
+        created = wishlist.items.order(:id).last
+        expect(created.specifications).to include("Amazon")
+        expect(created.specifications).to match(/Tienda|Store/)
+      end
+    end
+  end
 end

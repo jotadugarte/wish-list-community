@@ -92,9 +92,39 @@ module Member
       )
       attrs = {}
       permitted.each do |key, value|
-        attrs[key.to_s] = value if value.present?
+        name = key.to_s
+        if %w[specifications price_cents currency].include?(name)
+          attrs[name] = blank_to_nil_field(name, value)
+        elsif value.present?
+          attrs[name] = value
+        end
       end
+      merge_store_name_into_specifications!(attrs)
       attrs
+    end
+
+    # Nullable pair/spec fields: blank clears so edit can unset currency/price.
+    def blank_to_nil_field(name, value)
+      return nil if value.nil? || value == ""
+      return Integer(value) if name == "price_cents"
+
+      value
+    end
+
+    # [REQ-ITEM-006] Persist Tienda into specifications (no store_name column).
+    def merge_store_name_into_specifications!(attrs)
+      store = params[:store_name].to_s.strip
+      return if store.blank?
+
+      store_line = "#{I18n.t('member.items.store')}: #{store}"
+      specs = if attrs.key?("specifications")
+        attrs["specifications"].to_s
+      else
+        @item&.specifications.to_s
+      end
+      return if specs.include?(store) || specs.include?(store_line)
+
+      attrs["specifications"] = specs.blank? ? store_line : "#{store_line}\n#{specs}"
     end
 
     def links_submitted?

@@ -231,7 +231,7 @@ module Api
 
         ItemImageProcessor.attach!(item: item, io: StringIO.new(bytes), filename: "preview.bin")
       rescue ArgumentError, ImageProcessing::Error, Vips::Error
-        raise ArgumentError, "preview image could not be processed"
+        raise ArgumentError, I18n.t("member.items.invalid")
       end
 
       def attach_uploaded_images!(item)

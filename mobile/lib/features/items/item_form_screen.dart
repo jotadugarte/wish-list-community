@@ -184,12 +184,13 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
       final currencyRaw = (_currencyCode ?? '').trim().toUpperCase();
       final priceCents = priceRaw.isEmpty ? null : int.tryParse(priceRaw);
       final currency = currencyRaw.isEmpty ? null : currencyRaw;
+      final specifications = _specificationsWithStore(widget.strings);
 
       if (widget.existing == null) {
         await widget.itemRepository.createItem(
           wishlistId: widget.wishlistId,
           title: _title.text,
-          specifications: _specs.text.trim().isEmpty ? null : _specs.text.trim(),
+          specifications: specifications,
           priority: _priority,
           priceCents: priceCents,
           currency: currency,
@@ -201,11 +202,12 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
         await widget.itemRepository.updateItem(
           itemId: widget.existing!.id,
           title: _title.text.trim(),
-          specifications: _specs.text.trim().isEmpty ? null : _specs.text.trim(),
+          specifications: specifications,
           priority: _priority,
           priceCents: priceCents,
           currency: currency,
           linkUrls: linkUrls,
+          confirmedPreview: _previewConfirmed ? _preview : null,
           images: _images,
         );
       }
@@ -215,6 +217,19 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  // [REQ-ITEM-006] Fold Tienda into specifications so the editable store field persists.
+  String? _specificationsWithStore(AppStrings s) {
+    final specs = _specs.text.trim();
+    final store = _storeName.text.trim();
+    if (store.isEmpty) return specs.isEmpty ? null : specs;
+
+    final storeLine = '${s.itemStoreLabel}: $store';
+    if (specs.contains(store) || specs.contains(storeLine)) {
+      return specs.isEmpty ? storeLine : specs;
+    }
+    return specs.isEmpty ? storeLine : '$storeLine\n$specs';
   }
 
   @override

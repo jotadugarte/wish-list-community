@@ -91,6 +91,7 @@ class ItemRepository {
   }
 
   // [REQ-ITEM-001] [REQ-ITEM-002] Updates an item; images via multipart when present.
+  // Always sends price_cents/currency ('' clears) so edit can unset the pair.
   Future<WishlistItem> updateItem({
     required int itemId,
     String? title,
@@ -99,6 +100,7 @@ class ItemRepository {
     int? priceCents,
     String? currency,
     List<String>? linkUrls,
+    LinkPreview? confirmedPreview,
     List<CompressedImageBlob> images = const [],
   }) async {
     if (itemId <= 0) {
@@ -128,13 +130,20 @@ class ItemRepository {
           'title': ?title,
           'specifications': ?specifications,
           'priority': ?priority,
-          'price_cents': ?priceCents,
-          'currency': ?currency,
+          // Empty string clears; multipart flatten drops nulls.
+          'price_cents': priceCents ?? '',
+          'currency': currency ?? '',
           if (linkUrls != null)
             'links': [
               for (final u in linkUrls.take(20)) {'url': u},
             ],
         },
+        if (confirmedPreview != null)
+          'confirmed_preview': {
+            'title': confirmedPreview.title,
+            'image_url': confirmedPreview.imageUrl,
+            'source_url': confirmedPreview.sourceUrl,
+          },
       },
     );
     return WishlistItem.fromJson(

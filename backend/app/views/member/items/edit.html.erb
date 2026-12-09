@@ -3,6 +3,7 @@
   data-controller="image-compress link-preview"
   data-link-preview-endpoint-value="<%= member_link_previews_path %>"
   data-link-preview-blocked-message-value="<%= t("member.items.preview_blocked") %>"
+  data-link-preview-invalid-url-message-value="<%= t("api.v1.errors.invalid_url") %>"
 >
   <h1 class="text-2xl font-semibold"><%= t("member.items.edit") %></h1>
   <%= form_with model: @item, url: member_item_path(@item), method: :patch, html: { multipart: true } do |f| %>

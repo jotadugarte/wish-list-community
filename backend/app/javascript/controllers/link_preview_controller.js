@@ -6,7 +6,8 @@ export default class extends Controller {
   static targets = ["url", "title", "store", "links", "price", "currency", "status", "imageUrl"]
   static values = {
     endpoint: String,
-    blockedMessage: { type: String, default: "" }
+    blockedMessage: { type: String, default: "" },
+    invalidUrlMessage: { type: String, default: "" }
   }
 
   async preview(event) {
@@ -29,16 +30,23 @@ export default class extends Controller {
         credentials: "same-origin"
       })
       if (!response.ok) {
-        this.#setStatus(this.blockedMessageValue || "", { error: true })
+        this.#clearPreviewImage()
+        const invalid = response.status === 422
+        const message = invalid
+          ? (this.invalidUrlMessageValue || this.blockedMessageValue || "")
+          : (this.blockedMessageValue || "")
+        this.#setStatus(message, { error: true })
         return
       }
       const data = await response.json()
       if (data.error || (!data.title && !data.image_url && data.suggested_price_cents == null)) {
+        this.#clearPreviewImage()
         this.#setStatus(this.blockedMessageValue || data.error || "", { error: true })
         return
       }
       this.#applyPreview(data)
     } catch (_err) {
+      this.#clearPreviewImage()
       this.#setStatus(this.blockedMessageValue || "", { error: true })
     }
   }
@@ -71,6 +79,10 @@ export default class extends Controller {
     const bits = [data.title, data.store_name, data.suggested_price_cents, data.suggested_currency]
       .filter((v) => v != null && String(v).length > 0)
     this.#setStatus(bits.join(" · "), { error: false })
+  }
+
+  #clearPreviewImage() {
+    if (this.hasImageUrlTarget) this.imageUrlTarget.value = ""
   }
 
   #ensureCurrencyOption(code) {
