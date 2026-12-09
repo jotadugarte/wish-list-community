@@ -54,10 +54,12 @@ class InboxNotification {
 class NotificationPreferenceSnapshot {
   final Map<String, Map<String, bool>> channels;
   final List<String> defaultsEvents;
+  final Map<String, bool>? masters;
 
   const NotificationPreferenceSnapshot({
     required this.channels,
     required this.defaultsEvents,
+    this.masters,
   });
 
   factory NotificationPreferenceSnapshot.fromJson(Map<String, dynamic> json) {
@@ -75,9 +77,17 @@ class NotificationPreferenceSnapshot {
     final defaults = (json['defaults_events'] as List<dynamic>? ?? const [])
         .map((e) => e.toString())
         .toList(growable: false);
+    Map<String, bool>? masters;
+    final rawMasters = json['masters'];
+    if (rawMasters is Map) {
+      masters = {
+        for (final e in rawMasters.entries) e.key.toString(): e.value == true,
+      };
+    }
     return NotificationPreferenceSnapshot(
       channels: channels,
       defaultsEvents: defaults,
+      masters: masters,
     );
   }
 
@@ -87,8 +97,11 @@ class NotificationPreferenceSnapshot {
     return true;
   }
 
-  // [REQ-NOTIF-001] Master is on only when every catalog event enables that channel.
+  // [REQ-NOTIF-001] Prefer API masters snapshot; else recompute from channels.
   bool masterEnabled(String master) {
+    final fromApi = masters?[master];
+    if (fromApi != null) return fromApi;
+
     final channel = switch (master) {
       'push' => 'push',
       'email' => 'email',

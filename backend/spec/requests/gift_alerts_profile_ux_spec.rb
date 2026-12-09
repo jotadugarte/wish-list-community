@@ -58,6 +58,17 @@ RSpec.describe "Gift alerts profile UX package", type: :request do
         expect(errors).not_to eq("price_cents and currency must both be present or both blank")
       end
     end
+
+    it "renders Spanish field errors on Hotwire gift create" do
+      login_web!(user)
+      I18n.with_locale(:es) do
+        post "/app/wishlists/#{wishlist.id}/items",
+             params: { item: { title: "Auriculares", priority: "medium", price_cents: 1500 } }
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to match(/precio|moneda|ambos/i)
+        expect(response.body).not_to match(/translation missing|missing translation/i)
+      end
+    end
   end
 
   describe "link preview store_name [REQ-ITEM-006]" do

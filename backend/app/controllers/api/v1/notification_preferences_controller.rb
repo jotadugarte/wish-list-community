@@ -20,10 +20,10 @@ module Api
       def update
         authorize :notification_preference, :update?
         pref = NotificationPreference.find_or_initialize_by(user_id: current_user.id)
-        raw_pref = params.require(:notification_preference)
+        raw_pref = params.require(:notification_preference).permit(channels: {}, masters: {})
         incoming = {
-          "channels" => raw_pref[:channels] || raw_pref["channels"],
-          "masters" => raw_pref[:masters] || raw_pref["masters"]
+          "channels" => coerce_nested_hash(raw_pref[:channels]),
+          "masters" => coerce_nested_hash(raw_pref[:masters])
         }
         channels = pref.channels.is_a?(Hash) ? pref.channels.deep_dup : {}
         channels = apply_channel_patches(channels, incoming)
@@ -35,17 +35,27 @@ module Api
 
       private
 
+      # Rails nests JSON as Parameters (not Hash); normalize before is_a?(Hash) gates.
+      def coerce_nested_hash(raw)
+        return nil if raw.nil?
+        return raw.to_unsafe_h if raw.is_a?(ActionController::Parameters)
+        return raw if raw.is_a?(Hash)
+
+        nil
+      end
+
       def apply_channel_patches(channels, incoming)
         raw = incoming["channels"] || incoming[:channels]
         return channels unless raw.is_a?(Hash)
 
         raw.each do |event_key, channel_hash|
-          next unless channel_hash.is_a?(Hash)
+          nested = coerce_nested_hash(channel_hash)
+          next unless nested.is_a?(Hash)
 
           key = event_key.to_s
           existing = channels[key].is_a?(Hash) ? channels[key].stringify_keys : {}
           existing = existing.slice(*NotificationPreference::CHANNELS)
-          patch = channel_hash.stringify_keys.slice(*NotificationPreference::CHANNELS)
+          patch = nested.stringify_keys.slice(*NotificationPreference::CHANNELS)
           channels[key] = existing.merge(patch)
         end
         channels

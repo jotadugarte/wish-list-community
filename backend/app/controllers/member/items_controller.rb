@@ -24,14 +24,18 @@ module Member
     def create
       @wishlist = find_personal_wishlist_kept!
       authorize @wishlist, :create?, policy_class: ItemPolicy
+      @item = @wishlist.items.new(item_attrs)
       Item.transaction do
-        @item = @wishlist.items.create!(item_attrs)
+        @item.save!
         replace_links!(@item)
         attach_uploaded_images!(@item)
+        apply_confirmed_preview!(@item)
       end
       redirect_to member_wishlist_path(@wishlist), notice: I18n.t("member.items.created"), status: :see_other
-    rescue ArgumentError, ActiveRecord::RecordInvalid, ImageProcessing::Error, Vips::Error
-      @item = @wishlist.items.new(item_attrs)
+    rescue ArgumentError, ActiveRecord::RecordInvalid, ImageProcessing::Error, Vips::Error => e
+      @item = e.record if e.is_a?(ActiveRecord::RecordInvalid)
+      @item ||= @wishlist.items.new(item_attrs)
+      @item.valid? if @item.errors.empty?
       flash.now[:alert] = I18n.t("member.items.invalid")
       render :new, status: :unprocessable_content
     end
@@ -50,9 +54,12 @@ module Member
         @item.update!(item_attrs) if item_attrs.present?
         replace_links!(@item) if links_submitted?
         attach_uploaded_images!(@item)
+        apply_confirmed_preview!(@item)
       end
       redirect_to member_wishlist_path(@wishlist), notice: I18n.t("member.items.updated"), status: :see_other
-    rescue ArgumentError, ActiveRecord::RecordInvalid, ImageProcessing::Error, Vips::Error
+    rescue ArgumentError, ActiveRecord::RecordInvalid, ImageProcessing::Error, Vips::Error => e
+      @item = e.record if e.is_a?(ActiveRecord::RecordInvalid)
+      @item.valid? if @item.errors.empty?
       flash.now[:alert] = I18n.t("member.items.invalid")
       render :edit, status: :unprocessable_content
     end
@@ -124,6 +131,24 @@ module Member
 
         ItemImageProcessor.attach!(item: item, io: file.tempfile, filename: file.original_filename)
       end
+    rescue ArgumentError
+      raise
+    rescue ImageProcessing::Error, Vips::Error
+      raise ArgumentError, I18n.t("member.items.invalid")
+    end
+
+    # [REQ-ITEM-006] Attach OG image from confirmed link preview (parity with API).
+    def apply_confirmed_preview!(item)
+      preview = params[:confirmed_preview]
+      return if preview.blank?
+
+      image_url = preview[:image_url].presence || preview["image_url"].presence
+      return if image_url.blank?
+
+      bytes = OpenGraphPreview.download_bytes(image_url)
+      return if bytes.blank?
+
+      ItemImageProcessor.attach!(item: item, io: StringIO.new(bytes), filename: "preview.bin")
     rescue ArgumentError
       raise
     rescue ImageProcessing::Error, Vips::Error

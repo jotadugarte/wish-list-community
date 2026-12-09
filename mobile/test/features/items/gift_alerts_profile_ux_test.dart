@@ -6,6 +6,7 @@ import 'package:wish_list_mobile/core/network/token_storage.dart';
 import 'package:wish_list_mobile/core/theme/design_tokens.dart';
 import 'package:wish_list_mobile/features/items/item_form_screen.dart';
 import 'package:wish_list_mobile/features/items/item_repository.dart';
+import 'package:wish_list_mobile/features/notifications/notification_models.dart';
 import 'package:wish_list_mobile/features/notifications/notification_prefs_screen.dart';
 import 'package:wish_list_mobile/features/notifications/notification_repository.dart';
 
@@ -104,6 +105,20 @@ void main() {
       for (final code in ['CRC', 'USD', 'EUR', 'MXN']) {
         expect(find.byKey(Key('currency_option_$code')), findsOneWidget);
       }
+    });
+
+    testWidgets('currency chip can clear back to blank', (tester) async {
+      await pumpForm(tester, client: await clientWith());
+
+      await tester.tap(find.byKey(const Key('currency_option_USD')));
+      await tester.pumpAndSettle();
+      ChoiceChip usd = tester.widget(find.byKey(const Key('currency_option_USD')));
+      expect(usd.selected, isTrue);
+
+      await tester.tap(find.byKey(const Key('currency_option_USD')));
+      await tester.pumpAndSettle();
+      usd = tester.widget(find.byKey(const Key('currency_option_USD')));
+      expect(usd.selected, isFalse);
     });
 
     testWidgets(
@@ -208,6 +223,23 @@ void main() {
   });
 
   group('notification prefs masters [REQ-NOTIF-001]', () {
+    test('prefers API masters snapshot over local recompute', () {
+      final snap = NotificationPreferenceSnapshot.fromJson({
+        'channels': {
+          'friend.request_received': {
+            'email': true,
+            'in_app': true,
+            'push': true,
+          },
+        },
+        'defaults_events': ['friend.request_received'],
+        'masters': {'push': false, 'email': true, 'reminders': true},
+      });
+      expect(snap.masterEnabled('push'), isFalse);
+      expect(snap.masterEnabled('email'), isTrue);
+      expect(snap.masterEnabled('reminders'), isTrue);
+    });
+
     testWidgets('shows three Spanish masters not raw event keys', (
       tester,
     ) async {

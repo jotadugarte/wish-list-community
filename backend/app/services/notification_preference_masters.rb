@@ -37,11 +37,11 @@ class NotificationPreferenceMasters
       channel = MASTER_TO_CHANNEL[master_key.to_s]
       next if channel.nil?
 
-      enabled = ActiveModel::Type::Boolean.new.cast(raw_enabled) == true
+      value = raw_enabled.is_a?(Array) ? raw_enabled.last : raw_enabled
+      enabled = ActiveModel::Type::Boolean.new.cast(value) == true
       NotificationPreference::DEFAULT_EVENTS.first(80).each do |event_key|
-        event = next_channels[event_key] || next_channels[event_key.to_s] || default_event_channels
-        event = event.stringify_keys if event.respond_to?(:stringify_keys)
-        event = event.merge(channel => enabled)
+        stored = next_channels[event_key] || next_channels[event_key.to_s]
+        event = merge_event_channels(stored).merge(channel => enabled)
         next_channels[event_key.to_s] = NotificationPreference::CHANNELS.index_with do |c|
           ActiveModel::Type::Boolean.new.cast(event[c]) == true
         end
@@ -49,6 +49,15 @@ class NotificationPreferenceMasters
     end
     next_channels
   end
+
+  # Merge stored (possibly partial) rows with all-true defaults so missing keys stay on.
+  def self.merge_event_channels(stored)
+    return default_event_channels if stored.nil?
+
+    row = stored.respond_to?(:stringify_keys) ? stored.stringify_keys : stored
+    default_event_channels.merge(row.slice(*NotificationPreference::CHANNELS))
+  end
+  private_class_method :merge_event_channels
 
   def self.master_on?(pref, channel)
     NotificationPreference::DEFAULT_EVENTS.first(80).all? do |event_key|

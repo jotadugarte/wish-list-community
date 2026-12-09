@@ -3,7 +3,7 @@ import { Controller } from "@hotwired/stimulus"
 // Best-effort store URL preview → confirm into title/links/price fields (O1A–O4A).
 // Traceability: [REQ-ITEM-006]
 export default class extends Controller {
-  static targets = ["url", "title", "store", "links", "price", "currency", "status"]
+  static targets = ["url", "title", "store", "links", "price", "currency", "status", "imageUrl"]
   static values = {
     endpoint: String,
     blockedMessage: { type: String, default: "" }
@@ -14,7 +14,7 @@ export default class extends Controller {
     const url = (this.urlTarget.value || "").trim()
     if (!url) return
 
-    this.#setStatus("…")
+    this.#setStatus("…", { error: false })
     try {
       const token = document.querySelector("meta[name='csrf-token']")?.content
       const body = new URLSearchParams({ url })
@@ -29,17 +29,17 @@ export default class extends Controller {
         credentials: "same-origin"
       })
       if (!response.ok) {
-        this.#setStatus(this.blockedMessageValue || "")
+        this.#setStatus(this.blockedMessageValue || "", { error: true })
         return
       }
       const data = await response.json()
       if (data.error || (!data.title && !data.image_url && data.suggested_price_cents == null)) {
-        this.#setStatus(this.blockedMessageValue || data.error || "")
+        this.#setStatus(this.blockedMessageValue || data.error || "", { error: true })
         return
       }
       this.#applyPreview(data)
     } catch (_err) {
-      this.#setStatus(this.blockedMessageValue || "")
+      this.#setStatus(this.blockedMessageValue || "", { error: true })
     }
   }
 
@@ -62,14 +62,31 @@ export default class extends Controller {
       this.priceTarget.value = String(data.suggested_price_cents)
     }
     if (this.hasCurrencyTarget && data.suggested_currency) {
+      this.#ensureCurrencyOption(String(data.suggested_currency).toUpperCase())
       this.currencyTarget.value = String(data.suggested_currency).toUpperCase()
+    }
+    if (this.hasImageUrlTarget) {
+      this.imageUrlTarget.value = data.image_url ? String(data.image_url) : ""
     }
     const bits = [data.title, data.store_name, data.suggested_price_cents, data.suggested_currency]
       .filter((v) => v != null && String(v).length > 0)
-    this.#setStatus(bits.join(" · "))
+    this.#setStatus(bits.join(" · "), { error: false })
   }
 
-  #setStatus(text) {
-    if (this.hasStatusTarget) this.statusTarget.textContent = text
+  #ensureCurrencyOption(code) {
+    if (!code || !/^[A-Z]{3}$/.test(code)) return
+    const select = this.currencyTarget
+    const exists = Array.from(select.options).some((opt) => opt.value === code)
+    if (exists) return
+    const option = document.createElement("option")
+    option.value = code
+    option.textContent = code
+    select.appendChild(option)
+  }
+
+  #setStatus(text, { error = false } = {}) {
+    if (!this.hasStatusTarget) return
+    this.statusTarget.textContent = text
+    this.statusTarget.style.color = error ? "var(--c-primary)" : ""
   }
 }

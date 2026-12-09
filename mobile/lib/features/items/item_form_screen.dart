@@ -334,7 +334,9 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
               key: Key('currency_option_$code'),
               label: Text(code),
               selected: _currencyCode == code,
-              onSelected: (_) => setState(() => _currencyCode = code),
+              onSelected: (selected) => setState(
+                () => _currencyCode = selected ? code : null,
+              ),
             ),
         ],
       ),
