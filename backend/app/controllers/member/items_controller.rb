@@ -14,7 +14,7 @@ module Member
                }
 
     MAX_LINKS = 20
-    helper_method :store_name_field_value
+    helper_method :store_name_field_value, :specifications_field_value
 
     def new
       @wishlist = find_personal_wishlist_kept!
@@ -136,43 +136,31 @@ module Member
       value
     end
 
-    # [REQ-ITEM-006] Persist Tienda into specifications (replace prior store lines).
+    # [REQ-ITEM-006] Persist or clear Tienda into specifications via shared fold.
     def merge_store_name_into_specifications!(attrs)
-      store = params[:store_name].to_s.strip
-      return if store.blank?
-
-      store_line = "#{I18n.t('member.items.store')}: #{store}"
       specs = if attrs.key?("specifications")
         attrs["specifications"].to_s
       else
         @item&.specifications.to_s
       end
-      cleaned = strip_store_lines(specs)
-      attrs["specifications"] = cleaned.blank? ? store_line : "#{store_line}\n#{cleaned}"
+      attrs["specifications"] = ItemStoreName.merge_into_specifications(
+        specs: specs,
+        store_name: params[:store_name]
+      )
     end
 
-    def strip_store_lines(specs)
-      labels = %i[es en].map { |locale| I18n.t("member.items.store", locale: locale) }
-      specs.to_s.each_line.map(&:rstrip).reject { |line|
-        labels.any? { |label| line.match?(/\A#{Regexp.escape(label)}:\s*/i) }
-      }.join("\n").strip
-    end
-
-    # Rebind Tienda after failed save / on edit without re-calling item_attrs.
+    # Rebind Tienda / specs after failed save / on edit (store line not duplicated in textarea).
     def store_name_field_value
-      params[:store_name].presence || extract_store_name(@item&.specifications)
+      params[:store_name].presence || ItemStoreName.extract(@item&.specifications)
     end
 
-    def extract_store_name(specs)
-      text = specs.to_s
-      %i[es en].each do |locale|
-        label = I18n.t("member.items.store", locale: locale)
-        text.each_line do |line|
-          match = line.strip.match(/\A#{Regexp.escape(label)}:\s*(.+)\z/i)
-          return match[1].strip if match
-        end
+    def specifications_field_value
+      raw = if params.dig(:item, :specifications)
+        params.dig(:item, :specifications)
+      else
+        @item&.specifications
       end
-      nil
+      ItemStoreName.strip_lines(raw)
     end
 
     # Safe form rebuild after ArgumentError — never re-enters item_attrs.
@@ -189,17 +177,14 @@ module Member
       item.title = raw[:title] if raw[:title].present?
       item.priority = raw[:priority] if raw[:priority].present?
       item.currency = raw[:currency].presence
-      item.specifications = raw[:specifications].presence
       if raw[:price_cents].present?
         parsed = Integer(raw[:price_cents], exception: false)
         item.price_cents = parsed if parsed
       end
-      store = params[:store_name].to_s.strip
-      return if store.blank?
-
-      store_line = "#{I18n.t('member.items.store')}: #{store}"
-      cleaned = strip_store_lines(item.specifications)
-      item.specifications = cleaned.blank? ? store_line : "#{store_line}\n#{cleaned}"
+      item.specifications = ItemStoreName.merge_into_specifications(
+        specs: raw[:specifications],
+        store_name: params[:store_name]
+      )
     end
 
     def links_submitted?

@@ -59,7 +59,9 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     final seedLinks = e?.links.map((l) => l.url).join('\n') ?? '';
     final shareUrl = widget.initialStoreUrl?.trim() ?? '';
     _title = TextEditingController(text: seedTitle);
-    _specs = TextEditingController(text: e?.specifications ?? '');
+    _specs = TextEditingController(
+      text: _stripStoreLines(e?.specifications ?? '', widget.strings),
+    );
     _links = TextEditingController(
       text: seedLinks.isNotEmpty
           ? seedLinks
@@ -208,13 +210,15 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
       final currencyRaw = (_currencyCode ?? '').trim().toUpperCase();
       final priceCents = priceRaw.isEmpty ? null : int.tryParse(priceRaw);
       final currency = currencyRaw.isEmpty ? null : currencyRaw;
-      final specifications = _specificationsWithStore(widget.strings);
+      final storeName = _storeName.text.trim();
+      final specifications = _stripStoreLines(_specs.text, widget.strings);
 
       if (widget.existing == null) {
         await widget.itemRepository.createItem(
           wishlistId: widget.wishlistId,
           title: _title.text,
-          specifications: specifications,
+          specifications: specifications.isEmpty ? null : specifications,
+          storeName: storeName,
           priority: _priority,
           priceCents: priceCents,
           currency: currency,
@@ -227,6 +231,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
           itemId: widget.existing!.id,
           title: _title.text.trim(),
           specifications: specifications,
+          storeName: storeName,
           priority: _priority,
           priceCents: priceCents,
           currency: currency,
@@ -243,16 +248,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     }
   }
 
-  // [REQ-ITEM-006] Fold Tienda into specifications, replacing prior store lines.
-  String? _specificationsWithStore(AppStrings s) {
-    final store = _storeName.text.trim();
-    final cleaned = _stripStoreLines(_specs.text, s);
-    if (store.isEmpty) return cleaned.isEmpty ? null : cleaned;
-
-    final storeLine = '${s.itemStoreLabel}: $store';
-    return cleaned.isEmpty ? storeLine : '$storeLine\n$cleaned';
-  }
-
+  // Specs field owns non-store lines; server folds store_name into specifications.
   static String _stripStoreLines(String specs, AppStrings s) {
     final labels = {s.itemStoreLabel, 'Store', 'Tienda'};
     return specs

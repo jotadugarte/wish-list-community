@@ -266,5 +266,66 @@ RSpec.describe "Gift alerts profile UX package", type: :request do
       expect(response.body).to include('value="Amazon"')
       expect(response.body).to include('value="USD"')
     end
+
+    it "clears Tienda from specifications when store_name is blanked" do
+      item = create(
+        :item,
+        wishlist: wishlist,
+        title: "Audífonos",
+        priority: "medium",
+        specifications: "Tienda: Amazon\nNavy"
+      )
+      patch "/app/items/#{item.id}", params: {
+        item: { title: "Audífonos", priority: "medium", specifications: "Navy" },
+        store_name: ""
+      }
+      expect(response).to be_redirect
+      item.reload
+      expect(item.specifications).to eq("Navy")
+      expect(item.specifications).not_to include("Amazon")
+    end
+
+    it "does not duplicate Tienda inside the specifications textarea on edit" do
+      item = create(
+        :item,
+        wishlist: wishlist,
+        title: "Audífonos",
+        specifications: "Tienda: Amazon\nNavy"
+      )
+      get "/app/items/#{item.id}/edit"
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include('value="Amazon"')
+      expect(response.body).to match(/name="item\[specifications\]"[^>]*>\s*Navy\s*</m)
+        .or include(">Navy<")
+      expect(response.body).not_to match(/name="item\[specifications\]"[^>]*>[^<]*Tienda: Amazon/m)
+    end
+  end
+
+  describe "API store_name fold [REQ-ITEM-006]" do
+    it "folds store_name into specifications on create and clears on update" do
+      I18n.with_locale(:es) do
+        post "/api/v1/wishlists/#{wishlist.id}/items",
+             params: {
+               item: { title: "Audífonos", priority: "medium", specifications: "Navy" },
+               store_name: "Amazon"
+             },
+             headers: api_headers,
+             as: :json
+        expect(response).to have_http_status(:created)
+        item = wishlist.items.order(:id).last
+        expect(item.specifications).to include("Amazon")
+        expect(item.specifications).to include("Navy")
+
+        patch "/api/v1/items/#{item.id}",
+              params: {
+                item: { specifications: "Navy" },
+                store_name: ""
+              },
+              headers: api_headers,
+              as: :json
+        expect(response).to have_http_status(:ok)
+        expect(item.reload.specifications).to eq("Navy")
+      end
+    end
   end
 end

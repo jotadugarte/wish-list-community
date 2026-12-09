@@ -35,6 +35,7 @@ class ItemRepository {
     required int wishlistId,
     required String title,
     String? specifications,
+    String storeName = '',
     String priority = 'medium',
     int? priceCents,
     String? currency,
@@ -77,6 +78,7 @@ class ItemRepository {
             for (final u in linkUrls.take(20)) {'url': u},
           ],
         },
+        'store_name': storeName,
         if (confirmedPreview != null)
           'confirmed_preview': {
             'title': confirmedPreview.title,
@@ -91,11 +93,12 @@ class ItemRepository {
   }
 
   // [REQ-ITEM-001] [REQ-ITEM-002] Updates an item; images via multipart when present.
-  // Always sends price_cents/currency ('' clears) so edit can unset the pair.
+  // Always sends price_cents/currency/specifications ('' clears) so edit can unset.
   Future<WishlistItem> updateItem({
     required int itemId,
     String? title,
     String? specifications,
+    String storeName = '',
     String? priority,
     int? priceCents,
     String? currency,
@@ -128,9 +131,9 @@ class ItemRepository {
       body: {
         'item': {
           'title': ?title,
-          'specifications': ?specifications,
-          'priority': ?priority,
           // Empty string clears; multipart flatten drops nulls.
+          'specifications': specifications ?? '',
+          'priority': ?priority,
           'price_cents': priceCents ?? '',
           'currency': currency ?? '',
           if (linkUrls != null)
@@ -138,6 +141,7 @@ class ItemRepository {
               for (final u in linkUrls.take(20)) {'url': u},
             ],
         },
+        'store_name': storeName,
         if (confirmedPreview != null)
           'confirmed_preview': {
             'title': confirmedPreview.title,

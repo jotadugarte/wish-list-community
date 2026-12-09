@@ -30,8 +30,8 @@
       <%= text_field_tag :store_name, store_name_field_value, data: { link_preview_target: "store" } %>
     </div>
     <div>
-      <%= f.label :specifications %>
-      <%= f.text_area :specifications, rows: 3 %>
+      <%= label_tag "item[specifications]", Item.human_attribute_name(:specifications) %>
+      <%= text_area_tag "item[specifications]", specifications_field_value, rows: 3 %>
     </div>
     <div>
       <%= f.label :priority, t("member.items.priority") %>

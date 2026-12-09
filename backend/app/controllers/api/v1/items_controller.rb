@@ -161,7 +161,8 @@ module Api
 
       def apply_item_updates!(item)
         critical_before = [ item.title, item.specifications, item.item_links.limit(50).pluck(:url) ]
-        item.update!(item_attrs) if item_attrs.present?
+        attrs = item_attrs(existing_specs: item.specifications)
+        item.update!(attrs) if attrs.present?
         replace_links!(item, links_params) if params[:item]&.key?(:links)
         critical_after = [ item.title, item.specifications, item.item_links.limit(50).pluck(:url) ]
         if critical_before != critical_after
@@ -170,7 +171,7 @@ module Api
         end
       end
 
-      def item_attrs
+      def item_attrs(existing_specs: nil)
         permitted = params.fetch(:item, ActionController::Parameters.new).permit(
           :title, :specifications, :priority, :price_cents, :currency
         )
@@ -185,7 +186,23 @@ module Api
         end
         preview_title = params.dig(:confirmed_preview, :title).presence || params.dig(:confirmed_preview, "title").presence
         attrs["title"] = preview_title if attrs["title"].blank? && preview_title.present?
+        merge_store_name_into_specifications!(attrs, existing_specs: existing_specs)
         attrs
+      end
+
+      # [REQ-ITEM-006] Optional top-level store_name folds into specifications (parity with Hotwire).
+      def merge_store_name_into_specifications!(attrs, existing_specs: nil)
+        return unless params.key?(:store_name) || params.key?("store_name")
+
+        specs = if attrs.key?("specifications")
+          attrs["specifications"].to_s
+        else
+          existing_specs.to_s
+        end
+        attrs["specifications"] = ItemStoreName.merge_into_specifications(
+          specs: specs,
+          store_name: params[:store_name] || params["store_name"]
+        )
       end
 
       # Nullable pair fields (REQ-ARCH-002): blank/nil clears; keep explicit keys so PATCH can unset.
