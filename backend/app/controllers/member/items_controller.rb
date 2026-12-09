@@ -63,6 +63,7 @@ module Member
       begin
         attrs = item_attrs
       rescue ArgumentError
+        apply_submitted_fields_for_errors!(@item)
         flash.now[:alert] = I18n.t("member.items.invalid")
         render :edit, status: :unprocessable_content
         return
@@ -77,6 +78,7 @@ module Member
       redirect_to member_wishlist_path(@wishlist), notice: I18n.t("member.items.updated"), status: :see_other
     rescue ArgumentError, ActiveRecord::RecordInvalid, ImageProcessing::Error, Vips::Error => e
       @item = e.record if e.is_a?(ActiveRecord::RecordInvalid)
+      apply_submitted_fields_for_errors!(@item) if e.is_a?(ArgumentError)
       @item.valid? if @item.errors.empty?
       flash.now[:alert] = I18n.t("member.items.invalid")
       render :edit, status: :unprocessable_content
@@ -134,7 +136,7 @@ module Member
       value
     end
 
-    # [REQ-ITEM-006] Persist Tienda into specifications (no store_name column).
+    # [REQ-ITEM-006] Persist Tienda into specifications (replace prior store lines).
     def merge_store_name_into_specifications!(attrs)
       store = params[:store_name].to_s.strip
       return if store.blank?
@@ -145,9 +147,15 @@ module Member
       else
         @item&.specifications.to_s
       end
-      return if specs.include?(store) || specs.include?(store_line)
+      cleaned = strip_store_lines(specs)
+      attrs["specifications"] = cleaned.blank? ? store_line : "#{store_line}\n#{cleaned}"
+    end
 
-      attrs["specifications"] = specs.blank? ? store_line : "#{store_line}\n#{specs}"
+    def strip_store_lines(specs)
+      labels = %i[es en].map { |locale| I18n.t("member.items.store", locale: locale) }
+      specs.to_s.each_line.map(&:rstrip).reject { |line|
+        labels.any? { |label| line.match?(/\A#{Regexp.escape(label)}:\s*/i) }
+      }.join("\n").strip
     end
 
     # Rebind Tienda after failed save / on edit without re-calling item_attrs.
@@ -170,6 +178,11 @@ module Member
     # Safe form rebuild after ArgumentError — never re-enters item_attrs.
     def build_item_for_form_errors
       item = @wishlist.items.new
+      apply_submitted_fields_for_errors!(item)
+      item
+    end
+
+    def apply_submitted_fields_for_errors!(item)
       raw = params.fetch(:item, ActionController::Parameters.new).permit(
         :title, :specifications, :priority, :price_cents, :currency
       )
@@ -182,14 +195,11 @@ module Member
         item.price_cents = parsed if parsed
       end
       store = params[:store_name].to_s.strip
-      if store.present?
-        store_line = "#{I18n.t('member.items.store')}: #{store}"
-        specs = item.specifications.to_s
-        unless specs.include?(store) || specs.include?(store_line)
-          item.specifications = specs.blank? ? store_line : "#{store_line}\n#{specs}"
-        end
-      end
-      item
+      return if store.blank?
+
+      store_line = "#{I18n.t('member.items.store')}: #{store}"
+      cleaned = strip_store_lines(item.specifications)
+      item.specifications = cleaned.blank? ? store_line : "#{store_line}\n#{cleaned}"
     end
 
     def links_submitted?

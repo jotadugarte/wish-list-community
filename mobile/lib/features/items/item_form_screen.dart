@@ -243,17 +243,31 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     }
   }
 
-  // [REQ-ITEM-006] Fold Tienda into specifications so the editable store field persists.
+  // [REQ-ITEM-006] Fold Tienda into specifications, replacing prior store lines.
   String? _specificationsWithStore(AppStrings s) {
-    final specs = _specs.text.trim();
     final store = _storeName.text.trim();
-    if (store.isEmpty) return specs.isEmpty ? null : specs;
+    final cleaned = _stripStoreLines(_specs.text, s);
+    if (store.isEmpty) return cleaned.isEmpty ? null : cleaned;
 
     final storeLine = '${s.itemStoreLabel}: $store';
-    if (specs.contains(store) || specs.contains(storeLine)) {
-      return specs.isEmpty ? storeLine : specs;
-    }
-    return specs.isEmpty ? storeLine : '$storeLine\n$specs';
+    return cleaned.isEmpty ? storeLine : '$storeLine\n$cleaned';
+  }
+
+  static String _stripStoreLines(String specs, AppStrings s) {
+    final labels = {s.itemStoreLabel, 'Store', 'Tienda'};
+    return specs
+        .split('\n')
+        .map((line) => line.trimRight())
+        .where((line) {
+          final trimmed = line.trim();
+          if (trimmed.isEmpty) return false;
+          final lower = trimmed.toLowerCase();
+          return !labels.any(
+            (label) => lower.startsWith('${label.toLowerCase()}:'),
+          );
+        })
+        .join('\n')
+        .trim();
   }
 
   @override

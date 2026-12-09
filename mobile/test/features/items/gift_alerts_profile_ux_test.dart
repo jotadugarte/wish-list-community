@@ -5,6 +5,7 @@ import 'package:wish_list_mobile/core/network/api_client.dart';
 import 'package:wish_list_mobile/core/network/token_storage.dart';
 import 'package:wish_list_mobile/core/theme/design_tokens.dart';
 import 'package:wish_list_mobile/features/items/item_form_screen.dart';
+import 'package:wish_list_mobile/features/items/item_models.dart';
 import 'package:wish_list_mobile/features/items/item_repository.dart';
 import 'package:wish_list_mobile/features/notifications/notification_models.dart';
 import 'package:wish_list_mobile/features/notifications/notification_prefs_screen.dart';
@@ -189,6 +190,17 @@ void main() {
         expect(titleField.controller?.text, isNot(equals('Amazon')));
       },
     );
+
+    test('store-only preview is not treated as empty', () {
+      final preview = LinkPreview.fromJson({
+        'title': '',
+        'store_name': 'Amazon',
+        'image_url': '',
+        'source_url': 'https://shop.example/p/1',
+      });
+      expect(preview.isEmptyPreview, isFalse);
+      expect(preview.storeName, 'Amazon');
+    });
 
     testWidgets('invalid URL preview shows URL inválida not blocked copy', (
       tester,

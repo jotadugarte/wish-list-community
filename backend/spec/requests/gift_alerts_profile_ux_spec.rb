@@ -223,5 +223,48 @@ RSpec.describe "Gift alerts profile UX package", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Tienda: Amazon")
     end
+
+    it "replaces prior Tienda line instead of stacking duplicates" do
+      item = create(
+        :item,
+        wishlist: wishlist,
+        title: "Audífonos",
+        priority: "medium",
+        specifications: "Tienda: Amazon\nNavy"
+      )
+      I18n.with_locale(:es) do
+        patch "/app/items/#{item.id}", params: {
+          item: {
+            title: "Audífonos",
+            priority: "medium",
+            specifications: "Tienda: Amazon\nNavy"
+          },
+          store_name: "Walmart"
+        }
+        expect(response).to be_redirect
+        item.reload
+        expect(item.specifications).to include("Walmart")
+        expect(item.specifications).to include("Navy")
+        expect(item.specifications).not_to include("Amazon")
+        expect(item.specifications.scan(/Tienda:/).size).to eq(1)
+      end
+    end
+
+    it "keeps typed edit fields after invalid price_cents" do
+      item = create(:item, wishlist: wishlist, title: "Viejo", priority: "medium")
+      patch "/app/items/#{item.id}", params: {
+        item: {
+          title: "Nuevo título",
+          priority: "high",
+          price_cents: "10.5",
+          currency: "USD"
+        },
+        store_name: "Amazon"
+      }
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include('value="Nuevo título"')
+      expect(response.body).to include('value="Amazon"')
+      expect(response.body).to include('value="USD"')
+    end
   end
 end

@@ -149,6 +149,7 @@ class LinkPreview {
   bool get isEmptyPreview =>
       title.trim().isEmpty &&
       imageUrl.trim().isEmpty &&
+      storeName.trim().isEmpty &&
       suggestedPriceCents == null;
 
   static int? _readOptionalInt(Object? raw) {

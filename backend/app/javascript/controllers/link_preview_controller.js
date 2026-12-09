@@ -39,7 +39,12 @@ export default class extends Controller {
         return
       }
       const data = await response.json()
-      if (data.error || (!data.title && !data.image_url && data.suggested_price_cents == null)) {
+      const empty =
+        !data.title &&
+        !data.image_url &&
+        !data.store_name &&
+        data.suggested_price_cents == null
+      if (data.error || empty) {
         this.#clearPreviewImage()
         this.#setStatus(this.blockedMessageValue || data.error || "", { error: true })
         return
