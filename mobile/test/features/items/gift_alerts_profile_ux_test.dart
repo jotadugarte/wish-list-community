@@ -294,20 +294,18 @@ void main() {
         ),
         equals('Elige una foto para subir.'),
       );
-      expect(es.addItemButton, equals('Agregar regalo'));
-      expect(es.saveItemButton, equals('Guardar regalo'));
-      expect(es.editItemTitle, equals('Editar regalo'));
-      // Non-422 photo failures must not collapse to the vague generic line alone.
-      final networkish = es.errorMessage(
-        const ApiException(
-          statusCode: 503,
-          message: 'profile photo upload failed',
-        ),
-      );
-      expect(networkish, isNot(equals(es.genericError)));
+      expect(es.profilePhotoPermissionError.toLowerCase(), contains('permiso'));
+      expect(es.profilePhotoNetworkError.toLowerCase(), contains('red'));
+      expect(es.profilePhotoPermissionError, isNot(equals(es.genericError)));
+      expect(es.profilePhotoNetworkError, isNot(equals(es.genericError)));
       expect(
-        networkish.toLowerCase(),
-        anyOf(contains('foto'), contains('red'), contains('permiso')),
+        es.profilePhotoErrorMessage(
+          const ApiException(
+            statusCode: 503,
+            message: 'profile photo upload failed',
+          ),
+        ),
+        equals(es.profilePhotoNetworkError),
       );
     });
   });

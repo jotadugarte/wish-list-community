@@ -414,6 +414,36 @@ class AppStrings {
       ? 'Event and list reminders in the app'
       : 'Recordatorios de eventos y listas en la app';
 
+  // [REQ-USER-005] Dedicated profile photo failure copy (permission / network / size).
+  String get profilePhotoPermissionError => locale == 'en'
+      ? 'We need permission to access your photos.'
+      : 'Necesitamos permiso para acceder a tus fotos.';
+  String get profilePhotoNetworkError => locale == 'en'
+      ? 'Could not upload the photo. Check your network and try again.'
+      : 'No se pudo subir la foto. Revisa tu red e inténtalo de nuevo.';
+
+  // [REQ-USER-005] Maps gallery/upload failures to readable photo-specific copy.
+  String profilePhotoErrorMessage(Object error) {
+    if (error is ApiException) {
+      if (error.statusCode == 0) return profilePhotoNetworkError;
+      if (error.statusCode == 422) {
+        final mapped = errorMessage(error);
+        if (mapped != invalidDataError && mapped != genericError) return mapped;
+      }
+      if (error.statusCode >= 500 || error.statusCode == 503) {
+        return profilePhotoNetworkError;
+      }
+    }
+    final raw = error.toString().toLowerCase();
+    if (raw.contains('permission') || raw.contains('permiso') || raw.contains('accessdenied')) {
+      return profilePhotoPermissionError;
+    }
+    if (raw.contains('socket') || raw.contains('network') || raw.contains('timeout')) {
+      return profilePhotoNetworkError;
+    }
+    return errorMessage(error);
+  }
+
   // [REQ-ITEM-006] Store name sits beside title; never use store as the gift title.
   String get itemStoreLabel => locale == 'en' ? 'Store' : 'Tienda';
 

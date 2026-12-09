@@ -62,12 +62,21 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
   Future<void> _uploadPhoto() async {
     if (_busy) return;
     final picker = ImagePicker();
-    final file = await picker.pickImage(
-      source: ImageSource.gallery,
-      maxWidth: 1600,
-      maxHeight: 1600,
-      imageQuality: 85,
-    );
+    XFile? file;
+    try {
+      file = await picker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1600,
+        maxHeight: 1600,
+        imageQuality: 85,
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(widget.strings.profilePhotoErrorMessage(e))),
+      );
+      return;
+    }
     if (file == null) return;
     setState(() => _busy = true);
     try {
@@ -82,7 +91,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(widget.strings.errorMessage(e))),
+        SnackBar(content: Text(widget.strings.profilePhotoErrorMessage(e))),
       );
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -101,7 +110,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(widget.strings.errorMessage(e))),
+        SnackBar(content: Text(widget.strings.profilePhotoErrorMessage(e))),
       );
     } finally {
       if (mounted) setState(() => _busy = false);

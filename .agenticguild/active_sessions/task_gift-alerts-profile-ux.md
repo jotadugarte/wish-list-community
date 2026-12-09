@@ -68,7 +68,7 @@ Bugfix (UX/i18n/reliability) — gift form, notification prefs, profile photo; w
   <step id="3" status="complete">Implement/repair link-preview flow (Vista previa + Usar vista previa or unified action): fill real title, price, currency, image; put store name in a separate field; clear Spanish failure when scrape is blocked; keep manual edit.</step>
   <step id="4" status="complete">Replace free-text currency with selector CRC/USD/EUR/MXN on app+web; migrate/display safely for any existing out-of-list currencies.</step>
   <step id="5" status="complete">Simplify notification preferences UI to three masters (phone, email, event/list reminders) with sensible defaults; Spanish labels; map prior granular prefs without silent wipe; parity on web.</step>
-  <step id="6" status="pending">Fix profile photo upload path and user-visible Spanish errors (permission/network/size) on Flutter and matching web upload if present.</step>
+  <step id="6" status="complete">Fix profile photo upload path and user-visible Spanish errors (permission/network/size) on Flutter and matching web upload if present.</step>
   <step id="7" status="pending">Run focused Flutter + RSpec suites for these surfaces; adjust until green.</step>
   <step id="8" status="pending">Record verification notes in the session for start-task handoff (no finish-branch/PR/QA/merge steps).</step>
 </implementation_plan>
