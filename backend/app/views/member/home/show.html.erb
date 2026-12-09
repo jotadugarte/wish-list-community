@@ -32,17 +32,18 @@
     </details>
   </header>
 
-  <nav class="weekday-strip flex flex-wrap gap-2" aria-label="<%= t("member.home.weekday_strip_label") %>">
+  <%# Decorative Mon–Sun strip: highlights today only; does not filter the feed. %>
+  <div class="weekday-strip flex flex-wrap gap-2" role="group" aria-label="<%= t("member.home.weekday_strip_label") %>">
     <% labels = @feed.weekday_strip.labels(locale: I18n.locale) %>
     <% @feed.weekday_strip.dates.each_with_index do |day, index| %>
-      <% selected = day == @feed.selected_date %>
-      <%= link_to labels[index],
-                  member_root_path(date: day.iso8601),
-                  class: "weekday-chip inline-flex h-11 w-11 items-center justify-center rounded-full text-sm #{selected ? "font-semibold" : ""}",
-                  style: selected ? "background:var(--c-primary);color:var(--c-primary-fg)" : "background:var(--c-surface);color:var(--c-primary);border:1px solid var(--c-border)",
-                  aria: { current: (selected ? "date" : nil) } %>
+      <% today_mark = day == @feed.selected_date %>
+      <span
+        class="weekday-chip inline-flex h-11 w-11 items-center justify-center rounded-full text-sm <%= today_mark ? "font-semibold" : "" %>"
+        style="<%= today_mark ? "background:var(--c-primary);color:var(--c-primary-fg)" : "background:var(--c-surface);color:var(--c-primary);border:1px solid var(--c-border)" %>"
+        <% if today_mark %>aria-current="date"<% end %>
+      ><%= labels[index] %></span>
     <% end %>
-  </nav>
+  </div>
 
   <% if @feed.empty? %>
     <div class="events-empty space-y-3" role="status">

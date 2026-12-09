@@ -124,19 +124,13 @@ void main() {
       await tester.pumpAndSettle();
 
       final selected = tester.widget<Container>(
-        find.descendant(
-          of: find.byKey(const Key('weekday_chip_circle_0')),
-          matching: find.byType(Container),
-        ).first,
+        find.byKey(const Key('weekday_chip_circle_0')),
       );
       final selectedDecoration = selected.decoration! as BoxDecoration;
       expect(selectedDecoration.color, equals(tokens.primary));
 
       final unselected = tester.widget<Container>(
-        find.descendant(
-          of: find.byKey(const Key('weekday_chip_circle_1')),
-          matching: find.byType(Container),
-        ).first,
+        find.byKey(const Key('weekday_chip_circle_1')),
       );
       final unselectedDecoration = unselected.decoration! as BoxDecoration;
       expect(unselectedDecoration.color, equals(tokens.surface));

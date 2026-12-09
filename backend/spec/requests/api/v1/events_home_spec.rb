@@ -25,7 +25,7 @@ RSpec.describe "API v1 events home [REQ-ARCH-001] [REQ-WISH-007]", type: :reques
     travel_to(Time.zone.local(2026, 12, 7, 12, 0, 0)) { example.run }
   end
 
-  it "returns selected day cards + Mon-first strip for visible event_date wishlists" do
+  it "returns upcoming cards + decorative Mon-first 7-day strip [REQ-WISH-007]" do
     create(:wishlist, owner: user, title: "API Monday", privacy_mode: "friends", event_date: today)
     create(:wishlist, owner: user, title: "API Tuesday", privacy_mode: "friends", event_date: today + 1)
 
@@ -35,12 +35,14 @@ RSpec.describe "API v1 events home [REQ-ARCH-001] [REQ-WISH-007]", type: :reques
     expect(body["selected_date"]).to eq(today.iso8601)
     expect(body["weekday_strip"]["dates"].size).to eq(7)
     expect(body["weekday_strip"]["labels_es"]).to eq(%w[lun mar mié jue vie sáb dom])
-    expect(body["cards"].map { |c| c["title"] }).to eq([ "API Monday" ])
+    expect(body["cards"].map { |c| c["title"] }).to eq([ "API Monday", "API Tuesday" ])
     expect(body["cards"].first["wishlist_id"]).to be_present
     expect(body["empty"]).to eq(false)
 
+    # date query must not filter the dashboard (decorative strip only)
     auth_get "/api/v1/events_home", params: { date: (today + 1).iso8601 }
-    expect(response.parsed_body["cards"].map { |c| c["title"] }).to eq([ "API Tuesday" ])
+    expect(response.parsed_body["selected_date"]).to eq(today.iso8601)
+    expect(response.parsed_body["cards"].map { |c| c["title"] }).to eq([ "API Monday", "API Tuesday" ])
   end
 
   it "returns empty feed when no dated wishlists match" do
@@ -50,7 +52,7 @@ RSpec.describe "API v1 events home [REQ-ARCH-001] [REQ-WISH-007]", type: :reques
     expect(response.parsed_body["empty"]).to eq(true)
   end
 
-  it "returns truncated true when more than 100 cards match the day [REQ-WISH-007]" do
+  it "returns truncated true when more than 100 upcoming cards match [REQ-WISH-007]" do
     max = EventsHomeFeed::MAX_CARDS
     (max + 1).times do |i|
       create(:wishlist, owner: user, title: "API Party #{i}", privacy_mode: "friends", event_date: today)

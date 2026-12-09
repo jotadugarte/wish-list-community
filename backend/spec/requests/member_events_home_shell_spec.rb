@@ -40,10 +40,12 @@ RSpec.describe "Member events home shell [REQ-ARCH-001] [REQ-WISH-007]", type: :
     expect(body).to include("Nueva lista").or include("nueva lista")
     expect(body).to include("Nuevo regalo").or include("nuevo regalo")
     %w[lun mar mié jue vie sáb dom].each { |label| expect(body).to include(label) }
-    expect(body).to include("date=#{today}")
+    expect(body).to include("weekday-chip")
+    expect(body).to include('aria-current="date"')
+    expect(body).not_to include("date=#{today}")
   end
 
-  it "shows empty state CTA when no event_date wishlists match today (O12A)" do
+  it "shows empty state CTA when no upcoming event_date wishlists match (O12A)" do
     login_web!(member)
     get "/app"
     expect(response).to have_http_status(:ok)
@@ -51,18 +53,19 @@ RSpec.describe "Member events home shell [REQ-ARCH-001] [REQ-WISH-007]", type: :
     expect(response.body).to include('href="/app/wishlists/new"').or include("/app/wishlists/new")
   end
 
-  it "filters events home cards by weekday strip date (O14A/FC1)" do
+  it "keeps weekday chips decorative — cards ignore date param [REQ-WISH-007]" do
     create(:wishlist, owner: member, title: "Lunes fiesta", privacy_mode: "friends", event_date: today)
     create(:wishlist, owner: member, title: "Martes fiesta", privacy_mode: "friends", event_date: today + 1)
     login_web!(member)
 
     get "/app"
     expect(response.body).to include("Lunes fiesta")
-    expect(response.body).not_to include("Martes fiesta")
+    expect(response.body).to include("Martes fiesta")
+    expect(response.body).not_to match(/href="[^"]*date=#{Regexp.escape(today.iso8601)}"/)
 
     get "/app", params: { date: (today + 1).iso8601 }
+    expect(response.body).to include("Lunes fiesta")
     expect(response.body).to include("Martes fiesta")
-    expect(response.body).not_to include("Lunes fiesta")
   end
 
   it "uses primary ink on pastel EventCards under light AMANEE appearance [REQ-WISH-007]" do

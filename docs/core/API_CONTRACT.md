@@ -280,11 +280,11 @@ Wishlist shells; items via nested `/wishlists/:id/items` (Sprint 4). Privacy mod
 ```
 
 ### `GET /api/v1/events_home` (`[REQ-WISH-007]`)
-Events-home feed for Flutter/Hotwire parity: weekday strip + cards for visible personal wishlists with `event_date` on the selected calendar day (default today; Mon→Sun week). Weekday abbreviations come from locale files (`labels_es` / `labels_en`). Cards are ordered by `event_date` asc + id; `featured_cards` are the first two and `upcoming_cards` the remainder (O6A).
+Events-home feed for Flutter/Hotwire parity: decorative Mon→Sun weekday strip (highlights **today** only; taps/date query must not filter) + cards for visible personal wishlists with `event_date` on or after today. Weekday abbreviations come from locale files (`labels_es` / `labels_en`). Cards are ordered by `event_date` asc + id; `featured_cards` are the first two and `upcoming_cards` the remainder (O6A).
 
 - **Auth:** Bearer required
-- **Query:** `date` (optional ISO8601 `YYYY-MM-DD`)
-- **Response (`200 OK`):** `{ "selected_date", "empty", "truncated", "weekday_strip": { "dates", "labels_es", "labels_en" }, "cards": [ { "wishlist_id", "title", "event_date", "days_until", "pastel_key" } ], "featured_cards": [ /* ≤2 */ ], "upcoming_cards": [ /* remainder */ ] }` — `truncated` is true when more than 100 cards matched the day.
+- **Query:** `date` is ignored if present (kept only for backward-compatible clients)
+- **Response (`200 OK`):** `{ "selected_date" (always today), "empty", "truncated", "weekday_strip": { "dates", "labels_es", "labels_en" }, "cards": [ { "wishlist_id", "title", "event_date", "days_until", "pastel_key" } ], "featured_cards": [ /* ≤2 */ ], "upcoming_cards": [ /* remainder */ ] }` — `truncated` is true when more than 100 upcoming cards matched.
 
 ### `GET /api/v1/wishlists` (`[REQ-WISH-001]`)
 Lists the authenticated user's kept wishlists.

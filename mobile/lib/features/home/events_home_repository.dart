@@ -8,12 +8,11 @@ class EventsHomeRepository {
 
   const EventsHomeRepository({required this.apiClient});
 
-  // [REQ-WISH-007] Fetches cards + weekday strip for an optional ISO date.
-  Future<EventsHomeFeedData> fetchFeed({String? date}) async {
+  // [REQ-WISH-007] Fetches upcoming cards + decorative weekday strip (today).
+  Future<EventsHomeFeedData> fetchFeed() async {
     final response = await apiClient.request(
       method: 'GET',
       path: '/api/v1/events_home',
-      queryParams: date == null || date.isEmpty ? null : {'date': date},
     );
     final feed = EventsHomeFeedData.fromJson(response.body);
     if (feed.weekdayStrip.dates.length != 7) {

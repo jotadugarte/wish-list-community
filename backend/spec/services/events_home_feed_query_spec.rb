@@ -19,37 +19,35 @@ RSpec.describe EventsHomeFeedQuery, type: :service do
     travel_to(Time.zone.local(2026, 12, 7, 12, 0, 0)) { example.run }
   end
 
-  it "returns own + visible wishlists with event_date for the selected day (O6A/O14A)" do
+  it "returns own + visible upcoming wishlists with event_date (O6A/O14A)" do
     own = create(:wishlist, owner: viewer, title: "Own party", privacy_mode: "friends", event_date: today)
     accept_friends!(viewer, friend)
     friend_list = create(:wishlist, owner: friend, title: "Friend bash", privacy_mode: "friends", event_date: today)
     create(:wishlist, owner: stranger, title: "Hidden", privacy_mode: "friends", event_date: today)
     create(:wishlist, owner: viewer, title: "No date", privacy_mode: "friends", event_date: nil)
-    create(:wishlist, owner: viewer, title: "Tomorrow", privacy_mode: "friends", event_date: today + 1)
+    tomorrow = create(:wishlist, owner: viewer, title: "Tomorrow", privacy_mode: "friends", event_date: today + 1)
+    create(:wishlist, owner: viewer, title: "Yesterday", privacy_mode: "friends", event_date: today - 1)
 
     feed = described_class.call(viewer: viewer)
 
-    titles = feed.cards.map(&:title)
-    expect(titles).to eq([ "Own party", "Friend bash" ]).or eq([ "Friend bash", "Own party" ])
-    expect(feed.cards.map(&:wishlist_id)).to match_array([ friend_list.id, own.id ])
+    expect(feed.cards.map(&:wishlist_id)).to eq([ own.id, friend_list.id, tomorrow.id ])
+      .or eq([ friend_list.id, own.id, tomorrow.id ])
   end
 
-  it "filters to a concrete calendar date for the weekday strip (FC1/O14A)" do
+  it "ignores on_date for filtering; strip highlights today only (decorative) [REQ-WISH-007]" do
     create(:wishlist, owner: viewer, title: "Mon", privacy_mode: "friends", event_date: today)
     create(:wishlist, owner: viewer, title: "Tue", privacy_mode: "friends", event_date: today + 1)
 
-    feed = described_class.call(viewer: viewer, on_date: today)
-    expect(feed.cards.map(&:title)).to eq([ "Mon" ])
-
-    empty = described_class.call(viewer: viewer, on_date: today + 3)
-    expect(empty.cards).to be_empty
-    expect(empty.empty?).to be(true)
+    feed = described_class.call(viewer: viewer, on_date: today + 3)
+    expect(feed.selected_date).to eq(today)
+    expect(feed.cards.map(&:title)).to eq([ "Mon", "Tue" ])
   end
 
-  it "defaults the strip filter to today and exposes Mon-first weekday strip (O13/O15A)" do
+  it "exposes Mon-first 7-day strip with today as selected_date (O13/O15A)" do
     feed = described_class.call(viewer: viewer)
     expect(feed.selected_date).to eq(today)
     expect(feed.weekday_strip.labels_es).to eq(%w[lun mar mié jue vie sáb dom])
+    expect(feed.weekday_strip.dates.size).to eq(7)
     expect(feed.weekday_strip.dates.first).to eq(today)
     expect(feed.weekday_strip.dates.last).to eq(today + 6)
   end
@@ -59,7 +57,7 @@ RSpec.describe EventsHomeFeedQuery, type: :service do
     create(:wishlist, owner: friend, title: "Blocked party", privacy_mode: "friends", event_date: today)
     UserBlock.create!(blocker: viewer, blocked: friend)
 
-    feed = described_class.call(viewer: viewer, on_date: today)
+    feed = described_class.call(viewer: viewer)
     expect(feed.cards).to be_empty
     expect(Object.const_defined?(:Event)).to eq(false)
   end
@@ -70,7 +68,7 @@ RSpec.describe EventsHomeFeedQuery, type: :service do
       create(:wishlist, owner: viewer, title: "Party #{i}", privacy_mode: "friends", event_date: today)
     end
 
-    feed = described_class.call(viewer: viewer, on_date: today)
+    feed = described_class.call(viewer: viewer)
     expect(feed.cards.size).to eq(max)
     expect(feed.truncated?).to eq(true)
   end
