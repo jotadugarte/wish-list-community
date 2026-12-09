@@ -136,8 +136,10 @@ module Member
       value
     end
 
-    # [REQ-ITEM-006] Persist or clear Tienda into specifications via shared fold.
+    # [REQ-ITEM-006] Persist or clear Tienda when store_name key is present (parity with API).
     def merge_store_name_into_specifications!(attrs)
+      return unless params.key?(:store_name) || params.key?("store_name")
+
       specs = if attrs.key?("specifications")
         attrs["specifications"].to_s
       else

@@ -327,5 +327,23 @@ RSpec.describe "Gift alerts profile UX package", type: :request do
         expect(item.reload.specifications).to eq("Navy")
       end
     end
+
+    it "does not wipe store when store_name key is omitted on PATCH" do
+      item = create(
+        :item,
+        wishlist: wishlist,
+        title: "Audífonos",
+        specifications: "Tienda: Amazon\nNavy"
+      )
+      patch "/api/v1/items/#{item.id}",
+            params: { item: { title: "Audífonos nuevo" } },
+            headers: api_headers,
+            as: :json
+      expect(response).to have_http_status(:ok)
+      item.reload
+      expect(item.title).to eq("Audífonos nuevo")
+      expect(item.specifications).to include("Amazon")
+      expect(item.specifications).to include("Navy")
+    end
   end
 end

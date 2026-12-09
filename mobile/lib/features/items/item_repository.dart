@@ -93,15 +93,17 @@ class ItemRepository {
   }
 
   // [REQ-ITEM-001] [REQ-ITEM-002] Updates an item; images via multipart when present.
-  // Always sends price_cents/currency/specifications ('' clears) so edit can unset.
+  // Null storeName/specifications/money are omitted (sparse PATCH safe).
+  // Pass '' / patchMoney: true from the form to clear those fields.
   Future<WishlistItem> updateItem({
     required int itemId,
     String? title,
     String? specifications,
-    String storeName = '',
+    String? storeName,
     String? priority,
     int? priceCents,
     String? currency,
+    bool patchMoney = false,
     List<String>? linkUrls,
     LinkPreview? confirmedPreview,
     List<CompressedImageBlob> images = const [],
@@ -131,17 +133,18 @@ class ItemRepository {
       body: {
         'item': {
           'title': ?title,
-          // Empty string clears; multipart flatten drops nulls.
-          'specifications': specifications ?? '',
+          if (specifications != null) 'specifications': specifications,
           'priority': ?priority,
-          'price_cents': priceCents ?? '',
-          'currency': currency ?? '',
+          if (patchMoney) ...{
+            'price_cents': priceCents ?? '',
+            'currency': currency ?? '',
+          },
           if (linkUrls != null)
             'links': [
               for (final u in linkUrls.take(20)) {'url': u},
             ],
         },
-        'store_name': storeName,
+        if (storeName != null) 'store_name': storeName,
         if (confirmedPreview != null)
           'confirmed_preview': {
             'title': confirmedPreview.title,

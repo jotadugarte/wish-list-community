@@ -235,6 +235,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
           priority: _priority,
           priceCents: priceCents,
           currency: currency,
+          patchMoney: true,
           linkUrls: linkUrls,
           confirmedPreview: _previewConfirmed ? _preview : null,
           images: _images,
