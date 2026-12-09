@@ -37,7 +37,10 @@
     </div>
     <div>
       <%= f.label :currency, t("member.items.currency") %>
-      <%= f.text_field :currency, maxlength: 3, data: { link_preview_target: "currency" } %>
+      <%= f.select :currency,
+            ItemCurrency.options_for(@item.currency),
+            { include_blank: true },
+            data: { link_preview_target: "currency" } %>
     </div>
     <div>
       <%= label_tag :images, t("member.items.images") %>

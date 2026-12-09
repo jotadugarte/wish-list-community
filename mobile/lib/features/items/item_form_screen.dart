@@ -39,11 +39,11 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
   late final TextEditingController _specs;
   late final TextEditingController _links;
   late final TextEditingController _price;
-  late final TextEditingController _currency;
   late final TextEditingController _storeUrl;
   late final TextEditingController _storeName;
   late final ItemImagePicker _picker;
   String _priority = 'medium';
+  String? _currencyCode;
   LinkPreview? _preview;
   bool _previewConfirmed = false;
   String? _error;
@@ -67,7 +67,10 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     _price = TextEditingController(
       text: e?.priceCents != null ? '${e!.priceCents}' : '',
     );
-    _currency = TextEditingController(text: e?.currency ?? '');
+    _currencyCode = e?.currency?.trim().toUpperCase();
+    if (_currencyCode != null && _currencyCode!.isEmpty) {
+      _currencyCode = null;
+    }
     _storeUrl = TextEditingController(text: shareUrl);
     _storeName = TextEditingController();
     _priority = e?.priority ?? 'medium';
@@ -80,7 +83,6 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     _specs.dispose();
     _links.dispose();
     _price.dispose();
-    _currency.dispose();
     _storeUrl.dispose();
     _storeName.dispose();
     super.dispose();
@@ -129,11 +131,13 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     if (preview.suggestedPriceCents != null) {
       _price.text = '${preview.suggestedPriceCents}';
     }
-    final currency = preview.suggestedCurrency?.trim() ?? '';
-    if (currency.isNotEmpty) {
-      _currency.text = currency.toUpperCase();
-    }
-    setState(() => _previewConfirmed = true);
+    final currency = preview.suggestedCurrency?.trim().toUpperCase() ?? '';
+    setState(() {
+      if (currency.isNotEmpty) {
+        _currencyCode = currency;
+      }
+      _previewConfirmed = true;
+    });
   }
 
   Future<void> _pickGallery() async {
@@ -177,7 +181,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
           .where((l) => l.isNotEmpty)
           .toList(growable: false);
       final priceRaw = _price.text.trim();
-      final currencyRaw = _currency.text.trim().toUpperCase();
+      final currencyRaw = (_currencyCode ?? '').trim().toUpperCase();
       final priceCents = priceRaw.isEmpty ? null : int.tryParse(priceRaw);
       final currency = currencyRaw.isEmpty ? null : currencyRaw;
 
@@ -320,12 +324,31 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
         keyboardType: TextInputType.number,
         decoration: InputDecoration(labelText: s.itemPriceLabel),
       ),
-      TextField(
-        controller: _currency,
-        decoration: InputDecoration(labelText: s.itemCurrencyLabel),
+      Text(s.itemCurrencyLabel),
+      Wrap(
+        key: const Key('item_currency_selector'),
+        spacing: 8,
+        children: [
+          for (final code in _currencyOptions())
+            ChoiceChip(
+              key: Key('currency_option_$code'),
+              label: Text(code),
+              selected: _currencyCode == code,
+              onSelected: (_) => setState(() => _currencyCode = code),
+            ),
+        ],
       ),
       const SizedBox(height: 12),
     ];
+  }
+
+  List<String> _currencyOptions() {
+    final options = [...ItemRepository.selectorCurrencies];
+    final current = (_currencyCode ?? '').trim().toUpperCase();
+    if (current.length == 3 && !options.contains(current)) {
+      options.add(current);
+    }
+    return options;
   }
 
   List<Widget> _photosSection(AppStrings s) {

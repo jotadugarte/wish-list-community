@@ -7,6 +7,7 @@ import 'package:wish_list_mobile/features/items/item_models.dart';
 class ItemRepository {
   static const int maxList = 200;
   static const allowedPriorities = {'low', 'medium', 'high', 'must_have'};
+  static const selectorCurrencies = ['CRC', 'USD', 'EUR', 'MXN'];
 
   final ApiClient apiClient;
 
