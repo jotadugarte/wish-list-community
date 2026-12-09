@@ -3,6 +3,7 @@ import 'package:wish_list_mobile/core/i18n/app_strings.dart';
 import 'package:wish_list_mobile/core/network/api_client.dart';
 import 'package:wish_list_mobile/core/theme/design_tokens.dart';
 import 'package:wish_list_mobile/features/items/image_compressor.dart';
+import 'package:wish_list_mobile/features/items/item_currency_code.dart';
 import 'package:wish_list_mobile/features/items/item_image_picker.dart';
 import 'package:wish_list_mobile/features/items/item_models.dart';
 import 'package:wish_list_mobile/features/items/item_repository.dart';
@@ -44,7 +45,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
   late final TextEditingController _storeName;
   late final ItemImagePicker _picker;
   String _priority = 'medium';
-  String? _currencyCode;
+  ItemCurrencyCode? _currency;
   LinkPreview? _preview;
   bool _previewConfirmed = false;
   String? _error;
@@ -70,10 +71,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     _price = TextEditingController(
       text: e?.priceCents != null ? '${e!.priceCents}' : '',
     );
-    _currencyCode = e?.currency?.trim().toUpperCase();
-    if (_currencyCode != null && _currencyCode!.isEmpty) {
-      _currencyCode = null;
-    }
+    _currency = ItemCurrencyCode.tryParse(e?.currency);
     _storeUrl = TextEditingController(text: shareUrl);
     _storeName = TextEditingController(
       text: _extractStoreName(e?.specifications, widget.strings) ?? '',
@@ -82,11 +80,13 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     _picker = widget.imagePicker ?? ItemImagePicker();
   }
 
+  static const _maxSpecLines = 40;
+
   static String? _extractStoreName(String? specs, AppStrings s) {
     if (specs == null || specs.trim().isEmpty) return null;
     for (final label in {s.itemStoreLabel, 'Store', 'Tienda'}) {
       final prefix = '$label:';
-      for (final line in specs.split('\n')) {
+      for (final line in specs.split('\n').take(_maxSpecLines)) {
         final trimmed = line.trim();
         if (trimmed.startsWith(prefix)) {
           return trimmed.substring(prefix.length).trim();
@@ -157,10 +157,10 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     if (preview.suggestedPriceCents != null) {
       _price.text = '${preview.suggestedPriceCents}';
     }
-    final currency = preview.suggestedCurrency?.trim().toUpperCase() ?? '';
+    final currency = ItemCurrencyCode.tryParse(preview.suggestedCurrency);
     setState(() {
-      if (currency.isNotEmpty) {
-        _currencyCode = currency;
+      if (currency != null) {
+        _currency = currency;
       }
       _previewConfirmed = true;
     });
@@ -207,9 +207,8 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
           .where((l) => l.isNotEmpty)
           .toList(growable: false);
       final priceRaw = _price.text.trim();
-      final currencyRaw = (_currencyCode ?? '').trim().toUpperCase();
       final priceCents = priceRaw.isEmpty ? null : int.tryParse(priceRaw);
-      final currency = currencyRaw.isEmpty ? null : currencyRaw;
+      final currency = _currency?.code;
       final storeName = _storeName.text.trim();
       final specifications = _stripStoreLines(_specs.text, widget.strings);
 
@@ -254,6 +253,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     final labels = {s.itemStoreLabel, 'Store', 'Tienda'};
     return specs
         .split('\n')
+        .take(_maxSpecLines)
         .map((line) => line.trimRight())
         .where((line) {
           final trimmed = line.trim();
@@ -321,6 +321,14 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
 
   List<Widget> _detailsSection(AppStrings s) {
     return [
+      ..._titleStoreSpecsFields(s),
+      ..._priorityChips(s),
+      ..._linksPriceCurrencyFields(s),
+    ];
+  }
+
+  List<Widget> _titleStoreSpecsFields(AppStrings s) {
+    return [
       TextField(
         controller: _title,
         decoration: InputDecoration(labelText: s.itemTitleLabel),
@@ -350,6 +358,11 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
         ),
       ),
       const SizedBox(height: 8),
+    ];
+  }
+
+  List<Widget> _priorityChips(AppStrings s) {
+    return [
       Text(s.itemPriorityLabel),
       Wrap(
         spacing: 8,
@@ -363,6 +376,11 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
         ],
       ),
       const SizedBox(height: 8),
+    ];
+  }
+
+  List<Widget> _linksPriceCurrencyFields(AppStrings s) {
+    return [
       TextField(
         controller: _links,
         maxLines: 3,
@@ -379,28 +397,20 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
         key: const Key('item_currency_selector'),
         spacing: 8,
         children: [
-          for (final code in _currencyOptions())
+          for (final code in ItemCurrencyCode.optionsFor(_currency))
             ChoiceChip(
               key: Key('currency_option_$code'),
               label: Text(code),
-              selected: _currencyCode == code,
+              selected: _currency?.code == code,
               onSelected: (selected) => setState(
-                () => _currencyCode = selected ? code : null,
+                () => _currency =
+                    selected ? ItemCurrencyCode.tryParse(code) : null,
               ),
             ),
         ],
       ),
       const SizedBox(height: 12),
     ];
-  }
-
-  List<String> _currencyOptions() {
-    final options = [...ItemRepository.selectorCurrencies];
-    final current = (_currencyCode ?? '').trim().toUpperCase();
-    if (current.length == 3 && !options.contains(current)) {
-      options.add(current);
-    }
-    return options;
   }
 
   List<Widget> _photosSection(AppStrings s) {

@@ -1,7 +1,9 @@
 import 'package:wish_list_mobile/core/network/api_client.dart';
+import 'package:wish_list_mobile/features/notifications/notification_master_key.dart';
 import 'package:wish_list_mobile/features/notifications/notification_models.dart';
 
 export 'package:wish_list_mobile/features/notifications/notification_models.dart';
+export 'package:wish_list_mobile/features/notifications/notification_master_key.dart';
 
 // Inbox + prefs client for /api/v1 notifications (O1A/O6A).
 // Traceability: [REQ-NOTIF-001], [REQ-NOTIF-002]
@@ -77,18 +79,15 @@ class NotificationRepository {
 
   // [REQ-NOTIF-001] Patches one UX master (push/email/reminders) across the catalog.
   Future<NotificationPreferenceSnapshot> updateMaster({
-    required String master,
+    required NotificationMasterKey master,
     required bool enabled,
   }) async {
-    if (master.isEmpty) {
-      throw ArgumentError('Pre-condition failed: master required');
-    }
     final response = await apiClient.request(
       method: 'PATCH',
       path: '/api/v1/notification_preferences',
       body: {
         'notification_preference': {
-          'masters': {master: enabled},
+          'masters': {master.apiValue: enabled},
         },
       },
     );

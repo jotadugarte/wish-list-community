@@ -1,6 +1,8 @@
 // API models for in-app inbox + preference channels (O1A/O7A).
 // Traceability: [REQ-NOTIF-001]
 
+import 'package:wish_list_mobile/features/notifications/notification_master_key.dart';
+
 class InboxNotification {
   final int id;
   final String eventKey;
@@ -81,7 +83,10 @@ class NotificationPreferenceSnapshot {
     final rawMasters = json['masters'];
     if (rawMasters is Map) {
       masters = {
-        for (final e in rawMasters.entries) e.key.toString(): e.value == true,
+        for (final e in rawMasters.entries.take(
+          NotificationMasterKey.maxMastersInPayload,
+        ))
+          e.key.toString(): e.value == true,
       };
     }
     return NotificationPreferenceSnapshot(
@@ -98,16 +103,11 @@ class NotificationPreferenceSnapshot {
   }
 
   // [REQ-NOTIF-001] Prefer API masters snapshot; else recompute from channels.
-  bool masterEnabled(String master) {
-    final fromApi = masters?[master];
+  bool masterEnabled(NotificationMasterKey master) {
+    final fromApi = masters?[master.apiValue];
     if (fromApi != null) return fromApi;
 
-    final channel = switch (master) {
-      'push' => 'push',
-      'email' => 'email',
-      'reminders' => 'in_app',
-      _ => master,
-    };
+    final channel = master.channel;
     final events = defaultsEvents.isEmpty
         ? channels.keys.take(80)
         : defaultsEvents.take(80);

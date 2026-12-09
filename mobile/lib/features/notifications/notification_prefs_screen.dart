@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:wish_list_mobile/core/i18n/app_strings.dart';
 import 'package:wish_list_mobile/core/theme/design_tokens.dart';
+import 'package:wish_list_mobile/features/notifications/notification_master_key.dart';
 import 'package:wish_list_mobile/features/notifications/notification_repository.dart';
 
 // Three master avisos toggles (phone / email / reminders). Traceability: [REQ-NOTIF-001]
@@ -53,7 +54,7 @@ class _NotificationPrefsScreenState extends State<NotificationPrefsScreen> {
     }
   }
 
-  Future<void> _toggleMaster(String master, bool value) async {
+  Future<void> _toggleMaster(NotificationMasterKey master, bool value) async {
     try {
       final updated = await widget.notificationRepository.updateMaster(
         master: master,
@@ -91,22 +92,23 @@ class _NotificationPrefsScreenState extends State<NotificationPrefsScreen> {
             key: const Key('pref_master_push'),
             title: Text(s.pushChannelLabel),
             subtitle: Text(s.notificationMasterPushHelp),
-            value: prefs.masterEnabled('push'),
-            onChanged: (v) => _toggleMaster('push', v),
+            value: prefs.masterEnabled(NotificationMasterKey.push),
+            onChanged: (v) => _toggleMaster(NotificationMasterKey.push, v),
           ),
           SwitchListTile(
             key: const Key('pref_master_email'),
             title: Text(s.emailChannelLabel),
             subtitle: Text(s.notificationMasterEmailHelp),
-            value: prefs.masterEnabled('email'),
-            onChanged: (v) => _toggleMaster('email', v),
+            value: prefs.masterEnabled(NotificationMasterKey.email),
+            onChanged: (v) => _toggleMaster(NotificationMasterKey.email, v),
           ),
           SwitchListTile(
             key: const Key('pref_master_reminders'),
             title: Text(s.notificationRemindersLabel),
             subtitle: Text(s.notificationMasterRemindersHelp),
-            value: prefs.masterEnabled('reminders'),
-            onChanged: (v) => _toggleMaster('reminders', v),
+            value: prefs.masterEnabled(NotificationMasterKey.reminders),
+            onChanged: (v) =>
+                _toggleMaster(NotificationMasterKey.reminders, v),
           ),
         ],
       ),
