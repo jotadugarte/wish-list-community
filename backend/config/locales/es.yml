@@ -30,6 +30,13 @@ es:
       prefs_heading: "Preferencias de avisos"
       prefs_save: "Guardar preferencias"
       prefs_saved: "Preferencias guardadas."
+      masters:
+        push: "Teléfono"
+        push_help: "Avisos en este teléfono"
+        email: "Correo"
+        email_help: "Avisos por correo"
+        reminders: "Recordatorios"
+        reminders_help: "Recordatorios de eventos y listas en la app"
     settings:
       delete_heading: "Eliminar cuenta"
       delete_help: "Borra tu cuenta de forma suave. Puedes restaurarla en 30 días."

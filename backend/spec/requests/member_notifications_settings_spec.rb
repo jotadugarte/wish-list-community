@@ -21,20 +21,22 @@ RSpec.describe "Hotwire inbox prefs and account settings [REQ-NOTIF-001] [REQ-LI
     expect(note.reload.read_at).to be_present
   end
 
-  it "shows and updates notification preference toggles" do
+  it "shows and updates notification preference masters" do
     get "/app/settings/notification_preferences"
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include("friend.request_received")
-    expect(response.body).to include('type="hidden"')
+    expect(response.body).not_to include("friend.request_received")
+    expect(response.body).to include("Teléfono").or include("Phone")
+    expect(response.body).to include('name="notification_preference[masters][push]"')
 
     patch "/app/settings/notification_preferences", params: {
       notification_preference: {
-        channels: { "friend.request_received" => { "email" => "0", "in_app" => "1", "push" => "1" } }
+        masters: { "push" => "1", "email" => "0", "reminders" => "1" }
       }
     }
     expect(response).to be_redirect
     pref = NotificationPreference.find_by!(user_id: user.id)
     expect(pref.enabled_channels_for("friend.request_received")["email"]).to eq(false)
+    expect(pref.enabled_channels_for("friend.request_received")["push"]).to eq(true)
   end
 
   it "turns all channels off when every checkbox is unchecked [REQ-NOTIF-001]" do

@@ -86,4 +86,22 @@ class NotificationPreferenceSnapshot {
     if (stored != null) return stored;
     return true;
   }
+
+  // [REQ-NOTIF-001] Master is on only when every catalog event enables that channel.
+  bool masterEnabled(String master) {
+    final channel = switch (master) {
+      'push' => 'push',
+      'email' => 'email',
+      'reminders' => 'in_app',
+      _ => master,
+    };
+    final events = defaultsEvents.isEmpty
+        ? channels.keys.take(80)
+        : defaultsEvents.take(80);
+    if (events.isEmpty) return true;
+    for (final eventKey in events) {
+      if (!channelEnabled(eventKey, channel)) return false;
+    }
+    return true;
+  }
 }

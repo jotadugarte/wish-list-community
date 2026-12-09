@@ -20,22 +20,14 @@ module Api
       def update
         authorize :notification_preference, :update?
         pref = NotificationPreference.find_or_initialize_by(user_id: current_user.id)
-        incoming = params.require(:notification_preference).permit(channels: {}).to_h
+        raw_pref = params.require(:notification_preference)
+        incoming = {
+          "channels" => raw_pref[:channels] || raw_pref["channels"],
+          "masters" => raw_pref[:masters] || raw_pref["masters"]
+        }
         channels = pref.channels.is_a?(Hash) ? pref.channels.deep_dup : {}
-        if incoming["channels"].is_a?(Hash) || incoming[:channels].is_a?(Hash)
-          raw = (incoming["channels"] || incoming[:channels])
-          raw.each do |event_key, channel_hash|
-            next unless channel_hash.is_a?(Hash)
-
-            key = event_key.to_s
-            existing = channels[key].is_a?(Hash) ? channels[key].stringify_keys : {}
-            existing = existing.slice(*NotificationPreference::CHANNELS)
-            patch = channel_hash.stringify_keys.slice(*NotificationPreference::CHANNELS)
-            # Deep-merge per channel so single-channel PATCHes (Flutter toggles)
-            # do not wipe sibling opt-outs for the same event.
-            channels[key] = existing.merge(patch)
-          end
-        end
+        channels = apply_channel_patches(channels, incoming)
+        channels = apply_master_patches(channels, incoming)
         pref.channels = channels
         pref.save!
         render json: { notification_preference: serialize_pref(pref) }, status: :ok
@@ -43,10 +35,34 @@ module Api
 
       private
 
+      def apply_channel_patches(channels, incoming)
+        raw = incoming["channels"] || incoming[:channels]
+        return channels unless raw.is_a?(Hash)
+
+        raw.each do |event_key, channel_hash|
+          next unless channel_hash.is_a?(Hash)
+
+          key = event_key.to_s
+          existing = channels[key].is_a?(Hash) ? channels[key].stringify_keys : {}
+          existing = existing.slice(*NotificationPreference::CHANNELS)
+          patch = channel_hash.stringify_keys.slice(*NotificationPreference::CHANNELS)
+          channels[key] = existing.merge(patch)
+        end
+        channels
+      end
+
+      def apply_master_patches(channels, incoming)
+        raw = incoming["masters"] || incoming[:masters]
+        return channels unless raw.is_a?(Hash)
+
+        NotificationPreferenceMasters.apply(channels: channels, masters: raw)
+      end
+
       def serialize_pref(pref)
         {
           channels: pref.channels || {},
-          defaults_events: NotificationPreference::DEFAULT_EVENTS
+          defaults_events: NotificationPreference::DEFAULT_EVENTS,
+          masters: NotificationPreferenceMasters.snapshot(pref)
         }
       end
     end

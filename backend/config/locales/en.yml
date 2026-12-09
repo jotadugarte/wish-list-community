@@ -30,6 +30,13 @@ en:
       prefs_heading: "Notification preferences"
       prefs_save: "Save preferences"
       prefs_saved: "Preferences saved."
+      masters:
+        push: "Phone"
+        push_help: "Alerts on this phone"
+        email: "Email"
+        email_help: "Alerts by email"
+        reminders: "Reminders"
+        reminders_help: "Event and list reminders in the app"
     settings:
       delete_heading: "Delete account"
       delete_help: "Soft-deletes your account. You may restore within 30 days."

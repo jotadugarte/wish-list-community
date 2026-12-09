@@ -401,6 +401,19 @@ class AppStrings {
     }
   }
 
+  // [REQ-NOTIF-001] Simplified avisos masters (phone / email / reminders).
+  String get notificationRemindersLabel =>
+      locale == 'en' ? 'Reminders' : 'Recordatorios';
+  String get notificationMasterPushHelp => locale == 'en'
+      ? 'Alerts on this phone'
+      : 'Avisos en este teléfono';
+  String get notificationMasterEmailHelp => locale == 'en'
+      ? 'Alerts by email'
+      : 'Avisos por correo';
+  String get notificationMasterRemindersHelp => locale == 'en'
+      ? 'Event and list reminders in the app'
+      : 'Recordatorios de eventos y listas en la app';
+
   // [REQ-ITEM-006] Store name sits beside title; never use store as the gift title.
   String get itemStoreLabel => locale == 'en' ? 'Store' : 'Tienda';
 
