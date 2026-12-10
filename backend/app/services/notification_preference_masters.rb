@@ -33,7 +33,7 @@ class NotificationPreferenceMasters
     end
 
     next_channels = channels.deep_dup
-    masters_hash.each do |master_key, raw_enabled|
+    masters_hash.to_a.first(MASTER_TO_CHANNEL.size).each do |master_key, raw_enabled|
       channel = MASTER_TO_CHANNEL[master_key.to_s]
       next if channel.nil?
 

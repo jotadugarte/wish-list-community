@@ -115,8 +115,32 @@ class ItemRepository {
     if (images.length > CompressedImageBlob.maxImages) {
       throw ArgumentError('Pre-condition failed: at most ${CompressedImageBlob.maxImages} images');
     }
-    final useMultipart = images.isNotEmpty;
-    final files = [
+    final files = _imageParts(images);
+    final useMultipart = files.isNotEmpty;
+    final response = await apiClient.request(
+      method: 'PATCH',
+      path: '/api/v1/items/$itemId',
+      multipart: useMultipart,
+      files: useMultipart ? files : null,
+      body: _updateItemBody(
+        title: title,
+        specifications: specifications,
+        storeName: storeName,
+        priority: priority,
+        priceCents: priceCents,
+        currency: currency,
+        patchMoney: patchMoney,
+        linkUrls: linkUrls,
+        confirmedPreview: confirmedPreview,
+      ),
+    );
+    return WishlistItem.fromJson(
+      response.body['item'] as Map<String, dynamic>,
+    );
+  }
+
+  List<MultipartFilePart> _imageParts(List<CompressedImageBlob> images) {
+    return [
       for (final img in images.take(CompressedImageBlob.maxImages))
         MultipartFilePart(
           fieldName: 'images[]',
@@ -125,37 +149,41 @@ class ItemRepository {
           bytes: img.bytes,
         ),
     ];
-    final response = await apiClient.request(
-      method: 'PATCH',
-      path: '/api/v1/items/$itemId',
-      multipart: useMultipart,
-      files: useMultipart ? files : null,
-      body: {
-        'item': {
-          'title': ?title,
-          if (specifications != null) 'specifications': specifications,
-          'priority': ?priority,
-          if (patchMoney) ...{
-            'price_cents': priceCents ?? '',
-            'currency': currency ?? '',
-          },
-          if (linkUrls != null)
-            'links': [
-              for (final u in linkUrls.take(20)) {'url': u},
-            ],
+  }
+
+  Map<String, dynamic> _updateItemBody({
+    String? title,
+    String? specifications,
+    String? storeName,
+    String? priority,
+    int? priceCents,
+    String? currency,
+    required bool patchMoney,
+    List<String>? linkUrls,
+    LinkPreview? confirmedPreview,
+  }) {
+    return {
+      'item': {
+        'title': ?title,
+        if (specifications != null) 'specifications': specifications,
+        'priority': ?priority,
+        if (patchMoney) ...{
+          'price_cents': priceCents ?? '',
+          'currency': currency ?? '',
         },
-        if (storeName != null) 'store_name': storeName,
-        if (confirmedPreview != null)
-          'confirmed_preview': {
-            'title': confirmedPreview.title,
-            'image_url': confirmedPreview.imageUrl,
-            'source_url': confirmedPreview.sourceUrl,
-          },
+        if (linkUrls != null)
+          'links': [
+            for (final u in linkUrls.take(20)) {'url': u},
+          ],
       },
-    );
-    return WishlistItem.fromJson(
-      response.body['item'] as Map<String, dynamic>,
-    );
+      if (storeName != null) 'store_name': storeName,
+      if (confirmedPreview != null)
+        'confirmed_preview': {
+          'title': confirmedPreview.title,
+          'image_url': confirmedPreview.imageUrl,
+          'source_url': confirmedPreview.sourceUrl,
+        },
+    };
   }
 
   // [REQ-LIFE-001] Soft-deletes an item.
