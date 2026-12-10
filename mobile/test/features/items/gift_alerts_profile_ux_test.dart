@@ -7,8 +7,6 @@ import 'package:wish_list_mobile/core/theme/design_tokens.dart';
 import 'package:wish_list_mobile/features/items/item_form_screen.dart';
 import 'package:wish_list_mobile/features/items/item_models.dart';
 import 'package:wish_list_mobile/features/items/item_repository.dart';
-import 'package:wish_list_mobile/features/notifications/notification_master_key.dart';
-import 'package:wish_list_mobile/features/notifications/notification_models.dart';
 import 'package:wish_list_mobile/features/notifications/notification_prefs_screen.dart';
 import 'package:wish_list_mobile/features/notifications/notification_repository.dart';
 

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:wish_list_mobile/core/i18n/app_strings.dart';
 import 'package:wish_list_mobile/core/theme/design_tokens.dart';
-import 'package:wish_list_mobile/features/notifications/notification_master_key.dart';
 import 'package:wish_list_mobile/features/notifications/notification_repository.dart';
 
 // Three master avisos toggles (phone / email / reminders). Traceability: [REQ-NOTIF-001]

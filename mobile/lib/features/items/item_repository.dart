@@ -165,7 +165,7 @@ class ItemRepository {
     return {
       'item': {
         'title': ?title,
-        if (specifications != null) 'specifications': specifications,
+        'specifications': ?specifications,
         'priority': ?priority,
         if (patchMoney) ...{
           'price_cents': priceCents ?? '',
@@ -176,7 +176,7 @@ class ItemRepository {
             for (final u in linkUrls.take(20)) {'url': u},
           ],
       },
-      if (storeName != null) 'store_name': storeName,
+      'store_name': ?storeName,
       if (confirmedPreview != null)
         'confirmed_preview': {
           'title': confirmedPreview.title,
