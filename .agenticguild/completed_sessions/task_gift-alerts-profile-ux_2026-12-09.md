@@ -31,6 +31,7 @@ Bugfix (UX/i18n/reliability) — gift form, notification prefs, profile photo; w
 - **O5 Naming:** avisos = notificaciones (confirmado en chat). Locked 2026-12-09.
 - **O7 Textos:** todo “regalo” / gift (A). Locked 2026-12-09.
 - **O6 Paridad web:** app + web juntos (A). Locked 2026-12-09.
+- **O8 Day circles:** decorative only — **7** Mon–Sun dots mark **today**; do **not** filter dashboard (Flutter + Hotwire). Owner confirmed C / "Son 7 bolitas, no 5." Locked 2026-12-09.
 
 ### Open
 - (none)
@@ -83,3 +84,33 @@ Bugfix (UX/i18n/reliability) — gift form, notification prefs, profile photo; w
 - Focused RSpec: gift_alerts_profile_ux_spec, member_notifications_settings_spec, link_previews (api+member), open_graph_preview_spec, profile_photo specs, api items_spec, item_spec → **52 passed, 0 failures**
 - Surfaces shipped: Spanish priorities; store_name + blocked preview copy; CRC/USD/EUR/MXN selector (legacy GBP safe); regalo/gift copy; Spanish save errors + primary ink; 3 avisos masters; profile photo permission/network Spanish errors; Avisos naming kept on prefs/nav.
 - Out of scope here: finish-branch / PR / QA / merge (per owner handoff).
+
+## QA reviewer record
+- Date: 2026-12-09 (America/Costa_Rica)
+- Marker: posted
+- Environment: cloud headless (RSpec + Flutter widget/unit; no simulator/browser agent)
+- Scope: gift alerts / profile UX + decorative home day circles (WLC-62 / task_gift-alerts-profile-ux)
+
+### Prerequisites
+- Backend test DB / factories: ready
+- Flutter mocks (`ApiClient`): ready
+- Owner-only (simulator/device/real browser): not run
+
+### Matrix (executed)
+| ID | Surface | Type | Result | Evidence |
+| :--- | :--- | :--- | :--- | :--- |
+| QA-1 | Gift form Spanish priorities/currency/errors | functional | passed | `flutter test` gift_alerts_profile_ux_test + item_form |
+| QA-2 | Link preview title/price/store separate | functional | passed | gift_alerts + link_preview_price_test |
+| QA-3 | Avisos three masters prefs | functional | passed | gift_alerts prefs + member_notifications_settings + api notifications |
+| QA-4 | Profile photo Spanish errors | functional | passed | gift_alerts profile photo group |
+| QA-5 | Hotwire gift/avisos/currency parity | functional | passed | gift_alerts_profile_ux_spec (RSpec) |
+| QA-6 | Home 7 day circles decorative, no filter | functional | passed | events_home_* Flutter + RSpec shell/query/api |
+| QA-7 | Full suite regression | regression | passed | `bundle exec rspec` 770/0; `flutter test` 179; `bin/rubocop` clean |
+
+### Not run (owner)
+- Real-device Flutter home strip / gift form UX
+- Real-browser Hotwire home strip taps
+- Live storefront scrape / SMTP / FCM
+
+### Product bugs
+- none found in executed rows

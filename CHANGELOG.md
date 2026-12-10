@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Fixed
+- Gift / avisos / profile UX (PR #43): Spanish gift priorities and regalo copy; CRC/USD/EUR/MXN currency selector; link preview keeps store name separate with blocked-scrape Spanish errors; three avisos masters (push/email/reminders); clearer profile photo Spanish failures; home weekday strip is decorative **7** Mon–Sun dots (today only, no feed filter) on Flutter + Hotwire (`REQ-ITEM-001`, `REQ-ITEM-003`, `REQ-ITEM-006`, `REQ-USER-002`, `REQ-USER-005`, `REQ-NOTIF-001`, `REQ-WISH-007`, `REQ-MOB-001`).
 - AMANEE light color placement (PR #41): product Flutter + Hotwire chrome uses fondo `#EBF3F6`, white rounded bottom nav, light-only brand appearance, primary olive secondary/meta ink (WCAG AA), white/selected-olive day circles, and outlined nav icons; admin style guide dark preview preserved (`REQ-ARCH-001`, `REQ-MOB-001`, `REQ-WISH-007`, `REQ-ADM-001`).
 
 ### Added
