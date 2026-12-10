@@ -30,6 +30,13 @@ es:
       prefs_heading: "Preferencias de avisos"
       prefs_save: "Guardar preferencias"
       prefs_saved: "Preferencias guardadas."
+      masters:
+        push: "Teléfono"
+        push_help: "Avisos en este teléfono"
+        email: "Correo"
+        email_help: "Avisos por correo"
+        reminders: "Recordatorios"
+        reminders_help: "Recordatorios de eventos y listas en la app"
     settings:
       delete_heading: "Eliminar cuenta"
       delete_help: "Borra tu cuenta de forma suave. Puedes restaurarla en 30 días."
@@ -72,24 +79,32 @@ es:
       marked_received: "Marcado como recibido."
       confirmed: "Regalo confirmado."
     items:
-      heading: "Ítems"
-      new: "Agregar ítem"
-      edit: "Editar ítem"
-      create: "Guardar ítem"
-      save: "Guardar"
-      delete: "Eliminar ítem"
+      heading: "Regalos"
+      new: "Agregar regalo"
+      edit: "Editar regalo"
+      create: "Guardar regalo"
+      save: "Guardar regalo"
+      delete: "Eliminar regalo"
       paste_url: "Pegar URL del producto"
       preview: "Vista previa"
+      preview_blocked: "No pudimos cargar la vista previa de esta tienda. Completa los datos a mano."
+      store: "Tienda"
       price_cents: "Precio (centavos)"
       currency: "Moneda"
+      priority: "Prioridad"
       images: "Imágenes"
       links_label: "Enlaces de compra (uno por línea)"
       links_hint: "Al guardar se reemplaza la lista completa de enlaces con lo que escribas aquí."
       compress_hint: "Las imágenes se redimensionan en tu dispositivo hacia 1600px / 2MB antes de subir."
-      created: "Ítem creado."
-      updated: "Ítem actualizado."
-      deleted: "Ítem eliminado."
-      invalid: "No se pudo guardar el ítem."
+      created: "Regalo creado."
+      updated: "Regalo actualizado."
+      deleted: "Regalo eliminado."
+      invalid: "No se pudo guardar el regalo."
+      priorities:
+        low: "Baja"
+        medium: "Media"
+        high: "Alta"
+        must_have: "Imprescindible"
     wishlists:
       new: "Nueva lista"
       event_date: "Fecha del evento"
@@ -198,6 +213,7 @@ es:
     v1:
       errors:
         unauthorized: "No autorizado"
+        invalid_url: "URL inválida"
         conflict: "Conflicto de recurso o solicitud duplicada"
         not_found: "No encontrado"
         email_unconfirmed: "Confirma tu correo para usar buscar, amistades y actividades."
@@ -563,6 +579,11 @@ es:
         username: "Nombre de usuario"
         password: "Contraseña"
         password_confirmation: "Confirmación de contraseña"
+      item:
+        currency: "Moneda"
+        price_cents: "Precio"
+        title: "Título"
+        priority: "Prioridad"
     errors:
       models:
         user:
@@ -579,7 +600,14 @@ es:
               confirmation: "no coincide"
             terms_accepted_at:
               blank: "debe aceptarse"
+        item:
+          attributes:
+            base:
+              price_currency_pair: "El precio y la moneda deben ir ambos presentes o ambos vacíos."
+            currency:
+              invalid_iso: "debe ser un código ISO de 3 letras"
       messages:
         taken: "ya está en uso"
         blank: "no puede estar en blanco"
         confirmation: "no coincide"
+        record_invalid: "La validación falló: %{errors}"

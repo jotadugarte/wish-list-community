@@ -1,19 +1,30 @@
 <section class="space-y-4">
   <h1 class="text-2xl font-semibold"><%= t("member.notifications.prefs_heading") %></h1>
   <%= form_with url: member_notification_preferences_path, method: :patch do %>
-    <% @events.each do |event_key| %>
-      <% channels = @pref.enabled_channels_for(event_key) %>
-      <fieldset class="border border-stone-200 p-3 mb-3">
-        <legend class="font-medium"><%= event_key %></legend>
-        <% NotificationPreference::CHANNELS.each do |channel| %>
-          <label class="mr-4">
-            <%= hidden_field_tag "notification_preference[channels][#{event_key}][#{channel}]", "0" %>
-            <%= check_box_tag "notification_preference[channels][#{event_key}][#{channel}]", "1", channels[channel] %>
-            <%= channel %>
-          </label>
-        <% end %>
-      </fieldset>
-    <% end %>
+    <fieldset class="border border-stone-200 p-3 mb-3">
+      <legend class="font-medium"><%= t("member.notifications.masters.push") %></legend>
+      <%= hidden_field_tag "notification_preference[masters][push]", "0" %>
+      <label>
+        <%= check_box_tag "notification_preference[masters][push]", "1", @masters["push"] %>
+        <%= t("member.notifications.masters.push_help") %>
+      </label>
+    </fieldset>
+    <fieldset class="border border-stone-200 p-3 mb-3">
+      <legend class="font-medium"><%= t("member.notifications.masters.email") %></legend>
+      <%= hidden_field_tag "notification_preference[masters][email]", "0" %>
+      <label>
+        <%= check_box_tag "notification_preference[masters][email]", "1", @masters["email"] %>
+        <%= t("member.notifications.masters.email_help") %>
+      </label>
+    </fieldset>
+    <fieldset class="border border-stone-200 p-3 mb-3">
+      <legend class="font-medium"><%= t("member.notifications.masters.reminders") %></legend>
+      <%= hidden_field_tag "notification_preference[masters][reminders]", "0" %>
+      <label>
+        <%= check_box_tag "notification_preference[masters][reminders]", "1", @masters["reminders"] %>
+        <%= t("member.notifications.masters.reminders_help") %>
+      </label>
+    </fieldset>
     <%= submit_tag t("member.notifications.prefs_save") %>
   <% end %>
 </section>

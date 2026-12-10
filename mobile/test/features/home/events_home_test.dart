@@ -44,52 +44,47 @@ void main() {
     );
   }
 
-  testWidgets('events home shows Mon-first strip, empty CTA, and day filter [REQ-MOB-001]', (
-    tester,
-  ) async {
-    final client = clientFor((req) {
-      final date = req.queryParams?['date']?.toString() ?? '2026-12-07';
-      final cards = date == '2026-12-08'
-          ? [
-              {
-                'wishlist_id': 2,
-                'title': 'Martes fiesta',
-                'event_date': '2026-12-08',
-                'days_until': 1,
-                'pastel_key': 'rose',
-              },
-            ]
-          : <Map<String, dynamic>>[];
-      return {
-        'selected_date': date,
-        'empty': cards.isEmpty,
-        'weekday_strip': mondayStrip,
-        'cards': cards,
-      };
-    });
+  testWidgets(
+    'events home shows Mon-first 7-day strip, empty CTA; taps do not filter [REQ-MOB-001]',
+    (tester) async {
+      var fetchCount = 0;
+      final client = clientFor((req) {
+        fetchCount += 1;
+        expect(req.queryParams?['date'], isNull);
+        return {
+          'selected_date': '2026-12-07',
+          'empty': true,
+          'weekday_strip': mondayStrip,
+          'cards': <Map<String, dynamic>>[],
+        };
+      });
 
-    final brand = DesignTokens.amaneeBrand();
-    await tester.pumpWidget(
-      MaterialApp(
-        home: EventsHomeScreen(
-          tokens: brand,
-          strings: AppStrings.forLocale('es'),
-          repository: EventsHomeRepository(apiClient: client),
+      final brand = DesignTokens.amaneeBrand();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: EventsHomeScreen(
+            tokens: brand,
+            strings: AppStrings.forLocale('es'),
+            repository: EventsHomeRepository(apiClient: client),
+          ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.text('AMANEE'), findsOneWidget);
-    expect(find.text('lun'), findsOneWidget);
-    expect(find.text('dom'), findsOneWidget);
-    expect(find.textContaining('Aún no hay eventos'), findsOneWidget);
-    expect(find.text('Crear lista'), findsOneWidget);
+      expect(find.text('AMANEE'), findsOneWidget);
+      expect(find.text('lun'), findsOneWidget);
+      expect(find.text('dom'), findsOneWidget);
+      expect(find.byKey(const Key('weekday_chip_circle_0')), findsOneWidget);
+      expect(find.byKey(const Key('weekday_chip_circle_6')), findsOneWidget);
+      expect(find.textContaining('Aún no hay eventos'), findsOneWidget);
+      expect(find.text('Crear lista'), findsOneWidget);
 
-    await tester.tap(find.text('mar'));
-    await tester.pumpAndSettle();
-    expect(find.text('Martes fiesta'), findsOneWidget);
-  });
+      await tester.tap(find.text('mar'));
+      await tester.pumpAndSettle();
+      expect(fetchCount, 1);
+      expect(find.textContaining('Aún no hay eventos'), findsOneWidget);
+    },
+  );
 
   test('repository parses events_home payload [REQ-WISH-007]', () async {
     final client = clientFor((_) => {

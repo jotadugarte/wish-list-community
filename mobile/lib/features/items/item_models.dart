@@ -112,31 +112,45 @@ class WishlistItem {
 
 class LinkPreview {
   final String title;
+  final String storeName;
   final String imageUrl;
   final String sourceUrl;
   final int? suggestedPriceCents;
   final String? suggestedCurrency;
+  final String? error;
 
   const LinkPreview({
     required this.title,
     required this.imageUrl,
     required this.sourceUrl,
+    this.storeName = '',
     this.suggestedPriceCents,
     this.suggestedCurrency,
+    this.error,
   });
 
   // [REQ-ITEM-006] Best-effort suggested money from link preview payload.
   factory LinkPreview.fromJson(Map<String, dynamic> json) {
+    final rawCurrency = (json['suggested_currency'] as String?)?.trim();
+    final rawError = (json['error'] as String?)?.trim();
     return LinkPreview(
       title: json['title'] as String? ?? '',
+      storeName: json['store_name'] as String? ?? '',
       imageUrl: json['image_url'] as String? ?? '',
       sourceUrl: json['source_url'] as String? ?? '',
       suggestedPriceCents: _readOptionalInt(json['suggested_price_cents']),
-      suggestedCurrency: (json['suggested_currency'] as String?)?.trim().isEmpty == true
+      suggestedCurrency: (rawCurrency == null || rawCurrency.isEmpty)
           ? null
-          : (json['suggested_currency'] as String?),
+          : rawCurrency,
+      error: (rawError == null || rawError.isEmpty) ? null : rawError,
     );
   }
+
+  bool get isEmptyPreview =>
+      title.trim().isEmpty &&
+      imageUrl.trim().isEmpty &&
+      storeName.trim().isEmpty &&
+      suggestedPriceCents == null;
 
   static int? _readOptionalInt(Object? raw) {
     if (raw == null) return null;

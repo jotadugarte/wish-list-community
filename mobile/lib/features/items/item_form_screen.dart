@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:wish_list_mobile/core/i18n/app_strings.dart';
+import 'package:wish_list_mobile/core/network/api_client.dart';
 import 'package:wish_list_mobile/core/theme/design_tokens.dart';
 import 'package:wish_list_mobile/features/items/image_compressor.dart';
+import 'package:wish_list_mobile/features/items/item_currency_code.dart';
 import 'package:wish_list_mobile/features/items/item_image_picker.dart';
 import 'package:wish_list_mobile/features/items/item_models.dart';
 import 'package:wish_list_mobile/features/items/item_repository.dart';
@@ -39,10 +41,11 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
   late final TextEditingController _specs;
   late final TextEditingController _links;
   late final TextEditingController _price;
-  late final TextEditingController _currency;
   late final TextEditingController _storeUrl;
+  late final TextEditingController _storeName;
   late final ItemImagePicker _picker;
   String _priority = 'medium';
+  ItemCurrencyCode? _currency;
   LinkPreview? _preview;
   bool _previewConfirmed = false;
   String? _error;
@@ -57,7 +60,9 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     final seedLinks = e?.links.map((l) => l.url).join('\n') ?? '';
     final shareUrl = widget.initialStoreUrl?.trim() ?? '';
     _title = TextEditingController(text: seedTitle);
-    _specs = TextEditingController(text: e?.specifications ?? '');
+    _specs = TextEditingController(
+      text: _stripStoreLines(e?.specifications ?? '', widget.strings),
+    );
     _links = TextEditingController(
       text: seedLinks.isNotEmpty
           ? seedLinks
@@ -66,10 +71,29 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     _price = TextEditingController(
       text: e?.priceCents != null ? '${e!.priceCents}' : '',
     );
-    _currency = TextEditingController(text: e?.currency ?? '');
+    _currency = ItemCurrencyCode.tryParse(e?.currency);
     _storeUrl = TextEditingController(text: shareUrl);
+    _storeName = TextEditingController(
+      text: _extractStoreName(e?.specifications, widget.strings) ?? '',
+    );
     _priority = e?.priority ?? 'medium';
     _picker = widget.imagePicker ?? ItemImagePicker();
+  }
+
+  static const _maxSpecLines = 40;
+
+  static String? _extractStoreName(String? specs, AppStrings s) {
+    if (specs == null || specs.trim().isEmpty) return null;
+    for (final label in {s.itemStoreLabel, 'Store', 'Tienda'}) {
+      final prefix = '$label:';
+      for (final line in specs.split('\n').take(_maxSpecLines)) {
+        final trimmed = line.trim();
+        if (trimmed.startsWith(prefix)) {
+          return trimmed.substring(prefix.length).trim();
+        }
+      }
+    }
+    return null;
   }
 
   @override
@@ -78,8 +102,8 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     _specs.dispose();
     _links.dispose();
     _price.dispose();
-    _currency.dispose();
     _storeUrl.dispose();
+    _storeName.dispose();
     super.dispose();
   }
 
@@ -94,9 +118,22 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
         url: _storeUrl.text,
       );
       if (!mounted) return;
+      if (preview.error != null || preview.isEmptyPreview) {
+        setState(() => _error = widget.strings.linkPreviewBlockedError);
+        return;
+      }
       setState(() => _preview = preview);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.statusCode == 422
+            ? widget.strings.linkPreviewInvalidUrlError
+            : widget.strings.linkPreviewBlockedError;
+      });
     } catch (e) {
-      if (mounted) setState(() => _error = widget.strings.errorMessage(e));
+      if (mounted) {
+        setState(() => _error = widget.strings.linkPreviewBlockedError);
+      }
     }
   }
 
@@ -105,6 +142,9 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     if (preview == null) return;
     if (_title.text.trim().isEmpty && preview.title.isNotEmpty) {
       _title.text = preview.title;
+    }
+    if (preview.storeName.trim().isNotEmpty) {
+      _storeName.text = preview.storeName.trim();
     }
     if (preview.sourceUrl.isNotEmpty &&
         !_links.text.contains(preview.sourceUrl)) {
@@ -117,11 +157,13 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     if (preview.suggestedPriceCents != null) {
       _price.text = '${preview.suggestedPriceCents}';
     }
-    final currency = preview.suggestedCurrency?.trim() ?? '';
-    if (currency.isNotEmpty) {
-      _currency.text = currency.toUpperCase();
-    }
-    setState(() => _previewConfirmed = true);
+    final currency = ItemCurrencyCode.tryParse(preview.suggestedCurrency);
+    setState(() {
+      if (currency != null) {
+        _currency = currency;
+      }
+      _previewConfirmed = true;
+    });
   }
 
   Future<void> _pickGallery() async {
@@ -165,15 +207,17 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
           .where((l) => l.isNotEmpty)
           .toList(growable: false);
       final priceRaw = _price.text.trim();
-      final currencyRaw = _currency.text.trim().toUpperCase();
       final priceCents = priceRaw.isEmpty ? null : int.tryParse(priceRaw);
-      final currency = currencyRaw.isEmpty ? null : currencyRaw;
+      final currency = _currency?.code;
+      final storeName = _storeName.text.trim();
+      final specifications = _stripStoreLines(_specs.text, widget.strings);
 
       if (widget.existing == null) {
         await widget.itemRepository.createItem(
           wishlistId: widget.wishlistId,
           title: _title.text,
-          specifications: _specs.text.trim().isEmpty ? null : _specs.text.trim(),
+          specifications: specifications.isEmpty ? null : specifications,
+          storeName: storeName,
           priority: _priority,
           priceCents: priceCents,
           currency: currency,
@@ -185,11 +229,14 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
         await widget.itemRepository.updateItem(
           itemId: widget.existing!.id,
           title: _title.text.trim(),
-          specifications: _specs.text.trim().isEmpty ? null : _specs.text.trim(),
+          specifications: specifications,
+          storeName: storeName,
           priority: _priority,
           priceCents: priceCents,
           currency: currency,
+          patchMoney: true,
           linkUrls: linkUrls,
+          confirmedPreview: _previewConfirmed ? _preview : null,
           images: _images,
         );
       }
@@ -199,6 +246,25 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  // Specs field owns non-store lines; server folds store_name into specifications.
+  static String _stripStoreLines(String specs, AppStrings s) {
+    final labels = {s.itemStoreLabel, 'Store', 'Tienda'};
+    return specs
+        .split('\n')
+        .take(_maxSpecLines)
+        .map((line) => line.trimRight())
+        .where((line) {
+          final trimmed = line.trim();
+          if (trimmed.isEmpty) return false;
+          final lower = trimmed.toLowerCase();
+          return !labels.any(
+            (label) => lower.startsWith('${label.toLowerCase()}:'),
+          );
+        })
+        .join('\n')
+        .trim();
   }
 
   @override
@@ -218,7 +284,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
           ..._photosSection(s),
           if (_error != null) ...[
             const SizedBox(height: 8),
-            Text(_error!, style: TextStyle(color: widget.tokens.accent)),
+            Text(_error!, style: TextStyle(color: widget.tokens.primary)),
           ],
           const SizedBox(height: 16),
           FilledButton(
@@ -255,9 +321,23 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
 
   List<Widget> _detailsSection(AppStrings s) {
     return [
+      ..._titleStoreSpecsFields(s),
+      ..._priorityChips(s),
+      ..._linksPriceCurrencyFields(s),
+    ];
+  }
+
+  List<Widget> _titleStoreSpecsFields(AppStrings s) {
+    return [
       TextField(
         controller: _title,
         decoration: InputDecoration(labelText: s.itemTitleLabel),
+      ),
+      const SizedBox(height: 8),
+      TextField(
+        key: const Key('item_store_field'),
+        controller: _storeName,
+        decoration: InputDecoration(labelText: s.itemStoreLabel),
       ),
       const SizedBox(height: 8),
       DecoratedBox(
@@ -278,19 +358,29 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
         ),
       ),
       const SizedBox(height: 8),
+    ];
+  }
+
+  List<Widget> _priorityChips(AppStrings s) {
+    return [
       Text(s.itemPriorityLabel),
       Wrap(
         spacing: 8,
         children: [
           for (final p in ItemRepository.allowedPriorities)
             ChoiceChip(
-              label: Text(p),
+              label: Text(s.priorityLabel(p)),
               selected: _priority == p,
               onSelected: (_) => setState(() => _priority = p),
             ),
         ],
       ),
       const SizedBox(height: 8),
+    ];
+  }
+
+  List<Widget> _linksPriceCurrencyFields(AppStrings s) {
+    return [
       TextField(
         controller: _links,
         maxLines: 3,
@@ -302,9 +392,22 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
         keyboardType: TextInputType.number,
         decoration: InputDecoration(labelText: s.itemPriceLabel),
       ),
-      TextField(
-        controller: _currency,
-        decoration: InputDecoration(labelText: s.itemCurrencyLabel),
+      Text(s.itemCurrencyLabel),
+      Wrap(
+        key: const Key('item_currency_selector'),
+        spacing: 8,
+        children: [
+          for (final code in ItemCurrencyCode.optionsFor(_currency))
+            ChoiceChip(
+              key: Key('currency_option_$code'),
+              label: Text(code),
+              selected: _currency?.code == code,
+              onSelected: (selected) => setState(
+                () => _currency =
+                    selected ? ItemCurrencyCode.tryParse(code) : null,
+              ),
+            ),
+        ],
       ),
       const SizedBox(height: 12),
     ];

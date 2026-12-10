@@ -3,7 +3,7 @@ import 'package:wish_list_mobile/core/i18n/app_strings.dart';
 import 'package:wish_list_mobile/core/theme/design_tokens.dart';
 import 'package:wish_list_mobile/features/notifications/notification_repository.dart';
 
-// Per-event channel toggles (in_app / email / push). Traceability: [REQ-NOTIF-001]
+// Three master avisos toggles (phone / email / reminders). Traceability: [REQ-NOTIF-001]
 class NotificationPrefsScreen extends StatefulWidget {
   final DesignTokens tokens;
   final AppStrings strings;
@@ -53,11 +53,10 @@ class _NotificationPrefsScreenState extends State<NotificationPrefsScreen> {
     }
   }
 
-  Future<void> _toggle(String eventKey, String channel, bool value) async {
+  Future<void> _toggleMaster(NotificationMasterKey master, bool value) async {
     try {
-      final updated = await widget.notificationRepository.updateChannel(
-        eventKey: eventKey,
-        channel: channel,
+      final updated = await widget.notificationRepository.updateMaster(
+        master: master,
         enabled: value,
       );
       if (!mounted) return;
@@ -67,17 +66,6 @@ class _NotificationPrefsScreenState extends State<NotificationPrefsScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(widget.strings.errorMessage(e))),
       );
-    }
-  }
-
-  String _channelLabel(String channel) {
-    switch (channel) {
-      case 'push':
-        return widget.strings.pushChannelLabel;
-      case 'email':
-        return widget.strings.emailChannelLabel;
-      default:
-        return widget.strings.inAppChannelLabel;
     }
   }
 
@@ -93,22 +81,34 @@ class _NotificationPrefsScreenState extends State<NotificationPrefsScreen> {
       );
     }
     final prefs = _prefs!;
+    final s = widget.strings;
     return Scaffold(
-      appBar: AppBar(title: Text(widget.strings.notificationPrefsTitle)),
+      appBar: AppBar(title: Text(s.notificationPrefsTitle)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          for (final eventKey in prefs.defaultsEvents) ...[
-            Text(eventKey, style: Theme.of(context).textTheme.titleSmall),
-            for (final channel in const ['in_app', 'email', 'push'])
-              SwitchListTile(
-                key: Key('pref_${eventKey}_$channel'),
-                title: Text(_channelLabel(channel)),
-                value: prefs.channelEnabled(eventKey, channel),
-                onChanged: (v) => _toggle(eventKey, channel, v),
-              ),
-            const Divider(),
-          ],
+          SwitchListTile(
+            key: const Key('pref_master_push'),
+            title: Text(s.pushChannelLabel),
+            subtitle: Text(s.notificationMasterPushHelp),
+            value: prefs.masterEnabled(NotificationMasterKey.push),
+            onChanged: (v) => _toggleMaster(NotificationMasterKey.push, v),
+          ),
+          SwitchListTile(
+            key: const Key('pref_master_email'),
+            title: Text(s.emailChannelLabel),
+            subtitle: Text(s.notificationMasterEmailHelp),
+            value: prefs.masterEnabled(NotificationMasterKey.email),
+            onChanged: (v) => _toggleMaster(NotificationMasterKey.email, v),
+          ),
+          SwitchListTile(
+            key: const Key('pref_master_reminders'),
+            title: Text(s.notificationRemindersLabel),
+            subtitle: Text(s.notificationMasterRemindersHelp),
+            value: prefs.masterEnabled(NotificationMasterKey.reminders),
+            onChanged: (v) =>
+                _toggleMaster(NotificationMasterKey.reminders, v),
+          ),
         ],
       ),
     );

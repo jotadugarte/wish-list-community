@@ -401,6 +401,77 @@ class AppStrings {
     }
   }
 
+  // [REQ-NOTIF-001] Simplified avisos masters (phone / email / reminders).
+  String get notificationRemindersLabel =>
+      locale == 'en' ? 'Reminders' : 'Recordatorios';
+  String get notificationMasterPushHelp => locale == 'en'
+      ? 'Alerts on this phone'
+      : 'Avisos en este teléfono';
+  String get notificationMasterEmailHelp => locale == 'en'
+      ? 'Alerts by email'
+      : 'Avisos por correo';
+  String get notificationMasterRemindersHelp => locale == 'en'
+      ? 'Event and list reminders in the app'
+      : 'Recordatorios de eventos y listas en la app';
+
+  // [REQ-USER-005] Dedicated profile photo failure copy (permission / network / size).
+  String get profilePhotoPermissionError => locale == 'en'
+      ? 'We need permission to access your photos.'
+      : 'Necesitamos permiso para acceder a tus fotos.';
+  String get profilePhotoNetworkError => locale == 'en'
+      ? 'Could not upload the photo. Check your network and try again.'
+      : 'No se pudo subir la foto. Revisa tu red e inténtalo de nuevo.';
+
+  // [REQ-USER-005] Maps gallery/upload failures to readable photo-specific copy.
+  String profilePhotoErrorMessage(Object error) {
+    if (error is ApiException) {
+      if (error.statusCode == 0) return profilePhotoNetworkError;
+      if (error.statusCode == 422) {
+        final mapped = errorMessage(error);
+        if (mapped != invalidDataError && mapped != genericError) return mapped;
+      }
+      if (error.statusCode >= 500 || error.statusCode == 503) {
+        return profilePhotoNetworkError;
+      }
+    }
+    final raw = error.toString().toLowerCase();
+    if (raw.contains('permission') || raw.contains('permiso') || raw.contains('accessdenied')) {
+      return profilePhotoPermissionError;
+    }
+    if (raw.contains('socket') || raw.contains('network') || raw.contains('timeout')) {
+      return profilePhotoNetworkError;
+    }
+    return errorMessage(error);
+  }
+
+  // [REQ-ITEM-006] Store name sits beside title; never use store as the gift title.
+  String get itemStoreLabel => locale == 'en' ? 'Store' : 'Tienda';
+
+  // [REQ-ITEM-006] Clear Spanish/English copy when a retailer blocks scraping.
+  String get linkPreviewBlockedError => locale == 'en'
+      ? 'We could not load a preview for this store. Fill in the details manually.'
+      : 'No pudimos cargar la vista previa de esta tienda. Completa los datos a mano.';
+
+  // [REQ-ITEM-006] Parity with api.v1.errors.invalid_url / Hotwire 422 preview.
+  String get linkPreviewInvalidUrlError =>
+      locale == 'en' ? 'Invalid url' : 'URL inválida';
+
+  // [REQ-ITEM-003] Display label for stored priority enum (never show raw English keys in UI).
+  String priorityLabel(String raw) {
+    switch (raw.trim().toLowerCase()) {
+      case 'low':
+        return locale == 'en' ? 'Low' : 'Baja';
+      case 'medium':
+        return locale == 'en' ? 'Medium' : 'Media';
+      case 'high':
+        return locale == 'en' ? 'High' : 'Alta';
+      case 'must_have':
+        return locale == 'en' ? 'Must have' : 'Imprescindible';
+      default:
+        return raw;
+    }
+  }
+
   // [REQ-USER-002] Maps any thrown error to a friendly localized message, so raw
   // technical text (ApiException(...), ArgumentError: ...) never reaches the user.
   String errorMessage(Object error) {
@@ -507,8 +578,8 @@ class AppStrings {
     noSharedWishlists: 'Nadie ha compartido listas contigo todavía',
     noFriendWishlists: 'No hay listas visibles',
     wishlistEmptyShellHint: 'Agrega regalos a esta lista.',
-    addItemButton: 'Agregar ítem',
-    editItemTitle: 'Editar ítem',
+    addItemButton: 'Agregar regalo',
+    editItemTitle: 'Editar regalo',
     itemTitleLabel: 'Título',
     itemSpecsLabel: 'Especificaciones (color, talla, variante)',
     itemPriorityLabel: 'Prioridad',
@@ -518,8 +589,8 @@ class AppStrings {
     pasteStoreUrlLabel: 'Pegar enlace de tienda',
     previewLinkButton: 'Vista previa',
     confirmPreviewButton: 'Usar vista previa',
-    noItemsYet: 'Aún no hay ítems',
-    saveItemButton: 'Guardar ítem',
+    noItemsYet: 'Aún no hay regalos',
+    saveItemButton: 'Guardar regalo',
     privacyModeLabel: 'Privacidad',
     privacyFriendsLabel: 'Amigos',
     privacySharedLabel: 'Compartida',
@@ -693,8 +764,8 @@ class AppStrings {
     noSharedWishlists: 'Nothing shared with you yet',
     noFriendWishlists: 'No visible wishlists',
     wishlistEmptyShellHint: 'Add gifts to this list.',
-    addItemButton: 'Add item',
-    editItemTitle: 'Edit item',
+    addItemButton: 'Add gift',
+    editItemTitle: 'Edit gift',
     itemTitleLabel: 'Title',
     itemSpecsLabel: 'Specifications (color, size, variant)',
     itemPriorityLabel: 'Priority',
@@ -704,8 +775,8 @@ class AppStrings {
     pasteStoreUrlLabel: 'Paste store link',
     previewLinkButton: 'Preview',
     confirmPreviewButton: 'Use preview',
-    noItemsYet: 'No items yet',
-    saveItemButton: 'Save item',
+    noItemsYet: 'No gifts yet',
+    saveItemButton: 'Save gift',
     privacyModeLabel: 'Privacy',
     privacyFriendsLabel: 'Friends',
     privacySharedLabel: 'Shared',

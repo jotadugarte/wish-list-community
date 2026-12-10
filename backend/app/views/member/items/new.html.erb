@@ -2,9 +2,19 @@
   class="space-y-4 max-w-lg"
   data-controller="image-compress link-preview"
   data-link-preview-endpoint-value="<%= member_link_previews_path %>"
+  data-link-preview-blocked-message-value="<%= t("member.items.preview_blocked") %>"
+  data-link-preview-invalid-url-message-value="<%= t("api.v1.errors.invalid_url") %>"
 >
   <h1 class="text-2xl font-semibold"><%= t("member.items.new") %></h1>
   <%= form_with model: @item, url: member_wishlist_items_path(@wishlist), method: :post, html: { multipart: true } do |f| %>
+    <% if @item&.errors&.any? %>
+      <ul class="text-sm space-y-1" style="color:var(--c-primary)">
+        <% @item.errors.full_messages.first(20).each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    <% end %>
+    <%= hidden_field_tag "confirmed_preview[image_url]", nil, data: { link_preview_target: "imageUrl" } %>
     <div>
       <%= label_tag :store_url, t("member.items.paste_url") %>
       <%= text_field_tag :store_url, nil, placeholder: "https://", data: { link_preview_target: "url" } %>
@@ -16,6 +26,21 @@
       <%= f.text_field :title, required: true, data: { link_preview_target: "title" } %>
     </div>
     <div>
+      <%= label_tag :store_name, t("member.items.store") %>
+      <%= text_field_tag :store_name, store_name_field_value, data: { link_preview_target: "store" } %>
+    </div>
+    <div>
+      <%= label_tag "item[specifications]", Item.human_attribute_name(:specifications) %>
+      <%= text_area_tag "item[specifications]", specifications_field_value, rows: 3 %>
+    </div>
+    <div>
+      <%= f.label :priority, t("member.items.priority") %>
+      <%= f.select :priority,
+            ItemPriority::ALLOWED.map { |value| [ t("member.items.priorities.#{value}"), value ] },
+            {},
+            required: true %>
+    </div>
+    <div>
       <%= label_tag "item[links][]", t("member.items.links_label") %>
       <%= text_field_tag "item[links][]", nil, placeholder: "https://", data: { link_preview_target: "links" } %>
     </div>
@@ -25,7 +50,10 @@
     </div>
     <div>
       <%= f.label :currency, t("member.items.currency") %>
-      <%= f.text_field :currency, maxlength: 3, data: { link_preview_target: "currency" } %>
+      <%= f.select :currency,
+            ItemCurrency.options_for(@item.currency),
+            { include_blank: true },
+            data: { link_preview_target: "currency" } %>
     </div>
     <div>
       <%= label_tag :images, t("member.items.images") %>

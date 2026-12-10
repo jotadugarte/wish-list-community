@@ -58,7 +58,7 @@ void main() {
         ),
       );
 
-      expect(find.text('Agregar ítem'), findsOneWidget);
+      expect(find.text('Agregar regalo'), findsOneWidget);
       expect(
         find.text('Especificaciones (color, talla, variante)'),
         findsOneWidget,

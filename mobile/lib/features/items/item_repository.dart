@@ -7,6 +7,7 @@ import 'package:wish_list_mobile/features/items/item_models.dart';
 class ItemRepository {
   static const int maxList = 200;
   static const allowedPriorities = {'low', 'medium', 'high', 'must_have'};
+  static const selectorCurrencies = ['CRC', 'USD', 'EUR', 'MXN'];
 
   final ApiClient apiClient;
 
@@ -34,6 +35,7 @@ class ItemRepository {
     required int wishlistId,
     required String title,
     String? specifications,
+    String storeName = '',
     String priority = 'medium',
     int? priceCents,
     String? currency,
@@ -76,6 +78,7 @@ class ItemRepository {
             for (final u in linkUrls.take(20)) {'url': u},
           ],
         },
+        'store_name': storeName,
         if (confirmedPreview != null)
           'confirmed_preview': {
             'title': confirmedPreview.title,
@@ -90,14 +93,19 @@ class ItemRepository {
   }
 
   // [REQ-ITEM-001] [REQ-ITEM-002] Updates an item; images via multipart when present.
+  // Null storeName/specifications/money are omitted (sparse PATCH safe).
+  // Pass '' / patchMoney: true from the form to clear those fields.
   Future<WishlistItem> updateItem({
     required int itemId,
     String? title,
     String? specifications,
+    String? storeName,
     String? priority,
     int? priceCents,
     String? currency,
+    bool patchMoney = false,
     List<String>? linkUrls,
+    LinkPreview? confirmedPreview,
     List<CompressedImageBlob> images = const [],
   }) async {
     if (itemId <= 0) {
@@ -107,8 +115,32 @@ class ItemRepository {
     if (images.length > CompressedImageBlob.maxImages) {
       throw ArgumentError('Pre-condition failed: at most ${CompressedImageBlob.maxImages} images');
     }
-    final useMultipart = images.isNotEmpty;
-    final files = [
+    final files = _imageParts(images);
+    final useMultipart = files.isNotEmpty;
+    final response = await apiClient.request(
+      method: 'PATCH',
+      path: '/api/v1/items/$itemId',
+      multipart: useMultipart,
+      files: useMultipart ? files : null,
+      body: _updateItemBody(
+        title: title,
+        specifications: specifications,
+        storeName: storeName,
+        priority: priority,
+        priceCents: priceCents,
+        currency: currency,
+        patchMoney: patchMoney,
+        linkUrls: linkUrls,
+        confirmedPreview: confirmedPreview,
+      ),
+    );
+    return WishlistItem.fromJson(
+      response.body['item'] as Map<String, dynamic>,
+    );
+  }
+
+  List<MultipartFilePart> _imageParts(List<CompressedImageBlob> images) {
+    return [
       for (final img in images.take(CompressedImageBlob.maxImages))
         MultipartFilePart(
           fieldName: 'images[]',
@@ -117,28 +149,41 @@ class ItemRepository {
           bytes: img.bytes,
         ),
     ];
-    final response = await apiClient.request(
-      method: 'PATCH',
-      path: '/api/v1/items/$itemId',
-      multipart: useMultipart,
-      files: useMultipart ? files : null,
-      body: {
-        'item': {
-          'title': ?title,
-          'specifications': ?specifications,
-          'priority': ?priority,
-          'price_cents': ?priceCents,
-          'currency': ?currency,
-          if (linkUrls != null)
-            'links': [
-              for (final u in linkUrls.take(20)) {'url': u},
-            ],
+  }
+
+  Map<String, dynamic> _updateItemBody({
+    String? title,
+    String? specifications,
+    String? storeName,
+    String? priority,
+    int? priceCents,
+    String? currency,
+    required bool patchMoney,
+    List<String>? linkUrls,
+    LinkPreview? confirmedPreview,
+  }) {
+    return {
+      'item': {
+        'title': ?title,
+        'specifications': ?specifications,
+        'priority': ?priority,
+        if (patchMoney) ...{
+          'price_cents': priceCents ?? '',
+          'currency': currency ?? '',
         },
+        if (linkUrls != null)
+          'links': [
+            for (final u in linkUrls.take(20)) {'url': u},
+          ],
       },
-    );
-    return WishlistItem.fromJson(
-      response.body['item'] as Map<String, dynamic>,
-    );
+      'store_name': ?storeName,
+      if (confirmedPreview != null)
+        'confirmed_preview': {
+          'title': confirmedPreview.title,
+          'image_url': confirmedPreview.imageUrl,
+          'source_url': confirmedPreview.sourceUrl,
+        },
+    };
   }
 
   // [REQ-LIFE-001] Soft-deletes an item.

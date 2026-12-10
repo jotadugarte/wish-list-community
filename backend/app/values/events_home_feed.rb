@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Events home feed: weekday strip + EventCard list for one viewer day.
+# Events home feed: decorative weekday strip (today) + upcoming EventCards.
 # Traceability: [REQ-WISH-007] O5A/O6A/O14A
 class EventsHomeFeed
   MAX_CARDS = 100

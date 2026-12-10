@@ -1,6 +1,8 @@
 // API models for in-app inbox + preference channels (O1A/O7A).
 // Traceability: [REQ-NOTIF-001]
 
+import 'package:wish_list_mobile/features/notifications/notification_master_key.dart';
+
 class InboxNotification {
   final int id;
   final String eventKey;
@@ -54,10 +56,12 @@ class InboxNotification {
 class NotificationPreferenceSnapshot {
   final Map<String, Map<String, bool>> channels;
   final List<String> defaultsEvents;
+  final Map<String, bool>? masters;
 
   const NotificationPreferenceSnapshot({
     required this.channels,
     required this.defaultsEvents,
+    this.masters,
   });
 
   factory NotificationPreferenceSnapshot.fromJson(Map<String, dynamic> json) {
@@ -75,15 +79,42 @@ class NotificationPreferenceSnapshot {
     final defaults = (json['defaults_events'] as List<dynamic>? ?? const [])
         .map((e) => e.toString())
         .toList(growable: false);
+    Map<String, bool>? masters;
+    final rawMasters = json['masters'];
+    if (rawMasters is Map) {
+      masters = {
+        for (final e in rawMasters.entries.take(
+          NotificationMasterKey.maxMastersInPayload,
+        ))
+          e.key.toString(): e.value == true,
+      };
+    }
     return NotificationPreferenceSnapshot(
       channels: channels,
       defaultsEvents: defaults,
+      masters: masters,
     );
   }
 
   bool channelEnabled(String eventKey, String channel) {
     final stored = channels[eventKey]?[channel];
     if (stored != null) return stored;
+    return true;
+  }
+
+  // [REQ-NOTIF-001] Prefer API masters snapshot; else recompute from channels.
+  bool masterEnabled(NotificationMasterKey master) {
+    final fromApi = masters?[master.apiValue];
+    if (fromApi != null) return fromApi;
+
+    final channel = master.channel;
+    final events = defaultsEvents.isEmpty
+        ? channels.keys.take(80)
+        : defaultsEvents.take(80);
+    if (events.isEmpty) return true;
+    for (final eventKey in events) {
+      if (!channelEnabled(eventKey, channel)) return false;
+    }
     return true;
   }
 }

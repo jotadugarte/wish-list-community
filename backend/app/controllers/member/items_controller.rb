@@ -14,6 +14,7 @@ module Member
                }
 
     MAX_LINKS = 20
+    helper_method :store_name_field_value, :specifications_field_value
 
     def new
       @wishlist = find_personal_wishlist_kept!
@@ -24,14 +25,27 @@ module Member
     def create
       @wishlist = find_personal_wishlist_kept!
       authorize @wishlist, :create?, policy_class: ItemPolicy
+      begin
+        attrs = item_attrs
+      rescue ArgumentError
+        @item = build_item_for_form_errors
+        flash.now[:alert] = I18n.t("member.items.invalid")
+        render :new, status: :unprocessable_content
+        return
+      end
+
+      @item = @wishlist.items.new(attrs)
       Item.transaction do
-        @item = @wishlist.items.create!(item_attrs)
+        @item.save!
         replace_links!(@item)
         attach_uploaded_images!(@item)
+        apply_confirmed_preview!(@item)
       end
       redirect_to member_wishlist_path(@wishlist), notice: I18n.t("member.items.created"), status: :see_other
-    rescue ArgumentError, ActiveRecord::RecordInvalid, ImageProcessing::Error, Vips::Error
-      @item = @wishlist.items.new(item_attrs)
+    rescue ArgumentError, ActiveRecord::RecordInvalid, ImageProcessing::Error, Vips::Error => e
+      @item = e.record if e.is_a?(ActiveRecord::RecordInvalid)
+      @item = build_item_for_form_errors if @item.nil?
+      @item.valid? if @item.errors.empty?
       flash.now[:alert] = I18n.t("member.items.invalid")
       render :new, status: :unprocessable_content
     end
@@ -46,13 +60,26 @@ module Member
       @item = find_personal_item_kept!
       authorize @item, :update?
       @wishlist = @item.wishlist
+      begin
+        attrs = item_attrs
+      rescue ArgumentError
+        apply_submitted_fields_for_errors!(@item)
+        flash.now[:alert] = I18n.t("member.items.invalid")
+        render :edit, status: :unprocessable_content
+        return
+      end
+
       Item.transaction do
-        @item.update!(item_attrs) if item_attrs.present?
+        @item.update!(attrs) if attrs.present?
         replace_links!(@item) if links_submitted?
         attach_uploaded_images!(@item)
+        apply_confirmed_preview!(@item)
       end
       redirect_to member_wishlist_path(@wishlist), notice: I18n.t("member.items.updated"), status: :see_other
-    rescue ArgumentError, ActiveRecord::RecordInvalid, ImageProcessing::Error, Vips::Error
+    rescue ArgumentError, ActiveRecord::RecordInvalid, ImageProcessing::Error, Vips::Error => e
+      @item = e.record if e.is_a?(ActiveRecord::RecordInvalid)
+      apply_submitted_fields_for_errors!(@item) if e.is_a?(ArgumentError)
+      @item.valid? if @item.errors.empty?
       flash.now[:alert] = I18n.t("member.items.invalid")
       render :edit, status: :unprocessable_content
     end
@@ -85,9 +112,81 @@ module Member
       )
       attrs = {}
       permitted.each do |key, value|
-        attrs[key.to_s] = value if value.present?
+        name = key.to_s
+        if %w[specifications price_cents currency].include?(name)
+          attrs[name] = blank_to_nil_field(name, value)
+        elsif value.present?
+          attrs[name] = value
+        end
       end
+      merge_store_name_into_specifications!(attrs)
       attrs
+    end
+
+    # Nullable pair/spec fields: blank clears so edit can unset currency/price.
+    def blank_to_nil_field(name, value)
+      return nil if value.nil? || value == ""
+      if name == "price_cents"
+        parsed = Integer(value, exception: false)
+        raise ArgumentError, I18n.t("member.items.invalid") if parsed.nil?
+
+        return parsed
+      end
+
+      value
+    end
+
+    # [REQ-ITEM-006] Persist or clear Tienda when store_name key is present (parity with API).
+    def merge_store_name_into_specifications!(attrs)
+      return unless params.key?(:store_name) || params.key?("store_name")
+
+      specs = if attrs.key?("specifications")
+        attrs["specifications"].to_s
+      else
+        @item&.specifications.to_s
+      end
+      attrs["specifications"] = ItemStoreName.merge_into_specifications(
+        specs: specs,
+        store_name: params[:store_name]
+      )
+    end
+
+    # Rebind Tienda / specs after failed save / on edit (store line not duplicated in textarea).
+    def store_name_field_value
+      params[:store_name].presence || ItemStoreName.extract(@item&.specifications)
+    end
+
+    def specifications_field_value
+      raw = if params.dig(:item, :specifications)
+        params.dig(:item, :specifications)
+      else
+        @item&.specifications
+      end
+      ItemStoreName.strip_lines(raw)
+    end
+
+    # Safe form rebuild after ArgumentError — never re-enters item_attrs.
+    def build_item_for_form_errors
+      item = @wishlist.items.new
+      apply_submitted_fields_for_errors!(item)
+      item
+    end
+
+    def apply_submitted_fields_for_errors!(item)
+      raw = params.fetch(:item, ActionController::Parameters.new).permit(
+        :title, :specifications, :priority, :price_cents, :currency
+      )
+      item.title = raw[:title] if raw[:title].present?
+      item.priority = raw[:priority] if raw[:priority].present?
+      item.currency = raw[:currency].presence
+      if raw[:price_cents].present?
+        parsed = Integer(raw[:price_cents], exception: false)
+        item.price_cents = parsed if parsed
+      end
+      item.specifications = ItemStoreName.merge_into_specifications(
+        specs: raw[:specifications],
+        store_name: params[:store_name]
+      )
     end
 
     def links_submitted?
@@ -124,6 +223,24 @@ module Member
 
         ItemImageProcessor.attach!(item: item, io: file.tempfile, filename: file.original_filename)
       end
+    rescue ArgumentError
+      raise
+    rescue ImageProcessing::Error, Vips::Error
+      raise ArgumentError, I18n.t("member.items.invalid")
+    end
+
+    # [REQ-ITEM-006] Attach OG image from confirmed link preview (parity with API).
+    def apply_confirmed_preview!(item)
+      preview = params[:confirmed_preview]
+      return if preview.blank?
+
+      image_url = preview[:image_url].presence || preview["image_url"].presence
+      return if image_url.blank?
+
+      bytes = OpenGraphPreview.download_bytes(image_url)
+      return if bytes.blank?
+
+      ItemImageProcessor.attach!(item: item, io: StringIO.new(bytes), filename: "preview.bin")
     rescue ArgumentError
       raise
     rescue ImageProcessing::Error, Vips::Error

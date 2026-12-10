@@ -102,5 +102,11 @@ void main() {
     expect(captured?.isMultipart, isTrue);
     expect(captured!.files!.first.filename, 'edit.jpg');
     expect(captured!.files!.first.bytes, [9, 8, 7]);
+    // Sparse PATCH must not wipe store/specs/money.
+    expect(captured!.body!.containsKey('store_name'), isFalse);
+    final item = captured!.body!['item'] as Map<String, dynamic>;
+    expect(item.containsKey('specifications'), isFalse);
+    expect(item.containsKey('price_cents'), isFalse);
+    expect(item.containsKey('currency'), isFalse);
   });
 }

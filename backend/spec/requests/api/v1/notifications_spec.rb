@@ -62,4 +62,29 @@ RSpec.describe "Api::V1::Notifications", type: :request do
       "reservation.grace_started"
     )
   end
+
+  it "applies JSON masters patches without silent-wiping missing channels [REQ-NOTIF-001]" do
+    NotificationPreference.create!(
+      user: user,
+      channels: {
+        "friend.request_received" => { "push" => false }
+      }
+    )
+
+    patch "/api/v1/notification_preferences",
+          params: { notification_preference: { masters: { "email" => false } } },
+          headers: headers,
+          as: :json
+    expect(response).to have_http_status(:ok)
+
+    pref = NotificationPreference.find_by!(user_id: user.id)
+    friend = pref.enabled_channels_for("friend.request_received")
+    expect(friend["push"]).to eq(false)
+    expect(friend["email"]).to eq(false)
+    expect(friend["in_app"]).to eq(true)
+
+    masters = response.parsed_body.fetch("notification_preference").fetch("masters")
+    expect(masters["email"]).to eq(false)
+    expect(masters["push"]).to eq(false)
+  end
 end

@@ -39,19 +39,12 @@ class EventsHomeScreen extends StatefulWidget {
 
 class _EventsHomeScreenState extends State<EventsHomeScreen> {
   late Future<EventsHomeFeedData> _future;
-  String? _selectedDate;
 
   @override
   void initState() {
     super.initState();
+    // Weekday strip is decorative (today highlight only); feed is not date-filtered.
     _future = widget.repository.fetchFeed();
-  }
-
-  void _selectDate(String date) {
-    setState(() {
-      _selectedDate = date;
-      _future = widget.repository.fetchFeed(date: date);
-    });
   }
 
   Color _pastel(PastelKey key) {
@@ -92,7 +85,6 @@ class _EventsHomeScreenState extends State<EventsHomeScreen> {
     final loading = snapshot.connectionState != ConnectionState.done;
     final failed = !loading && (snapshot.hasError || snapshot.data == null);
     final feed = failed ? null : snapshot.data;
-    final selected = feed == null ? null : (_selectedDate ?? feed.selectedDate.value);
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -110,7 +102,7 @@ class _EventsHomeScreenState extends State<EventsHomeScreen> {
             child: Center(child: Text(s.genericError, style: TextStyle(color: t.text))),
           )
         else ...[
-          _weekdayStrip(feed, selected!, s, t),
+          _weekdayStrip(feed, s, t),
           const SizedBox(height: 16),
           if (feed.empty) _emptyState(s, t) else ..._cardSection(feed, s, t),
         ],
@@ -161,42 +153,38 @@ class _EventsHomeScreenState extends State<EventsHomeScreen> {
 
   Widget _weekdayStrip(
     EventsHomeFeedData feed,
-    String selected,
     AppStrings s,
     DesignTokens t,
   ) {
     final labels = feed.weekdayStrip.labelsFor(s.locale);
+    final today = feed.selectedDate.value;
     return Wrap(
       spacing: 8,
       runSpacing: 8,
       children: [
         for (var i = 0; i < feed.weekdayStrip.dates.length; i++)
-          InkWell(
+          Container(
             key: Key('weekday_chip_circle_$i'),
-            onTap: () => _selectDate(feed.weekdayStrip.dates[i].value),
-            customBorder: const CircleBorder(),
-            child: Container(
-              width: 44,
-              height: 44,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: feed.weekdayStrip.dates[i].value == selected
-                    ? t.primary
-                    : t.surface,
-                border: Border.all(color: t.border),
-              ),
-              child: Text(
-                labels[i],
-                style: TextStyle(
-                  color: feed.weekdayStrip.dates[i].value == selected
-                      ? t.primaryFg
-                      : t.primary,
-                  fontWeight: feed.weekdayStrip.dates[i].value == selected
-                      ? FontWeight.w700
-                      : FontWeight.w500,
-                  fontSize: 12,
-                ),
+            width: 44,
+            height: 44,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: feed.weekdayStrip.dates[i].value == today
+                  ? t.primary
+                  : t.surface,
+              border: Border.all(color: t.border),
+            ),
+            child: Text(
+              labels[i],
+              style: TextStyle(
+                color: feed.weekdayStrip.dates[i].value == today
+                    ? t.primaryFg
+                    : t.primary,
+                fontWeight: feed.weekdayStrip.dates[i].value == today
+                    ? FontWeight.w700
+                    : FontWeight.w500,
+                fontSize: 12,
               ),
             ),
           ),

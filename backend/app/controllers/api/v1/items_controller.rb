@@ -52,7 +52,7 @@ module Api
         render json: { item: item.reload.as_api_json(viewer: current_user) }, status: :created
       rescue ArgumentError, ActiveRecord::RecordInvalid, ImageProcessing::Error, Vips::Error => e
         skip_authorization unless @_pundit_policy_authorized
-        render json: { errors: [ e.message.presence || "Invalid item" ] }, status: :unprocessable_content
+        render json: { errors: item_error_messages(e) }, status: :unprocessable_content
       end
 
       # [REQ-ITEM-001] Shows a kept item when the parent wishlist is visible.
@@ -73,7 +73,7 @@ module Api
         end
         render json: { item: item.reload.as_api_json(viewer: current_user) }, status: :ok
       rescue ArgumentError, ActiveRecord::RecordInvalid, ImageProcessing::Error, Vips::Error => e
-        render json: { errors: [ e.message ] }, status: :unprocessable_content
+        render json: { errors: item_error_messages(e) }, status: :unprocessable_content
       end
 
       # [REQ-LIFE-001] Soft-deletes an item.
@@ -113,10 +113,19 @@ module Api
         items = wishlist.items.kept.order(:position, :id).limit(MAX_INDEX)
         render json: { items: items.map { |i| i.as_api_json(viewer: current_user) } }, status: :ok
       rescue ArgumentError, ActiveRecord::RecordInvalid => e
-        render json: { errors: [ e.message ] }, status: :unprocessable_content
+        render json: { errors: item_error_messages(e) }, status: :unprocessable_content
       end
 
       private
+
+      # [REQ-USER-002] Prefer localized full_messages over RecordInvalid wrapper text.
+      def item_error_messages(error)
+        if error.is_a?(ActiveRecord::RecordInvalid)
+          messages = error.record.errors.full_messages.first(20)
+          return messages if messages.present?
+        end
+        [ error.message.presence || I18n.t("member.items.invalid") ]
+      end
 
       # [REQ-ACT-001] FC1A: activity-scoped items stay on activity board/API routes.
       def find_wishlist_for_read!
@@ -152,7 +161,8 @@ module Api
 
       def apply_item_updates!(item)
         critical_before = [ item.title, item.specifications, item.item_links.limit(50).pluck(:url) ]
-        item.update!(item_attrs) if item_attrs.present?
+        attrs = item_attrs(existing_specs: item.specifications)
+        item.update!(attrs) if attrs.present?
         replace_links!(item, links_params) if params[:item]&.key?(:links)
         critical_after = [ item.title, item.specifications, item.item_links.limit(50).pluck(:url) ]
         if critical_before != critical_after
@@ -161,7 +171,7 @@ module Api
         end
       end
 
-      def item_attrs
+      def item_attrs(existing_specs: nil)
         permitted = params.fetch(:item, ActionController::Parameters.new).permit(
           :title, :specifications, :priority, :price_cents, :currency
         )
@@ -176,7 +186,23 @@ module Api
         end
         preview_title = params.dig(:confirmed_preview, :title).presence || params.dig(:confirmed_preview, "title").presence
         attrs["title"] = preview_title if attrs["title"].blank? && preview_title.present?
+        merge_store_name_into_specifications!(attrs, existing_specs: existing_specs)
         attrs
+      end
+
+      # [REQ-ITEM-006] Optional top-level store_name folds into specifications (parity with Hotwire).
+      def merge_store_name_into_specifications!(attrs, existing_specs: nil)
+        return unless params.key?(:store_name) || params.key?("store_name")
+
+        specs = if attrs.key?("specifications")
+          attrs["specifications"].to_s
+        else
+          existing_specs.to_s
+        end
+        attrs["specifications"] = ItemStoreName.merge_into_specifications(
+          specs: specs,
+          store_name: params[:store_name] || params["store_name"]
+        )
       end
 
       # Nullable pair fields (REQ-ARCH-002): blank/nil clears; keep explicit keys so PATCH can unset.
@@ -222,7 +248,7 @@ module Api
 
         ItemImageProcessor.attach!(item: item, io: StringIO.new(bytes), filename: "preview.bin")
       rescue ArgumentError, ImageProcessing::Error, Vips::Error
-        raise ArgumentError, "preview image could not be processed"
+        raise ArgumentError, I18n.t("member.items.invalid")
       end
 
       def attach_uploaded_images!(item)

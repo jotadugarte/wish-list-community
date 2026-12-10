@@ -5,12 +5,11 @@ module Api
     # Events-home feed for Flutter parity with Hotwire (O5A/O6A/O14A).
     # Traceability: [REQ-ARCH-001], [REQ-WISH-007]
     class EventsHomeController < BaseController
-      # [REQ-WISH-007] Returns weekday strip + EventCard JSON for the selected day.
+      # [REQ-WISH-007] Returns decorative weekday strip + upcoming EventCard JSON.
       def show
         skip_authorization
-        selected = EventsHomeSelectedDate.parse(params[:date])
         scoped = policy_scope(Wishlist)
-        feed = EventsHomeFeedQuery.call(viewer: current_user, on_date: selected, wishlists: scoped)
+        feed = EventsHomeFeedQuery.call(viewer: current_user, wishlists: scoped)
         render json: serialize_feed(feed), status: :ok
       end
 
