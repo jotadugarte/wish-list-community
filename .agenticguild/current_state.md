@@ -1,11 +1,11 @@
 <agent_state>
   <active_task_pointer>
-    task_gift-alerts-profile-ux.md
+    [NONE]
   </active_task_pointer>
 
   <execution_context>
-    <active_skill>finish-branch</active_skill>
-    <current_phase>1</current_phase>
-    <current_step>2.1 (compliance — FIX all pass 1)</current_step>
+    <active_skill>[NONE]</active_skill>
+    <current_phase>[NONE]</current_phase>
+    <current_step>[NONE]</current_step>
   </execution_context>
 </agent_state>
