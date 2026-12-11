@@ -1,4 +1,4 @@
-# Canva Connect OAuth (PKCE) — run locally on Windows.
+# Canva Connect OAuth (PKCE) - run locally on Windows.
 # Never commit Client Secret or tokens. Do not paste secrets into chat.
 #
 # Usage (PowerShell, from repo root or any folder):
@@ -132,6 +132,6 @@ Write-Host "Done. Tokens saved under: $OutDir"
 Write-Host "  access_token.txt  (do not share)"
 Write-Host "  tokens.json       (do not commit)"
 Write-Host ""
-Write-Host "Next (export a design to PNG) — after you have a design_id:"
-Write-Host '  $env:CANVA_ACCESS_TOKEN = Get-Content -Raw "$env:USERPROFILE\.canva-amanee\access_token.txt"'
-Write-Host "  Then run: .\scripts\canva_export_design.ps1 -DesignId YOUR_DESIGN_ID"
+Write-Host "Next (export a design to PNG) - after you have a design_id:"
+Write-Host '  $env:CANVA_ACCESS_TOKEN = Get-Content -Raw $env:USERPROFILE\.canva-amanee\access_token.txt'
+Write-Host '  Then run: .\scripts\canva_export_design.ps1 -DesignId YOUR_DESIGN_ID'
