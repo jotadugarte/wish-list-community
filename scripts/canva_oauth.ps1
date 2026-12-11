@@ -75,7 +75,7 @@ foreach ($part in ($query -split "&")) {
   if ($part -like "error=*") { $errorParam = [uri]::UnescapeDataString($part.Substring(6)) }
 }
 
-$html = "<html><body><p>OK — you can close this tab and return to PowerShell.</p></body></html>"
+$html = "<html><body><p>OK - you can close this tab and return to PowerShell.</p></body></html>"
 $bytes = [Text.Encoding]::UTF8.GetBytes($html)
 $ctx.Response.ContentType = "text/html; charset=utf-8"
 $ctx.Response.OutputStream.Write($bytes, 0, $bytes.Length)
