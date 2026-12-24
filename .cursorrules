@@ -71,3 +71,57 @@
     </routes>
   </intent_routing>
 </agentic_guild_os>
+
+# Reglas de Amanee (después del bloque guild)
+
+Estas reglas no reemplazan el bloque guild de arriba.
+Si chocan, ganan: docs/core (máximo 60 líneas por función y complejidad 10),
+el proceso guild (explicar, pausar, REQ-ID) y la paridad web Hotwire + Flutter.
+Capybara, Reek, ESLint, ViewComponent, SQLite, Chart.js y Font Awesome no forman
+parte de este proyecto mientras no se decida otra cosa.
+Pundit sigue siendo la autorización. Cada prueba lleva su [REQ-ID].
+
+## Producto
+- Antes de codear, lee el documento de docs/ que toca el cambio.
+- Si el cambio se ve en la app, actualiza el doc vivo y CHANGELOG.md [Unreleased].
+- Toda función de miembro sale en web y en Flutter, con el mismo alcance.
+- Textos de persona: I18n es/en en Rails y AppStrings es/en en Flutter. Nada escrito a mano.
+- Un copy cerrado se copia tal cual y se fija en una prueba de idioma.
+- Al tocar una clave de idioma, no borres las vecinas; revisa es y en.
+- Correo o aviso en segundo plano: usa el locale guardado de esa persona.
+- Un value object guarda el dato, no la frase ya traducida.
+- Vencimientos y fechas de evento usan users.time_zone. No inventes otra zona en la lógica.
+- Sigue explicando en frases claras. No sustituyas el proceso guild por “solo el diff”.
+
+## Rails y web
+- Web: HTML del servidor, Hotwire, importmap y Tailwind. No React ni Vue. No jQuery.
+- Controlador flaco: params, Pundit, delegar a modelo o servicio.
+- Proceso de varios pasos: servicio. Comportamiento compartido entre modelos: concern, como SoftDeletable.
+- Trabajos de fondo: Active Job / Solid Queue.
+- Fallo suave de un servicio: aviso de error traducido, nunca el flash de éxito.
+- Formulario inválido: volver a pintar con errores de campo.
+- Params de crear y de actualizar pueden ser listas distintas.
+- POST público: un grupo de campos que llega como texto suelto responde validación, no 500.
+- Choque de unicidad: texto traducido o 409; nunca el mensaje crudo de PostgreSQL.
+- Email y username únicos sin mayúsculas, con el mismo índice LOWER en la base.
+- No encadenes .html_safe a t("..._html").
+- SQL crudo en order: Arel.sql; no interpolar dirección ni booleanos 1/0.
+- GROUP BY en PostgreSQL: quita antes el ORDER BY heredado.
+- Orden por fecha: desempata por id.
+- Siguiente/anterior por position: compara, no sumes 1.
+- En bucles, usa el id de la asociación; precarga lo que la vista lee.
+- Ids que llegan como texto: conviértelos antes de buscar en un hash.
+- AuditEvent y datos de historial no se borran en cascada.
+- Fotos de ítem y perfil: validar y procesar en servidor (tamaño, WebP, sin GPS).
+- No uses send_file sobre el temporal de Active Storage #open.
+- RuboCop en rojo es error.
+- Stimulus: limpia timers en disconnect; si mueves HTML, actualiza el JS que lo busca.
+- Importmap: no uses ./archivo.js relativo entre módulos con digest.
+- Variable de entorno crítica: ENV.fetch sin fallback. Parche de gema: versión mínima segura.
+
+## Pruebas y pantalla
+- RSpec por la puerta pública. Servicio u objeto nuevo: su propio archivo de spec.
+- Si tocas HTML de miembro, admin o enlace secreto, cubre esa pantalla con request spec.
+- Request spec: si el nombre puede llevar apóstrofe, compara el HTML ya escapado.
+- Accesibilidad: contraste AA, label, nombre en botón de solo icono; en Flutter, el equivalente Semantics.
+- No muestres error de campo en una página recién abierta; solo después de un envío real.
